@@ -15,3 +15,20 @@ export interface EnginePortRecycling {
    *  or 0. */
   recyclingCard(): PortRecord;
 }
+
+/** The recycling card's facts, decoded from one `recyclingCard` read. */
+export interface RecyclingCard {
+  /** The population the centers serve, the one the verdict uses. */
+  readonly population: number;
+  /** The population the centers can process. */
+  readonly capacity: number;
+  /** The bins' fill, from 0 to 1. */
+  readonly fill: number;
+  /** The centers process the whole population. */
+  readonly demandMet: boolean;
+}
+
+/** `recyclingCard()`'s record as named facts. */
+export function recyclingCardOf(record: ArrayLike<number>): RecyclingCard {
+  return { population: record[0], capacity: record[1], fill: record[2], demandMet: record[3] === 1 };
+}

@@ -303,7 +303,11 @@ flowchart TD
 `EnginePort` (`port/enginePort.ts`) is the one synchronous, numeric
 interface a JavaScript host holds, and the WASM `Engine` class implements it
 directly, with no adapter in between. `viewReader` decodes the frame arrays
-into records a renderer draws; it decodes and never decides a rule.
+into records a renderer draws; it decodes and never decides a rule. The
+card decoders do the same for the inspect cards: `Cards` (`port/cards.ts`)
+reads a room's or a shaft's card, and `UnitFactsReader`
+(`port/unitFacts.ts`) reads a room's problem facts (its access, a gripe, a
+notice and the rest) for a frontend to word.
 
 ## The conformance lock
 
