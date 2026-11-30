@@ -50,6 +50,8 @@ fn the_host_api_is_in_place() {
     let _ = Simulation::price_unit;
     let _ = Simulation::apply_rent_batch;
     let _ = Simulation::resolve_choice;
+    let _ = Simulation::set_emergencies;
+    let _ = Simulation::emergencies;
     let _ = Simulation::set_film_policy;
     let _ = Simulation::population;
     let _ = Simulation::serialize;

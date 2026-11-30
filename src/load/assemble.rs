@@ -44,6 +44,7 @@ pub(crate) fn assemble(
     } else {
         true
     };
+    sim.emergencies = crate::events::switch::loaded_emergencies(mode, data.get("emergencies"));
     if let Some(s) = finite_num(data.get("initialSeed")) {
         sim.rng.initial_seed = to_uint32(s);
     }

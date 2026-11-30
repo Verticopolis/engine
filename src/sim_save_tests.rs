@@ -50,6 +50,9 @@ fn reference(sim: &Simulation) -> Value {
     if !sim.auto_bridge {
         m.insert("autoBridge".into(), json!(false));
     }
+    if !sim.emergencies {
+        m.insert("emergencies".into(), json!(false));
+    }
     if sim.founder {
         m.insert("founder".into(), json!(true));
     }
@@ -193,6 +196,7 @@ fn edited_games_write_the_trees_text() {
     sim.money = f64::NAN;
     sim.last_quarter_money = f64::INFINITY;
     sim.auto_bridge = false;
+    sim.emergencies = false;
     sim.founder = true;
     sim.tower.tower_name = Some("Tower \"One\" \\ \u{1}\n\u{2028} \u{1F3E2} é".into());
     sim.tower.built_wedding_hall = Some(true);
@@ -281,7 +285,7 @@ fn edited_games_write_the_trees_text() {
     let distinct: HashSet<&str> = keys.iter().copied().collect();
     assert_eq!(
         (keys.len(), distinct.len()),
-        (37, 37),
+        (38, 38),
         "every field once: {keys:?}"
     );
     same(&sim, "an edited game");

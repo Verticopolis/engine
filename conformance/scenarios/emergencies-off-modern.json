@@ -1,0 +1,37 @@
+{
+  "id": "emergencies-off-modern",
+  "description": "The Modern tower-one at four stars (the towerone fixture with star raised to four and the treasury filled) with random emergencies switched off (#160) runs at hour ticks for 200 days, past the day ransom-ignored-modern's bomb threat is called in, and through a save round trip: the daily roll never starts a fire or calls in a bomb threat, so no choice is ever put to the player, while the rest of each day plays as it would.",
+  "start": {
+    "fixture": "conformance/fixtures/towerone-star4.vctower",
+    "mode": "modern"
+  },
+  "commands": [
+    {
+      "op": "setEmergencies",
+      "on": false
+    },
+    {
+      "op": "tick",
+      "dt": 60,
+      "times": 2496,
+      "checkpointEvery": 256
+    },
+    {
+      "op": "checkpoint",
+      "label": "past-the-ransom-day"
+    },
+    {
+      "op": "reload"
+    },
+    {
+      "op": "tick",
+      "dt": 60,
+      "times": 2304,
+      "checkpointEvery": 768
+    },
+    {
+      "op": "checkpoint",
+      "label": "two-hundred-days"
+    }
+  ]
+}

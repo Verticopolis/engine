@@ -65,6 +65,7 @@ pub fn catalog(mode: GameMode) -> Catalog {
             fed_up_wait: crate::crowd::STRESS_WAIT,
             max_lobby_height: crate::facilities::MAX_LOBBY_HEIGHT,
             announces_star_duties: mode.announces_star_duties(),
+            emergencies_toggleable: mode.emergencies_toggleable(),
             star_duties: crate::star_duties::star_duties(mode),
             sky_bridge: mode.builds_skybridges().then(sky_bridge_rule),
         },

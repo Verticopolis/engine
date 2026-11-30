@@ -35,6 +35,8 @@ pub mod bomb;
 #[path = "events_stairs.rs"]
 #[doc(hidden)]
 pub mod stairs;
+#[path = "events_switch.rs"]
+pub(crate) mod switch;
 #[path = "events_thief.rs"]
 mod thief;
 /// Why [`Simulation::change_film`] refused, kept here beside the other
@@ -151,22 +153,20 @@ impl Simulation {
         if self.star < EMERGENCIES_FROM_STAR {
             return;
         }
+        // Drawn with the switch off too, so a quiet day plays the same either
+        // way; a skipped emergency falls through to the newspaper draw.
         let roll = self.rng.next();
         let fire_chance = self.fire_chance();
-        // The Security scan runs last, so it costs nothing on the days no fire rolls.
-        let fire_allowed = || !self.mode.fire_needs_security() || self.has_any(Kind::Security);
-        if roll < fire_chance && self.events.active.is_empty() && fire_allowed() {
+        if roll < fire_chance && self.events.active.is_empty() && self.fire_may_break_out() {
             self.start_fire();
             if !self.events.active.is_empty() {
                 self.offer_fire_rescue();
             }
             return;
         }
-        let ransom_allowed = self.events.bomb.is_none()
-            && (!self.mode.ransom_needs_security() || self.has_any(Kind::Security));
         if self.star >= BOMB_THREATS_FROM_STAR
             && roll < fire_chance + self.per_canon_day(BOMB_THREAT_DAILY_CHANCE)
-            && ransom_allowed
+            && self.ransom_may_be_called()
         {
             let message = "💣 A caller demands a $300,000 ransom or a bomb detonates. Pay, or have Security search the tower.".to_string();
             self.events.pending = Some(PendingChoice {

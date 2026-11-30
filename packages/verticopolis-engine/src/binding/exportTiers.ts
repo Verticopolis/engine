@@ -206,6 +206,9 @@ export const BINDING_EXPORT_TIERS = {
   creative: T2,
   // Tier 1, a host setting made on the player's behalf, as the tower name is.
   setCreative: T1,
+  emergencies: T2,
+  // Tier 1, the player's own choice: a Modern tower with no fires or bomb threats.
+  setEmergencies: T1,
   statsStrip: T2,
   hotspot: T2,
   onboarding: T2,

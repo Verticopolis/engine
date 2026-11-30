@@ -46,6 +46,10 @@ export interface SerializedGame {
    *  behavior that fills the walkway to a neighbor. Ignored for Classic (always
    *  on): a forged `false` on a Classic save is clamped back to on. */
   autoBridge?: boolean;
+  /** Modern only: `false` when the player switched random fires and bomb
+   *  threats off; absent while they are on, so every older save loads with them
+   *  on. Ignored for Classic (always on). */
+  emergencies?: boolean;
   /** Balance entering the current quarter (snapshotted at each quarter rollover
    *  before rent is collected), so the TDT exporter can write the header's
    *  `lastQuarterMoney` (0x10). `serialize()` always writes it (0 on a fresh

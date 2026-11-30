@@ -78,6 +78,11 @@ pub struct Rules {
     /// the next rating needs. When false it names the rating and the rooms
     /// it opens.
     pub announces_star_duties: bool,
+    /// Whether the player can switch a tower's random fires and bomb threats
+    /// off (the engine's `emergencies()` and `setEmergencies`, the save's
+    /// `emergencies`). When false they stay on, and a star duty that
+    /// announces them always applies.
+    pub emergencies_toggleable: bool,
     /// What each rating starts asking of the tower, by the rating it begins
     /// at (`star_duties`): stable ids, with the words left to the frontend.
     pub star_duties: Vec<StarDuty>,

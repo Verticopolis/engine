@@ -2073,6 +2073,7 @@
     "announcesStarDuties": false,
     "buildsWhilePaused": false,
     "decorativePassersBy": false,
+    "emergenciesToggleable": false,
     "exportsTo1994": true,
     "expressStopsOn15thFloors": true,
     "fedUpWait": 25,
@@ -2118,7 +2119,7 @@
     "variantHouseholds": false,
     "venueFlights": false
   },
-  "version": 26,
+  "version": 27,
   "world": {
     "groundFloor": 1,
     "groundFloorStructure": "lobby",

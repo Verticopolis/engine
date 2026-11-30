@@ -58,6 +58,13 @@ impl GameMode {
         self == GameMode::Classic
     }
 
+    /// Whether the player can switch random fires and bomb threats off for a
+    /// tower (`Simulation::set_emergencies`): Modern can; Classic always has
+    /// them, as in 1994.
+    pub fn emergencies_toggleable(self) -> bool {
+        self == GameMode::Modern
+    }
+
     /// Whether a fire needs Security in the tower before it can start: the
     /// SimTower manual has fires, like terrorists, strike only a tower with
     /// security personnel (#1889). Modern towers can burn without it.

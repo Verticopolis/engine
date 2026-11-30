@@ -52,6 +52,7 @@ export type Command =
   | { op: "callExterminator"; expectFail?: boolean; reason?: string }
   | { op: "resolveChoice"; accept: boolean; kind?: "fireRescue" | "bombThreat" }
   | { op: "toggleAutoBridge" }
+  | { op: "setEmergencies"; on: boolean }
   | ({ op: "setFilmPolicy"; policy: FilmPolicy } & At)
   | ({ op: "rerollSubtype" } & At)
   | { op: "applyRentBatch"; kind: FacilityKind; target: number | "default" | "noRate"; onlyDefaultPriced?: boolean }
@@ -93,6 +94,7 @@ const OPS: Record<Command["op"], Spec> = {
   callExterminator: { expectFail: "bool?", reason: "str?" },
   resolveChoice: { accept: "bool", kind: "choice?" },
   toggleAutoBridge: {},
+  setEmergencies: { on: "bool" },
   setFilmPolicy: { ...AT, policy: "policy" },
   rerollSubtype: AT,
   applyRentBatch: { kind: "place", target: "target", onlyDefaultPriced: "bool?" },
@@ -167,6 +169,8 @@ export interface ScenarioEngine extends ChargeEngine {
   autoBridge(): boolean;
   /** The bridging preference after the flip (Classic never flips). */
   toggleAutoBridge(): boolean;
+  /** The emergencies switch after the change (Classic keeps them on). */
+  setEmergencies(on: boolean): boolean;
   resizeTransport(id: number, bottom: number, top: number): Outcome;
   clearStops(id: number): boolean;
   setStop(id: number, floor: number, stop: boolean): boolean;
@@ -278,6 +282,10 @@ function apply(
       expectOk(e.toggleAutoBridge() !== before, false, "toggleAutoBridge", "bridging is not toggleable in this mode");
       break;
     }
+    case "setEmergencies":
+      // A Modern control, like the bridging toggle: the switch must take.
+      expectOk(e.setEmergencies(c.on) === c.on, false, "setEmergencies", "emergencies are not toggleable in this mode");
+      break;
     case "resizeTransport": {
       const r = e.resizeTransport(transportAt(e, c).id, c.bottom, c.top);
       expectOutcome(r, c, `resizeTransport @ ${c.floor},${c.x} to ${c.bottom}-${c.top}`);

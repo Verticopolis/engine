@@ -321,6 +321,17 @@ pub(super) fn apply(sim: &mut Simulation, c: &Command, i: usize) -> Result<(), R
             )
             .map_err(failed)?;
         }
+        Command::SetEmergencies { on } => {
+            // The switch is a Modern control; a Classic scenario that turns
+            // emergencies off is wrong.
+            expect_ok(
+                sim.set_emergencies(*on) == *on,
+                false,
+                "setEmergencies",
+                Some("emergencies are not toggleable in this mode"),
+            )
+            .map_err(failed)?;
+        }
         Command::SetFilmPolicy { floor, x, policy } => {
             let id = unit_id_at(sim, *floor, *x).map_err(failed)?;
             expect_ok(
