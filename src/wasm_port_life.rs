@@ -444,6 +444,19 @@ impl Engine {
             &[f64::from(u8::from(self.sim.creative))],
         )
     }
+
+    /// Turns random fires and bomb threats on or off, with the value after;
+    /// refused (nothing changed) where the mode keeps them on.
+    pub(crate) fn port_set_emergencies(&mut self, on: bool) -> Vec<f64> {
+        self.reason = None;
+        let after = self.sim.set_emergencies(on);
+        self.finish(
+            self.sim.money,
+            after == on,
+            None,
+            &[f64::from(u8::from(after))],
+        )
+    }
 }
 
 #[cfg(test)]

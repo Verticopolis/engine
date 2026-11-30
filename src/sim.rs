@@ -197,6 +197,9 @@ pub struct Simulation {
     /// Whether a new floor joins the floor next to it automatically. Only a
     /// Modern game can turn this off ([`Simulation::toggle_auto_bridge`]).
     pub auto_bridge: bool,
+    /// Whether the daily roll can start a fire or call in a bomb threat
+    /// ([`Simulation::set_emergencies`]). Only a Modern tower can turn it off.
+    pub(crate) emergencies: bool,
     /// Whether the tower was started before saves carried a build stamp. The
     /// web game shows these towers a founder badge.
     pub founder: bool,
@@ -341,6 +344,7 @@ impl Simulation {
             } else {
                 true
             },
+            emergencies: true,
             founder: false,
             creative: false,
             clock: Clock::new(0.0, resolve_calendar(mode, modern_calendar)),

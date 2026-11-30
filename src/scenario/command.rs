@@ -157,6 +157,8 @@ pub enum Command {
     ResolveChoice { accept: bool, kind: Option<String> },
     #[serde(rename = "toggleAutoBridge")]
     ToggleAutoBridge,
+    #[serde(rename = "setEmergencies")]
+    SetEmergencies { on: bool },
     #[serde(rename = "setFilmPolicy")]
     SetFilmPolicy { floor: i64, x: i64, policy: String },
     #[serde(rename = "rerollSubtype")]

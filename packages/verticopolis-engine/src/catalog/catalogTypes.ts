@@ -40,7 +40,7 @@ export interface CatalogTicketPrice {
 
 /** The version of the catalog's shape. It moves when a field is added,
  *  renamed or removed, so a frontend can refuse a shape it does not know. */
-export const CATALOG_VERSION = 26;
+export const CATALOG_VERSION = 27;
 
 /** Every price, size and build rule of one mode. */
 export interface Catalog {
@@ -197,6 +197,9 @@ export interface CatalogRules extends CatalogStarDutyRules, CatalogSkyBridgeRule
   readonly officesShareOneParkingSpace: boolean;
   /** Seconds a person waits before it counts as stress and the frontend shows them fed up (red). Same in both modes. */
   readonly fedUpWait: number;
+  /** Whether the player can switch a tower's random fires and bomb threats off (the engine's `emergencies()` and
+   *  `setEmergencies`, the save's `emergencies`). When false (Classic, as in 1994) they stay on. */
+  readonly emergenciesToggleable: boolean;
 }
 
 /** One calendar a tower can run and how it scales the quoted figures. */

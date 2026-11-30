@@ -210,6 +210,10 @@ export function wasmEngine(handle: WasmEngine): ScenarioEngine {
     callExterminator: () => outcome(live().callExterminator()),
     autoBridge: () => live().autoBridge(),
     toggleAutoBridge: () => live().toggleAutoBridge(),
+    setEmergencies: (on) => {
+      live().setEmergencies(on);
+      return live().emergencies();
+    },
     resizeTransport: (id, bottom, top) => outcome(live().resizeTransport(id, bottom, top)),
     clearStops: (id) => live().clearStops(i32(id, "id")),
     setStop: (id, floor, stop) => live().setStop(id, floor, stop),

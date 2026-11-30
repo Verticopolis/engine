@@ -390,6 +390,11 @@ export interface EnginePortQueries {
   creative(): boolean;
   /** Turns free building on or off; the record's own value is 1 when it is on. */
   setCreative(on: boolean): PortRecord;
+  /** Whether the daily roll can start a fire or call in a bomb threat (always on in Classic). */
+  emergencies(): boolean;
+  /** Turns random fires and bomb threats on or off; refused where the catalog's
+   *  `rules.emergenciesToggleable` is false. The record's own value is 1 when they are on. */
+  setEmergencies(on: boolean): PortRecord;
   statsStrip(): PortRecord;
   hotspot(): PortRecord;
   /** Bits in the layout's `onboarding` order. */

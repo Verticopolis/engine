@@ -30,6 +30,24 @@
       {"label":"t+2160","state":"f6b676fbf29b0c1f","crowd":"5566f2342c5108fa","events":"4f53cda18c2baa0c"},
       {"label":"final","state":"f6b676fbf29b0c1f","crowd":"5566f2342c5108fa","events":"4f53cda18c2baa0c"}
     ],
+    "emergencies-off-modern": [
+      {"label":"start","state":"335c99a2e6da3b0c","crowd":"7cb294222cbe0188","events":"4f53cda18c2baa0c"},
+      {"label":"t+15360","state":"b1e31966018e20f1","crowd":"8601959cffd9dc5f","events":"4f53cda18c2baa0c"},
+      {"label":"t+30720","state":"a4cab13bd9ed5c14","crowd":"24839fdf64225b78","events":"4f53cda18c2baa0c"},
+      {"label":"t+46080","state":"5cf7d87c63939800","crowd":"c68c66b99b7b5570","events":"4f53cda18c2baa0c"},
+      {"label":"t+61440","state":"c872c0f5471bfa77","crowd":"811c324e6cd25938","events":"4f53cda18c2baa0c"},
+      {"label":"t+76800","state":"8d0a24cbab7d176f","crowd":"a14515c7900c2cdb","events":"4f53cda18c2baa0c"},
+      {"label":"t+92160","state":"082d3d98ad870567","crowd":"bc1355283d65098c","events":"4f53cda18c2baa0c"},
+      {"label":"t+107520","state":"dbe37f261b4eb2ce","crowd":"3721e0af6efd8739","events":"4f53cda18c2baa0c"},
+      {"label":"t+122880","state":"b7c1fccfec0f1792","crowd":"9571f24a97dfff61","events":"4f53cda18c2baa0c"},
+      {"label":"t+138240","state":"e860a0f020f19781","crowd":"17733b3ba1b7f52b","events":"4f53cda18c2baa0c"},
+      {"label":"past-the-ransom-day","state":"a10726f7c921de8c","crowd":"1f11364eebdd37e8","events":"4f53cda18c2baa0c"},
+      {"label":"t+195840","state":"ffea75528a95cd75","crowd":"ff353fae1db305f3","events":"4f53cda18c2baa0c"},
+      {"label":"t+241920","state":"ac28c368b4dd90a4","crowd":"1ffb34e92497eda1","events":"4f53cda18c2baa0c"},
+      {"label":"t+288000","state":"5f9653f1aa8581c8","crowd":"00b68bfaae04b457","events":"4f53cda18c2baa0c"},
+      {"label":"two-hundred-days","state":"5f9653f1aa8581c8","crowd":"00b68bfaae04b457","events":"4f53cda18c2baa0c"},
+      {"label":"final","state":"5f9653f1aa8581c8","crowd":"00b68bfaae04b457","events":"4f53cda18c2baa0c"}
+    ],
     "engine-charges-classic": [
       {"label":"start","state":"10f82c98f5baed8d","crowd":"20bce08d9b1d1825","events":"61704aba4769df8d"},
       {"label":"opened","state":"32a962033b8cadb6","crowd":"20bce08d9b1d1825","events":"4862c7fff4e28db0"},

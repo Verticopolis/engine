@@ -155,6 +155,7 @@ const RULES: Shape = {
   officesShareOneParkingSpace: bool,
   fedUpWait: positive,
   announcesStarDuties: bool,
+  emergenciesToggleable: bool,
   starDuties: Array.isArray,
   skyBridge: (v) => v === null || isRecord(v),
 };

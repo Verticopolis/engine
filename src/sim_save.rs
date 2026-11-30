@@ -206,6 +206,9 @@ impl Simulation {
         if !self.auto_bridge {
             m.push(own("autoBridge", json!(false)));
         }
+        if !self.emergencies {
+            m.push(own("emergencies", json!(false)));
+        }
         if self.founder {
             m.push(own("founder", json!(true)));
         }

@@ -162,4 +162,14 @@ impl Engine {
     pub fn set_creative(&mut self, on: bool) -> Vec<f64> {
         self.port_set_creative(on)
     }
+    /// `emergencies()`: whether the daily roll can start a fire or call in a
+    /// bomb threat.
+    pub fn emergencies(&self) -> bool {
+        self.sim.emergencies()
+    }
+    /// `setEmergencies(on)`: turns random fires and bomb threats on or off.
+    #[wasm_bindgen(js_name = setEmergencies)]
+    pub fn set_emergencies(&mut self, on: bool) -> Vec<f64> {
+        self.port_set_emergencies(on)
+    }
 }
