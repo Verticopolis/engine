@@ -19,6 +19,16 @@ raised the version, so they are documentation only.
 There is no entry for 0.17.0, which only
 existed as a step inside a stacked branch.
 
+## 1.63.0 (2026-11-30)
+
+- **minor**: `port/unitFacts` decodes a room's `unitFacts` record into named facts
+  (`UnitFactsReader.read(id)`: the access and No Rate lines, a long walk, the
+  lobby block, the main gripe with the roomiest elevator, why an empty room
+  won't lease, a notice and the amenity helping it), so a frontend words the
+  room card's problem lines without its own slot decoding.
+- **minor**: `port/recyclingPort` adds `recyclingCardOf`, which names the four numbers
+  of a `recyclingCard()` read.
+
 ## 1.62.0 (2026-11-26)
 
 - **minor**: A free-build tower: `Simulation::set_creative` and the binding's
