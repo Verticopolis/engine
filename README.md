@@ -17,6 +17,7 @@ every pinned checkpoint hash is running the real simulation.
 | **[Verticopolis/engine](https://github.com/Verticopolis/engine)** (this one) | The Rust engine (the crate at the root), its WebAssembly package, the conformance lock, the engine docs site and the bench |
 | [Verticopolis/components](https://github.com/Verticopolis/components) | The TypeScript pieces a frontend draws and plays with: the renderer and Excalibur scene, the Win95 windows and menus, the procedural sprites and audio. They read a render model the game fills, and know nothing of the engine |
 | [Verticopolis/web](https://github.com/Verticopolis/web) | The web game at [verticopolis.com](https://verticopolis.com) and its player's manual |
+| [Verticopolis/storage](https://github.com/Verticopolis/storage) | Save storage for any game (`@verticopolis/storage`): atomic writes and a backup for IndexedDB, a desktop shell or files. It keeps bytes and never reads a tower |
 
 The game depends on the engine and the components, and joins the two
 itself.
