@@ -15,7 +15,7 @@ use sha2::{Digest, Sha256};
 /// the version and the hash of its code table. Versions before the first
 /// entry predate the pin. A code change raises the version (with its slot
 /// pin in `identity_tests.rs`) and appends an entry here.
-const FRAME_CODE_PINS: &[(u32, &str)] = &[(1, "13f1a9a64003983e")];
+const FRAME_CODE_PINS: &[(u32, &str)] = &[(1, "13f1a9a64003983e"), (2, "528242c273bea986")];
 
 /// Every person state. The match makes a new variant a compile error here,
 /// so it cannot join the frame without joining the table.
@@ -44,7 +44,7 @@ fn person_states() -> [PState; 7] {
 }
 
 /// Every room state, held to the enum the same way.
-fn unit_states() -> [UnitState; 10] {
+fn unit_states() -> [UnitState; 11] {
     let all = [
         UnitState::Construction,
         UnitState::Empty,
@@ -56,6 +56,7 @@ fn unit_states() -> [UnitState; 10] {
         UnitState::Infested,
         UnitState::Fire,
         UnitState::Gutted,
+        UnitState::Closed,
     ];
     for s in all {
         match s {
@@ -68,7 +69,8 @@ fn unit_states() -> [UnitState; 10] {
             | UnitState::Dirty
             | UnitState::Infested
             | UnitState::Fire
-            | UnitState::Gutted => {}
+            | UnitState::Gutted
+            | UnitState::Closed => {}
         }
     }
     all

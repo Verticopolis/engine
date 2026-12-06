@@ -1,5 +1,5 @@
 {
-  "version": 35,
+  "version": 36,
   "header": {
     "minutes": 0,
     "towerRevision": 1,
@@ -208,7 +208,8 @@
     "dirty",
     "infested",
     "fire",
-    "gutted"
+    "gutted",
+    "closed"
   ],
   "personStates": [
     "toShaft",

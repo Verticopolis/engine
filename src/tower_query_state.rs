@@ -145,13 +145,17 @@ impl Tower {
 
 #[doc(hidden)]
 impl Unit {
+    /// Whether the room is up and running: built, not burning or burned
+    /// out, and not closed ([`UnitState::Closed`]).
     pub fn is_operational(&self) -> bool {
         !matches!(
             self.state,
-            UnitState::Construction | UnitState::Fire | UnitState::Gutted
+            UnitState::Construction | UnitState::Fire | UnitState::Gutted | UnitState::Closed
         )
     }
 
+    /// Whether someone is in the room now: a tenant at work or at home, a
+    /// hotel guest asleep, or a tenant moving in or out.
     pub fn is_present(&self) -> bool {
         matches!(
             self.state,
@@ -159,10 +163,14 @@ impl Unit {
         )
     }
 
+    /// Whether the room has a tenant who pays: occupied, or vacating on
+    /// notice.
     pub fn is_tenanted(&self) -> bool {
         matches!(self.state, UnitState::Occupied | UnitState::Vacating)
     }
 
+    /// Whether the room is at rest: nobody works, lives or stays in it, and
+    /// no hourly satisfaction pass reads it. A closed room is at rest.
     pub fn is_dormant(&self) -> bool {
         matches!(
             self.state,
@@ -171,7 +179,18 @@ impl Unit {
                 | UnitState::Fire
                 | UnitState::Gutted
                 | UnitState::Infested
+                | UnitState::Closed
         )
+    }
+
+    /// The state a room is in apart from a closure: a closed room's is the
+    /// state it reopens to, which the save names. Any other room's is its
+    /// state.
+    pub fn shown_state(&self) -> UnitState {
+        match self.state {
+            UnitState::Closed => self.extras().reopens_as.unwrap_or(UnitState::Empty),
+            state => state,
+        }
     }
 
     /// `residentCount`.
@@ -349,7 +368,7 @@ mod tests {
         }
     }
 
-    const UNIT_STATE_ROWS: [StateRow; 10] = [
+    const UNIT_STATE_ROWS: [StateRow; 11] = [
         row(UnitState::Construction, false, false, false, true),
         row(UnitState::Empty, true, false, false, true),
         row(UnitState::Occupied, true, true, true, false),
@@ -360,6 +379,7 @@ mod tests {
         row(UnitState::Infested, true, false, false, true),
         row(UnitState::Fire, false, false, false, true),
         row(UnitState::Gutted, false, false, false, true),
+        row(UnitState::Closed, false, false, false, true),
     ];
 
     fn unit(occupants: i64, out_for_meal: Option<i64>) -> Unit {
@@ -413,6 +433,7 @@ mod tests {
             UnitState::Infested => 7,
             UnitState::Fire => 8,
             UnitState::Gutted => 9,
+            UnitState::Closed => 10,
         }
     }
 

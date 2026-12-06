@@ -25,8 +25,9 @@ impl SaveEntries for Unit {
         if !(self.width == 1 && f.width == 1 && self.kind.is_structural()) {
             put("width", EntryValue::Int(self.width))?;
         }
-        if self.state != UnitState::Empty {
-            put("state", EntryValue::Text(self.state.as_str()))?;
+        let state = self.shown_state();
+        if state != UnitState::Empty {
+            put("state", EntryValue::Text(state.as_str()))?;
         }
         if self.satisfaction != 1.0 {
             put("satisfaction", EntryValue::Float(self.satisfaction))?;
@@ -105,9 +106,12 @@ impl SaveEntries for Unit {
             put("completeAt", EntryValue::Raw(raw))?;
         }
         if let Some(d) = extras.dirty_days {
-            if d != 0 && self.state == UnitState::Dirty {
+            if d != 0 && self.shown_state() == UnitState::Dirty {
                 put("dirtyDays", EntryValue::Int(d))?;
             }
+        }
+        if self.state == UnitState::Closed {
+            put("closed", EntryValue::True)?;
         }
         Ok(())
     }

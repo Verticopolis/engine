@@ -29,6 +29,7 @@ const UNIT_STATE_ROWS: Record<UnitState, Expected> = {
   infested: { operational: true, present: false, tenanted: false, dormant: true },
   fire: { operational: false, present: false, tenanted: false, dormant: true },
   gutted: { operational: false, present: false, tenanted: false, dormant: true },
+  closed: { operational: false, present: false, tenanted: false, dormant: true },
 };
 
 describe("unit state predicates match the engine's", () => {

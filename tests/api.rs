@@ -56,6 +56,10 @@ fn the_host_api_is_in_place() {
     let _ = Simulation::set_ruleset;
     let _ = Simulation::ruleset_mut;
     let _: Option<&dyn verticopolis_engine::ruleset::Ruleset> = None;
+    // A room out of use for a while, for a frontend's or a ruleset's own events.
+    let _ = Simulation::close_room;
+    let _ = Simulation::reopen_room;
+    let _ = Simulation::is_room_closed;
     let _ = Simulation::set_film_policy;
     let _ = Simulation::population;
     let _ = Simulation::serialize;

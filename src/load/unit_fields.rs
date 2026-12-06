@@ -72,6 +72,7 @@ unit_fields! {
     profit_yest = "profitYest",
     complete_at = "completeAt",
     dirty_days = "dirtyDays",
+    closed = "closed",
 }
 
 #[cfg(test)]

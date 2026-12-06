@@ -207,7 +207,7 @@ pub fn compute_demand_map(sim: &mut Simulation) -> DemandMap {
 fn operational(state: UnitState) -> bool {
     !matches!(
         state,
-        UnitState::Construction | UnitState::Fire | UnitState::Gutted
+        UnitState::Construction | UnitState::Fire | UnitState::Gutted | UnitState::Closed
     )
 }
 

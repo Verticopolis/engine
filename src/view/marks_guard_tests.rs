@@ -80,6 +80,7 @@ fn the_frame_and_the_census_read_only_marked_fields() {
             complete_at_raw: Some(serde_json::json!(format!("{:?}!", old.complete_at_raw))),
             dirty_days: Some(old.dirty_days.unwrap_or(0) + 1),
             lobby_stories: Some(old.lobby_stories.unwrap_or(1) % 3 + 1),
+            reopens_as: Some(crate::tower::UnitState::Gutted),
         }));
         let bits = |u: &Unit| unit_fields(u).map(f64::to_bits);
         assert_eq!(bits(&v), bits(u), "unit {}", u.id);

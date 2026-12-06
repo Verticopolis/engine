@@ -10,7 +10,7 @@ use crate::facilities::{Kind, FACILITIES};
 use crate::sim::Simulation;
 use crate::tower::{Tower, Unit, UnitState};
 
-pub(super) const STATES: [UnitState; 10] = [
+pub(super) const STATES: [UnitState; 11] = [
     UnitState::Construction,
     UnitState::Empty,
     UnitState::Occupied,
@@ -21,6 +21,7 @@ pub(super) const STATES: [UnitState; 10] = [
     UnitState::Infested,
     UnitState::Fire,
     UnitState::Gutted,
+    UnitState::Closed,
 ];
 
 pub(super) fn must(placed: crate::tower::PlaceResult) -> i64 {
@@ -43,7 +44,8 @@ fn the_state_list_names_every_state() {
             | UnitState::Dirty
             | UnitState::Infested
             | UnitState::Fire
-            | UnitState::Gutted => {}
+            | UnitState::Gutted
+            | UnitState::Closed => {}
         }
     }
     let mut distinct = STATES.to_vec();

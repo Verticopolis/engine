@@ -53,6 +53,7 @@ const VIEW_LAYOUT_PINS: &[&str] = &[
     "c896a8a3548a2f37",
     "866226683cbe7516",
     "8d37c441f39cf6fb",
+    "d0329191509231ec",
 ];
 
 fn pinned_text() -> String {
@@ -226,6 +227,7 @@ fn the_codes_are_the_frames_codes() {
         Infested,
         Fire,
         Gutted,
+        Closed,
     ];
     assert_eq!(states.len(), UNIT_STATES.len());
     for s in states {

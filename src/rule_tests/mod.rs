@@ -113,6 +113,7 @@ mod rental_nightclub_gripe;
 mod rental_star_coupling;
 mod retail_yardstick;
 mod review_fixes;
+mod room_closure;
 mod room_counts;
 mod save_hardening;
 mod save_log;
