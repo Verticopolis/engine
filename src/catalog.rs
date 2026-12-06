@@ -51,11 +51,11 @@ pub use json::{catalog_digest, catalog_json, catalog_value};
 #[doc(hidden)]
 pub use lock::{lock_view, LOCK_FOOTPRINT_EXEMPT};
 pub use noise::NoiseEntry;
-pub use rules::{Rules, SkyBridgeRule};
+pub use rules::{ElevatorScheduleRule, Rules, SkyBridgeRule};
 
 /// The version of the catalog's shape. It moves when a field is added,
 /// renamed or removed, so a frontend can refuse a shape it does not know.
-pub const CATALOG_VERSION: u32 = 27;
+pub const CATALOG_VERSION: u32 = 28;
 
 /// Every price, size and build rule of one mode.
 #[derive(Clone, Debug, PartialEq, Serialize)]

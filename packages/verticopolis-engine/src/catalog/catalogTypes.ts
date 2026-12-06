@@ -7,6 +7,7 @@
 import type { CalendarKind } from "../model/engineTypes.ts";
 import type { FacilityCategory, FacilityKind, GameMode } from "../model/types.ts";
 import type { FilmPolicy, FilmTier, TicketPrice } from "../port/commands.ts";
+import type { CatalogElevatorScheduleRules } from "./elevatorScheduleTypes.ts";
 import type { CatalogSkyBridgeRules } from "./skyBridgeTypes.ts";
 import type { CatalogStarDutyRules } from "./starDutyTypes.ts";
 
@@ -40,7 +41,7 @@ export interface CatalogTicketPrice {
 
 /** The version of the catalog's shape. It moves when a field is added,
  *  renamed or removed, so a frontend can refuse a shape it does not know. */
-export const CATALOG_VERSION = 27;
+export const CATALOG_VERSION = 28;
 
 /** Every price, size and build rule of one mode. */
 export interface Catalog {
@@ -150,7 +151,7 @@ export interface CatalogEconomy {
 
 /** Mode rules a frontend shows the player, each from the engine's own rule
  *  method, so a frontend reads them here instead of deciding by mode name. */
-export interface CatalogRules extends CatalogStarDutyRules, CatalogSkyBridgeRules {
+export interface CatalogRules extends CatalogStarDutyRules, CatalogSkyBridgeRules, CatalogElevatorScheduleRules {
   /** Whether a sold condo carries its own household of 2 to 5 that prices the sale and counts
    *  its residents. When false every condo houses the flat family and stores no household. */
   readonly variantHouseholds: boolean;

@@ -68,6 +68,7 @@ pub fn catalog(mode: GameMode) -> Catalog {
             emergencies_toggleable: mode.emergencies_toggleable(),
             star_duties: crate::star_duties::star_duties(mode),
             sky_bridge: mode.builds_skybridges().then(sky_bridge_rule),
+            elevator_schedule: elevator_schedule_rule(),
         },
         pools: keyed_pools(mode)
             .map(|(key, p)| PoolEntry {
@@ -140,5 +141,16 @@ fn sky_bridge_rule() -> super::rules::SkyBridgeRule {
         max_span: crate::tower::SKYBRIDGE_MAX_SPAN,
         tile_cost: bare * crate::tower::SKYBRIDGE_PRICE_FACTOR,
         looks: crate::tower::SKYBRIDGE_LOOKS.to_vec(),
+    }
+}
+
+fn elevator_schedule_rule() -> super::rules::ElevatorScheduleRule {
+    use crate::schedule::{
+        SECONDS_PER_GAME_MINUTE, STANDARD_FLOOR_DEPARTURE_MAX, WAITING_CAR_RESPONSE_MAX,
+    };
+    super::rules::ElevatorScheduleRule {
+        waiting_car_response_max: WAITING_CAR_RESPONSE_MAX,
+        floor_departure_max: STANDARD_FLOOR_DEPARTURE_MAX,
+        floor_departure_default: crate::dispatch::DWELL_MINUTES * SECONDS_PER_GAME_MINUTE,
     }
 }

@@ -2436,6 +2436,11 @@
     "announcesStarDuties": true,
     "buildsWhilePaused": true,
     "decorativePassersBy": true,
+    "elevatorSchedule": {
+      "floorDepartureDefault": 48,
+      "floorDepartureMax": 60,
+      "waitingCarResponseMax": 30
+    },
     "emergenciesToggleable": true,
     "exportsTo1994": false,
     "expressStopsOn15thFloors": false,
@@ -2497,7 +2502,7 @@
     "variantHouseholds": true,
     "venueFlights": true
   },
-  "version": 27,
+  "version": 28,
   "world": {
     "groundFloor": 1,
     "groundFloorStructure": "lobby",
