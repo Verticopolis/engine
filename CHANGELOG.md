@@ -31,6 +31,9 @@ existed as a step inside a stacked branch.
 - **minor**: `Engine::simulation` and `Engine::simulation_mut` give a crate that builds
   its own WebAssembly module on the binding, with exports of its own, the
   game an `Engine` runs.
+- **minor**: `Simulation::record_money` and `Simulation::emit` are documented
+  public API: a ruleset that charges or pays the player records it in the
+  ledger with the first, and posts a log line with the second.
 
 ## 1.64.0 (2026-11-30)
 
