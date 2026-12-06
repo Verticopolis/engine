@@ -167,7 +167,7 @@ fn star_duties_are_published() {
 /// schedule with no departure holds a car for the published default.
 #[test]
 fn elevator_schedule_ranges_are_what_the_engine_clamps_to() {
-    use crate::schedule::Schedule;
+    use crate::schedule::{Schedule, SECONDS_PER_GAME_MINUTE};
     for mode in MODES {
         let c = catalog(mode);
         let rule = &c.rules.elevator_schedule;
@@ -181,11 +181,11 @@ fn elevator_schedule_ranges_are_what_the_engine_clamps_to() {
             Some(rule.waiting_car_response_max)
         );
         assert_eq!(
-            Schedule::dwell_minutes_for(Some(&over), 0.0) * 60.0,
+            Schedule::dwell_minutes_for(Some(&over), 0.0) * SECONDS_PER_GAME_MINUTE,
             rule.floor_departure_max
         );
         assert_eq!(
-            crate::dispatch::DWELL_MINUTES * 60.0,
+            crate::dispatch::DWELL_MINUTES * SECONDS_PER_GAME_MINUTE,
             rule.floor_departure_default,
             "{}",
             mode.as_str()
