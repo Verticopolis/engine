@@ -26,7 +26,7 @@ impl Simulation {
             // The room is copied only for the gate's probe; the pass reads
             // the rest in place.
             let u = &self.tower.units[i];
-            if u.state != UnitState::Empty || u.no_rate {
+            if u.state != UnitState::Empty || u.no_rate || u.extras().closed {
                 continue;
             }
             let (kind, floor, x) = (u.kind, u.floor, u.x);

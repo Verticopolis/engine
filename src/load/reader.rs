@@ -353,6 +353,8 @@ pub(crate) fn unit_from_value(u: &Value, modern: bool) -> Option<(Unit, Option<i
             dirty_days: coerce_dirty_days(state, kind, f.dirty_days),
             // Set from the save's `lobbyHeights` once every unit is read.
             lobby_stories: None,
+            // Only a room closes, and only `true` closes it.
+            closed: kind.is_room() && f.closed == Some(&Value::Bool(true)),
         }
         .without_mirrored_screen()
         .boxed(),

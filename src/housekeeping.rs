@@ -196,6 +196,7 @@ impl Housekeeping {
                 }
             } else if u.kind.is_hotel()
                 && u.state == UnitState::Dirty
+                && !u.extras().closed
                 && !self.assigned_room.contains_key(&u.id)
             {
                 rooms.push((
@@ -271,7 +272,8 @@ impl Simulation {
         let rooms = self.tower.room_index();
         for &i in rooms.iter() {
             let (u, at) = self.tower.marked(i);
-            if u.state != UnitState::Dirty || !u.kind.is_hotel() {
+            // A closed room's dirt waits for it to reopen.
+            if u.state != UnitState::Dirty || !u.kind.is_hotel() || u.extras().closed {
                 continue;
             }
             let days = u.extras().dirty_days.unwrap_or(0) + 1;

@@ -145,33 +145,45 @@ impl Tower {
 
 #[doc(hidden)]
 impl Unit {
+    /// Whether the room is up and running: built, not burning or burned
+    /// out, and not closed ([`Extras::closed`]).
+    ///
+    /// [`Extras::closed`]: crate::tower::Extras::closed
     pub fn is_operational(&self) -> bool {
-        !matches!(
-            self.state,
-            UnitState::Construction | UnitState::Fire | UnitState::Gutted
-        )
+        !self.extras().closed
+            && !matches!(
+                self.state,
+                UnitState::Construction | UnitState::Fire | UnitState::Gutted
+            )
     }
 
+    /// Whether its people are in: never while it is closed.
     pub fn is_present(&self) -> bool {
-        matches!(
-            self.state,
-            UnitState::Occupied | UnitState::Asleep | UnitState::MovingIn | UnitState::Vacating
-        )
+        !self.extras().closed
+            && matches!(
+                self.state,
+                UnitState::Occupied | UnitState::Asleep | UnitState::MovingIn | UnitState::Vacating
+            )
     }
 
+    /// Whether a tenant is in and paying: never while the room is closed,
+    /// though the tenant keeps the lease.
     pub fn is_tenanted(&self) -> bool {
-        matches!(self.state, UnitState::Occupied | UnitState::Vacating)
+        !self.extras().closed && matches!(self.state, UnitState::Occupied | UnitState::Vacating)
     }
 
+    /// Whether the room is at rest: nobody works, lives or stays in it, and
+    /// no hourly satisfaction pass reads it. A closed room is at rest.
     pub fn is_dormant(&self) -> bool {
-        matches!(
-            self.state,
-            UnitState::Empty
-                | UnitState::Construction
-                | UnitState::Fire
-                | UnitState::Gutted
-                | UnitState::Infested
-        )
+        self.extras().closed
+            || matches!(
+                self.state,
+                UnitState::Empty
+                    | UnitState::Construction
+                    | UnitState::Fire
+                    | UnitState::Gutted
+                    | UnitState::Infested
+            )
     }
 
     /// `residentCount`.

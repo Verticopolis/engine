@@ -109,6 +109,9 @@ impl SaveEntries for Unit {
                 put("dirtyDays", EntryValue::Int(d))?;
             }
         }
+        if extras.closed {
+            put("closed", EntryValue::True)?;
+        }
         Ok(())
     }
 }

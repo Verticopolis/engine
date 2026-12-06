@@ -18,6 +18,21 @@ const PREDICATES: [&str; 7] = [
     "is_operational",
 ];
 
+/// The extras a setter marks, read as `unit.extras().<name>`: the room's
+/// closure, which only `Unit::set_closed` in `view/marks.rs` changes.
+const MARKED_EXTRAS: [&str; 1] = ["closed"];
+
+/// Whether `rest`, what follows `extras` in a read, is `().<name>` of a
+/// marked extra and nothing longer.
+fn marked_extra(rest: &str) -> bool {
+    let Some(field) = rest.strip_prefix("().") else {
+        return false;
+    };
+    let name: String = field.chars().take_while(|&c| is_ident(c)).collect();
+    let after = &field[name.len()..];
+    MARKED_EXTRAS.contains(&name.as_str()) && !after.starts_with('(') && !after.starts_with("::")
+}
+
 /// The body of `fn name` in the squeezed `code`, braces included, when it
 /// takes its unit alone under the name `unit`: `(&self)` for a method,
 /// `(u: &Unit)` for the tally's `share`. Another parameter, a pattern or
@@ -63,7 +78,8 @@ fn unmarked_reads(body: &str, unit: &str) -> Vec<String> {
         };
         let read: String = rest.chars().take_while(|&c| is_ident(c)).collect();
         let call = rest[read.len()..].starts_with('(') || rest[read.len()..].starts_with("::");
-        let marked = !call && (read == "kind" || FIELDS.contains(&read.as_str()));
+        let marked = (!call && (read == "kind" || FIELDS.contains(&read.as_str())))
+            || (read == "extras" && marked_extra(&rest[read.len()..]));
         if !(marked || call && PREDICATES.contains(&read.as_str())) {
             out.push(format!("{unit}.{read}"));
         }
@@ -112,6 +128,19 @@ fn the_scan_refuses_an_unmarked_field_and_a_self_handed_on() {
     );
     assert_eq!(
         unmarked_reads("{ self.extras.is_some() }", "self"),
+        ["self.extras"]
+    );
+    // The closure is a marked extra; any other extra is not.
+    assert_eq!(
+        unmarked_reads("{ !self.extras().closed && self.is_present() }", "self"),
+        Vec::<String>::new()
+    );
+    assert_eq!(
+        unmarked_reads("{ self.extras().closed_until > 0 }", "self"),
+        ["self.extras"]
+    );
+    assert_eq!(
+        unmarked_reads("{ self.extras().closed() }", "self"),
         ["self.extras"]
     );
     assert_eq!(

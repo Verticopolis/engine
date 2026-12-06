@@ -133,6 +133,16 @@ impl Unit {
         }
     }
 
+    /// Close or reopen the room ([`crate::tower::Extras::closed`]), logging
+    /// the unit when it changes: the census and every state predicate read
+    /// it.
+    pub(crate) fn set_closed(&mut self, at: Mark<'_>, closed: bool) {
+        if self.extras().closed != closed {
+            self.extras_mut().closed = closed;
+            at.marks.note(at.i);
+        }
+    }
+
     /// Set the head count, logging the unit when it changes.
     pub(crate) fn set_occupants(&mut self, at: Mark<'_>, occupants: i64) {
         if self.occupants != occupants {
