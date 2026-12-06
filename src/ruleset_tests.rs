@@ -258,3 +258,31 @@ fn a_simulation_with_a_ruleset_is_still_send() {
     sim.set_ruleset(Some(Box::new(Inert)));
     send(&sim);
 }
+
+#[test]
+fn the_crate_that_installed_a_ruleset_can_read_its_own_type_back() {
+    /// Counts the days it has seen.
+    struct Days(u32);
+    impl Ruleset for Days {
+        fn after_day(&mut self, _: &mut Simulation) {
+            self.0 += 1;
+        }
+        fn as_any_mut(&mut self) -> Option<&mut dyn std::any::Any> {
+            Some(self)
+        }
+    }
+    let mut sim = settled(9, GameMode::Modern);
+    sim.set_ruleset(Some(Box::new(Days(0))));
+    sim.tick(2.0 * 24.0 * 60.0);
+    let days = sim
+        .ruleset_mut()
+        .and_then(|r| r.as_any_mut())
+        .and_then(|a| a.downcast_mut::<Days>());
+    assert_eq!(days.map(|d| d.0), Some(2));
+    sim.set_ruleset(Some(Box::new(Inert)));
+    let opaque = sim.ruleset_mut().and_then(|r| r.as_any_mut());
+    assert!(
+        opaque.is_none(),
+        "a ruleset that keeps the default stays opaque"
+    );
+}

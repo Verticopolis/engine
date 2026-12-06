@@ -74,6 +74,13 @@ pub trait Ruleset: Send {
 
     /// At the start of a day, after the engine's daily work.
     fn after_day(&mut self, _sim: &mut Simulation) {}
+
+    /// The ruleset as its own type, for the crate that installed it to read
+    /// its state back through [`Simulation::ruleset_mut`]: an implementation
+    /// returns `Some(self)`. The default, `None`, keeps it opaque.
+    fn as_any_mut(&mut self) -> Option<&mut dyn std::any::Any> {
+        None
+    }
 }
 
 impl Simulation {
