@@ -161,3 +161,43 @@ fn star_duties_are_published() {
         assert_eq!(first["id"], serde_json::json!("emergencies"));
     }
 }
+
+/// Both catalogs publish the ranges the engine keeps an elevator schedule
+/// to: a schedule set past them reads back at the published most, and a
+/// schedule with no departure holds a car for the published default.
+#[test]
+fn elevator_schedule_ranges_are_what_the_engine_clamps_to() {
+    use crate::schedule::Schedule;
+    for mode in MODES {
+        let c = catalog(mode);
+        let rule = &c.rules.elevator_schedule;
+        let over = Schedule {
+            waiting_car_response: Some(rule.waiting_car_response_max + 50.0),
+            standard_floor_departure: Some(rule.floor_departure_max + 50.0),
+            ..Schedule::default()
+        };
+        assert_eq!(
+            Schedule::waiting_response_for(Some(&over)),
+            Some(rule.waiting_car_response_max)
+        );
+        assert_eq!(
+            Schedule::dwell_minutes_for(Some(&over), 0.0) * 60.0,
+            rule.floor_departure_max
+        );
+        assert_eq!(
+            crate::dispatch::DWELL_MINUTES * 60.0,
+            rule.floor_departure_default,
+            "{}",
+            mode.as_str()
+        );
+        let v = serde_json::to_value(&c).unwrap();
+        assert_eq!(
+            v["rules"]["elevatorSchedule"],
+            serde_json::json!({
+                "waitingCarResponseMax": 30.0,
+                "floorDepartureMax": 60.0,
+                "floorDepartureDefault": 48.0,
+            })
+        );
+    }
+}

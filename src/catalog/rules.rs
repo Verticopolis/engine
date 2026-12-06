@@ -89,6 +89,10 @@ pub struct Rules {
     /// The Sky Bridge tool (`tower/skybridge.rs`), or null where the mode
     /// builds no bridges (Classic, as in 1994).
     pub sky_bridge: Option<SkyBridgeRule>,
+    /// The ranges the engine keeps an elevator's schedule to
+    /// (`schedule.rs`), so a schedule window's controls stop where the
+    /// engine would clamp. The same in both modes.
+    pub elevator_schedule: ElevatorScheduleRule,
 }
 
 /// What the Sky Bridge tool shows: when it opens, how far it reaches and
@@ -107,4 +111,21 @@ pub struct SkyBridgeRule {
     /// The looks a bridge can wear, in the order the tool lists them; the
     /// first is the plain lobby. A bridge's look is its index here.
     pub looks: Vec<&'static str>,
+}
+
+/// What an elevator schedule may set: the engine clamps a schedule's waiting
+/// car response and floor departure to these, and a car with no departure
+/// set holds for the default.
+#[derive(Clone, Debug, PartialEq, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct ElevatorScheduleRule {
+    /// The most floors closer to a call an idle car must be than the
+    /// assigned car before it answers (Waiting Car Response).
+    pub waiting_car_response_max: f64,
+    /// The longest a car holds at a served floor before it departs, in
+    /// seconds (Standard Floor Departure).
+    pub floor_departure_max: f64,
+    /// How long a car holds at a served floor when its schedule sets no
+    /// departure, in seconds.
+    pub floor_departure_default: f64,
 }

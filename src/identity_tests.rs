@@ -311,7 +311,11 @@ fn the_identity_record_shape_is_pinned() {
 /// version and the hash of the catalog's key paths. Versions before the first
 /// entry predate the pin (#1154). A field added, renamed or removed changes
 /// the hash and needs a new `CATALOG_VERSION`, with a pin for it.
-const CATALOG_SHAPE_PINS: &[(u32, &str)] = &[(26, "c453a51d79f2ac77"), (27, "47dd782319392b53")];
+const CATALOG_SHAPE_PINS: &[(u32, &str)] = &[
+    (26, "c453a51d79f2ac77"),
+    (27, "47dd782319392b53"),
+    (28, "7dd007699fa6b745"),
+];
 
 /// The catalog's shape: every dotted key path in both modes' catalogs, with
 /// `[]` for an array's items, sorted and deduplicated, so a moved price leaves
