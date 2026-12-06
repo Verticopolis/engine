@@ -29,6 +29,7 @@ export const UNIT_STATES: readonly UnitState[] = [
   "infested",
   "fire",
   "gutted",
+  "closed",
 ];
 export const WEATHERS: readonly WeatherKind[] = ["clear", "cloudy", "rain"];
 

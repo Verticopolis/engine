@@ -19,6 +19,15 @@ pub enum UnitState {
     Infested,
     Fire,
     Gutted,
+    /// Closed for a while ([`Simulation::close_room`]): the room stands and
+    /// keeps its tenant, but earns nothing, draws nobody and holds nobody
+    /// until it reopens to the state it had ([`Extras::reopens_as`]). A
+    /// frame and the panels name it `closed`; the save names the state it
+    /// reopens to ([`Unit::shown_state`]) and adds `closed: true`, so an
+    /// engine that does not know the closure reads the room open.
+    ///
+    /// [`Simulation::close_room`]: crate::sim::Simulation::close_room
+    Closed,
 }
 
 impl UnitState {
@@ -34,10 +43,13 @@ impl UnitState {
             UnitState::Infested => "infested",
             UnitState::Fire => "fire",
             UnitState::Gutted => "gutted",
+            UnitState::Closed => "closed",
         }
     }
 
-    /// The state a save names, the inverse of [`UnitState::as_str`].
+    /// The state a save names, the inverse of [`UnitState::as_str`]. A save
+    /// never names `closed`: it writes the state a closed room reopens to,
+    /// and `closed: true` beside it.
     pub fn from_name(name: &str) -> Option<UnitState> {
         Some(match name {
             "construction" => UnitState::Construction,
@@ -95,7 +107,7 @@ pub struct Unit {
 /// The facts a unit rarely carries, each unset until something sets it: a
 /// move-out notice (`vacate_*`), the cinema's film policy, its film's age and
 /// its ticket price, a retail room's four daily tallies, a room's opening time
-/// (`complete_at*`), a hotel room's dirty days and a room's closure.
+/// (`complete_at*`) and a hotel room's dirty days.
 #[derive(Clone, Debug, Default, PartialEq)]
 pub struct Extras {
     pub vacate_reason: Option<&'static str>,
@@ -132,12 +144,9 @@ pub struct Extras {
     /// is laid and never changed. The save writes it as `lobbyHeights` runs,
     /// not on the unit.
     pub lobby_stories: Option<u8>,
-    /// Whether the room is closed ([`Simulation::close_room`]): it stands
-    /// and keeps its tenant, but earns nothing, draws nobody and holds
-    /// nobody until it reopens. Saved as `closed: true` while set.
-    ///
-    /// [`Simulation::close_room`]: crate::sim::Simulation::close_room
-    pub closed: bool,
+    /// The state a closed room ([`UnitState::Closed`]) reopens to, set
+    /// only while it is closed.
+    pub reopens_as: Option<UnitState>,
 }
 
 /// A unit with no extras reads as this.
@@ -158,7 +167,7 @@ static NO_EXTRAS: Extras = Extras {
     complete_at_raw: None,
     dirty_days: None,
     lobby_stories: None,
-    closed: false,
+    reopens_as: None,
 };
 
 impl Extras {

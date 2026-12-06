@@ -280,13 +280,21 @@ pub(crate) fn unit_from_value(u: &Value, modern: bool) -> Option<(Unit, Option<i
         Some(num(Some(v), 0.0).max(0.0))
     };
     let no_rate = rent_config(kind).is_some() && !modern && f.no_rate == Some(&Value::Bool(true));
+    // Only a standing room closes, and only `true` closes it; the save
+    // names the state it reopens to.
+    let closed = f.closed == Some(&Value::Bool(true)) && kind.is_room();
+    let reopens_as = (closed && crate::closure::closable(kind, state)).then_some(state);
     let unit = Unit {
         id: 0,
         kind,
         floor,
         x,
         width,
-        state,
+        state: if reopens_as.is_some() {
+            UnitState::Closed
+        } else {
+            state
+        },
         satisfaction: if kind.is_structural() {
             1.0
         } else {
@@ -353,8 +361,7 @@ pub(crate) fn unit_from_value(u: &Value, modern: bool) -> Option<(Unit, Option<i
             dirty_days: coerce_dirty_days(state, kind, f.dirty_days),
             // Set from the save's `lobbyHeights` once every unit is read.
             lobby_stories: None,
-            // Only a room closes, and only `true` closes it.
-            closed: kind.is_room() && f.closed == Some(&Value::Bool(true)),
+            reopens_as,
         }
         .without_mirrored_screen()
         .boxed(),

@@ -99,7 +99,8 @@ export type UnitState =
   | "dirty" // hotel room awaiting housekeeping after checkout
   | "infested" // hotel room dirty too long: cockroaches. No longer cleanable (Classic: bulldoze; Modern: exterminator). Earns nothing, still spreads.
   | "fire" // unit ablaze during a fire emergency
-  | "gutted"; // burned-out shell — no income, no tenants; must be bulldozed & rebuilt
+  | "gutted" // burned-out shell — no income, no tenants; must be bulldozed & rebuilt
+  | "closed"; // closed for a while by the host (`Simulation::close_room`): keeps its tenant, but earns nothing and holds nobody until it reopens
 
 const UNIT_STATES: ReadonlySet<string> = new Set([
   "construction",
@@ -112,6 +113,7 @@ const UNIT_STATES: ReadonlySet<string> = new Set([
   "infested",
   "fire",
   "gutted",
+  "closed",
 ] satisfies UnitState[]);
 
 /** Guard for untrusted input (hand-edited / foreign saves): a forged `state`

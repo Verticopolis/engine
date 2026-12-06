@@ -40,7 +40,11 @@ fn a_closed_office_pays_no_rent_and_counts_nobody_until_it_reopens() {
     assert!(sim.close_room(ids[0]));
     assert!(sim.is_room_closed(ids[0]) && !sim.is_room_closed(ids[1]));
     let u = sim.tower.get_unit(ids[0]).unwrap();
-    assert_eq!(u.state, UnitState::Occupied, "the company keeps its lease");
+    assert_eq!(
+        u.shown_state(),
+        UnitState::Occupied,
+        "the company keeps its lease"
+    );
     assert!(!u.is_operational() && !u.is_present() && !u.is_tenanted() && u.is_dormant());
     assert_eq!(
         rent_collected(&mut sim),
@@ -63,9 +67,15 @@ fn a_closed_rooms_tenant_neither_sours_nor_leaves() {
     assert!(sim.close_room(id));
     hours(&mut sim, 72);
     let u = sim.tower.get_unit(id).unwrap();
-    assert_eq!(u.state, UnitState::Occupied, "no notice while closed");
+    assert_eq!(u.state, UnitState::Closed);
+    assert_eq!(
+        u.shown_state(),
+        UnitState::Occupied,
+        "no notice while closed"
+    );
     assert_eq!(u.satisfaction, 0.0, "the hourly pass leaves it alone");
     assert!(sim.reopen_room(id));
+    assert_eq!(sim.tower.get_unit(id).unwrap().state, UnitState::Occupied);
     hours(&mut sim, 1);
     assert_ne!(
         sim.tower.get_unit(id).unwrap().satisfaction,
@@ -95,9 +105,11 @@ fn only_a_standing_room_closes_and_only_a_closed_one_reopens() {
 fn a_closure_saves_and_reads_back_and_an_open_room_saves_no_key() {
     let (mut sim, ids) = offices(9, 2);
     assert!(sim.close_room(ids[1]));
+    let saved = sim.tower.get_unit(ids[1]).unwrap().serialize();
+    assert_eq!(saved["closed"], true);
     assert_eq!(
-        sim.tower.get_unit(ids[1]).unwrap().serialize()["closed"],
-        true
+        saved["state"], "occupied",
+        "the save names the state it reopens to"
     );
     assert!(sim
         .tower
@@ -110,6 +122,54 @@ fn a_closure_saves_and_reads_back_and_an_open_room_saves_no_key() {
     let back = load_save_text(text.as_bytes()).expect("the save reads back");
     assert!(back.is_room_closed(ids[1]) && !back.is_room_closed(ids[0]));
     assert_eq!(serde_json::to_string(&back.serialize()).unwrap(), text);
+    // A save that closes what cannot close loads it open.
+    let mut bad = sim.serialize();
+    for u in bad["units"].as_array_mut().unwrap() {
+        if u["id"] == ids[1] {
+            u["state"] = serde_json::json!("gutted");
+        }
+    }
+    let back = crate::load::deserialize(&bad).expect("the save reads");
+    assert_eq!(
+        back.tower.get_unit(ids[1]).unwrap().state,
+        UnitState::Gutted
+    );
+}
+
+#[test]
+fn whatever_moves_a_room_out_of_its_closure_ends_it() {
+    let (mut sim, ids) = offices(13, 1);
+    assert!(sim.close_room(ids[0]));
+    {
+        let (u, at) = sim.tower.marked_by_id(ids[0]).unwrap();
+        u.set_state(at, UnitState::Gutted);
+    }
+    assert_eq!(
+        sim.tower.get_unit(ids[0]).unwrap().extras().reopens_as,
+        None
+    );
+    assert!(!sim.is_room_closed(ids[0]) && !sim.reopen_room(ids[0]));
+}
+
+#[test]
+fn a_room_reopens_to_the_state_it_closed_in() {
+    let (mut sim, ids) = offices(15, 1);
+    for state in [
+        UnitState::Empty,
+        UnitState::Occupied,
+        UnitState::MovingIn,
+        UnitState::Vacating,
+        UnitState::Dirty,
+        UnitState::Infested,
+    ] {
+        sim.tower.get_unit_mut(ids[0]).unwrap().state = state;
+        assert!(sim.close_room(ids[0]), "{state:?}");
+        let u = sim.tower.get_unit(ids[0]).unwrap();
+        assert_eq!(u.shown_state(), state);
+        assert!(!u.is_operational() && !u.is_present() && !u.is_tenanted() && u.is_dormant());
+        assert!(sim.reopen_room(ids[0]));
+        assert_eq!(sim.tower.get_unit(ids[0]).unwrap().state, state);
+    }
 }
 
 #[test]
@@ -130,12 +190,12 @@ fn closing_a_hotel_room_sends_its_guests_off_unpaid_and_lets_it_to_nobody() {
     }
     assert!(sim.close_room(id));
     let u = sim.tower.get_unit(id).unwrap();
-    assert_eq!((u.state, u.occupants), (UnitState::Empty, 0));
+    assert_eq!((u.shown_state(), u.occupants), (UnitState::Empty, 0));
     for _ in 0..5 {
         sim.tick(24.0 * 60.0);
         assert_eq!(
             sim.tower.get_unit(id).unwrap().state,
-            UnitState::Empty,
+            UnitState::Closed,
             "no guest checks in"
         );
     }

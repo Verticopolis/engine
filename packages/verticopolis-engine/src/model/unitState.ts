@@ -9,11 +9,12 @@ import type { UnitState } from "./types.ts";
  * it is erased at build time). `unitState.test.ts` and the Rust test hold one table.
  */
 
-/** A unit that is live: not under construction, ablaze, or a burned-out shell.
+/** A unit that is live: not under construction, ablaze, a burned-out shell, or
+ *  closed for a while.
  *  Every "is this room working?" check routes through here so a new inert state
  *  is honored everywhere at once. */
 export function isOperational(u: { state: UnitState }): boolean {
-  return u.state !== "construction" && u.state !== "fire" && u.state !== "gutted";
+  return u.state !== "construction" && u.state !== "fire" && u.state !== "gutted" && u.state !== "closed";
 }
 
 /** People are physically present: a settled or working tenant, a sleeping
@@ -38,5 +39,5 @@ export function isTenanted(u: { state: UnitState }): boolean {
  *  exterminator recovery. */
 export function isDormant(u: { state: UnitState }): boolean {
   const s = u.state;
-  return s === "empty" || s === "construction" || s === "fire" || s === "gutted" || s === "infested";
+  return s === "empty" || s === "construction" || s === "fire" || s === "gutted" || s === "infested" || s === "closed";
 }

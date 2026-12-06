@@ -36,7 +36,7 @@ fn hex16(data: &[u8]) -> String {
 /// version together. Overwriting an old entry still passes the tests, but the
 /// diff then shows an old pin changing, which a reviewer must refuse (#1153
 /// tracks a record field that makes the guard see it).
-const FRAME_LAYOUT_PINS: &[&str] = &["c62b6d031b60a0d3"];
+const FRAME_LAYOUT_PINS: &[&str] = &["c62b6d031b60a0d3", "c62b6d031b60a0d3"];
 
 /// One pin per `IDENTITY_SCHEMA`, oldest first, on the same terms.
 const IDENTITY_SCHEMA_PINS: &[&str] = &["7d6d6ef773015066"];
@@ -52,7 +52,7 @@ fn the_record_holds_every_field() {
     assert_eq!(v["crate"]["version"], env!("CARGO_PKG_VERSION"));
     assert_eq!(v["saveVersion"], 13);
     assert_eq!(v["oldestSaveVersion"], 1);
-    assert_eq!(v["frameLayoutVersion"], 1);
+    assert_eq!(v["frameLayoutVersion"], 2);
     assert_eq!(v["catalogVersion"], CATALOG_VERSION);
     assert_eq!(
         v["catalogDigests"]["classic"],

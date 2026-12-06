@@ -7,7 +7,7 @@ use serde_json::{json, Map, Value};
 
 /// The version of the view's layout. It goes up when a slot moves, a width
 /// changes, or a slot or code changes meaning.
-pub const VIEW_LAYOUT_VERSION: u32 = 35;
+pub const VIEW_LAYOUT_VERSION: u32 = 36;
 
 /// The dynamic frame's header slots, one name each. `UNLOCKED` holds the
 /// unlocked kinds as a bitmask by kind code in one double, with more than 32
@@ -376,7 +376,7 @@ pub(crate) const TABLES: &[Table] = &[
 ];
 
 /// The unit state names by the code a frame carries (`frame::unit_state_code`).
-pub(crate) const UNIT_STATES: [&str; 10] = [
+pub(crate) const UNIT_STATES: [&str; 11] = [
     "construction",
     "empty",
     "occupied",
@@ -387,6 +387,7 @@ pub(crate) const UNIT_STATES: [&str; 10] = [
     "infested",
     "fire",
     "gutted",
+    "closed",
 ];
 
 /// The person state names by code (`frame::person_state_code`).

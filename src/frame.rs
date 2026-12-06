@@ -30,7 +30,7 @@ use crate::sim::Simulation;
 /// The version of the frame's layout, also in [`crate::identity::identity`].
 /// It goes up when a slot moves, a record's width changes, or a slot or code
 /// changes meaning, so a decoder can refuse a layout it was not written for.
-pub const FRAME_LAYOUT_VERSION: u32 = 1;
+pub const FRAME_LAYOUT_VERSION: u32 = 2;
 
 /// The header slots of the frame view by name, so a native decoder reads
 /// `v[header::MONEY]` instead of a bare index. A group of values starts at
@@ -167,7 +167,6 @@ pub const UNKNOWN_ROUTINE: f64 = 255.0;
 pub fn frame_view(sim: &Simulation) -> Vec<f64> {
     use crate::crowd::PState;
     use crate::sim_loop::Weather;
-    use crate::tower::UnitState;
     let people = &sim.crowd.people;
     let units = &sim.tower.units;
     let transports = &sim.tower.transports;
@@ -270,18 +269,7 @@ pub fn frame_view(sim: &Simulation) -> Vec<f64> {
     }
     let counter = |c: Option<i64>| c.map_or(-1.0, |n| n as f64);
     for u in units {
-        let state = match u.state {
-            UnitState::Construction => 0.0,
-            UnitState::Empty => 1.0,
-            UnitState::Occupied => 2.0,
-            UnitState::MovingIn => 3.0,
-            UnitState::Vacating => 4.0,
-            UnitState::Asleep => 5.0,
-            UnitState::Dirty => 6.0,
-            UnitState::Infested => 7.0,
-            UnitState::Fire => 8.0,
-            UnitState::Gutted => 9.0,
-        };
+        let state = unit_state_code(u.state);
         v.extend_from_slice(&[
             u.id as f64,
             state,
@@ -330,6 +318,7 @@ pub(crate) fn unit_state_code(state: crate::tower::UnitState) -> f64 {
         UnitState::Infested => 7.0,
         UnitState::Fire => 8.0,
         UnitState::Gutted => 9.0,
+        UnitState::Closed => 10.0,
     }
 }
 

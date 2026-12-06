@@ -128,17 +128,11 @@ impl Unit {
     /// Set the state, logging the unit when it changes.
     pub(crate) fn set_state(&mut self, at: Mark<'_>, state: UnitState) {
         if self.state != state {
+            if self.state == UnitState::Closed {
+                // Whatever moves a room out of its closure ends it.
+                self.extras_mut().reopens_as = None;
+            }
             self.state = state;
-            at.marks.note(at.i);
-        }
-    }
-
-    /// Close or reopen the room ([`crate::tower::Extras::closed`]), logging
-    /// the unit when it changes: the census and every state predicate read
-    /// it.
-    pub(crate) fn set_closed(&mut self, at: Mark<'_>, closed: bool) {
-        if self.extras().closed != closed {
-            self.extras_mut().closed = closed;
             at.marks.note(at.i);
         }
     }
