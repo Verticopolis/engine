@@ -403,8 +403,11 @@ impl Simulation {
         }
     }
 
-    #[doc(hidden)]
-    /// `recordMoney(cat, amount)`.
+    /// Records a change to `money` in today's ledger, under `cat`: one of
+    /// the ledger's categories (`offices`, `condos`, `hotels`, `retail`,
+    /// `food`, `entertainment`, `upkeep`), a payment positive and a charge
+    /// negative. It does not change `money`; code that changes `money`
+    /// records the same amount here, so the books add up.
     pub fn record_money(&mut self, cat: &'static str, amount: f64) {
         self.ledger.record(cat, amount);
     }
@@ -460,8 +463,9 @@ impl Simulation {
         sim
     }
 
-    #[doc(hidden)]
-    /// `sim.emit(text, kind)`: append to the ring, no dedupe.
+    /// Posts a line in the tower's log, stamped with the game time, as the
+    /// engine's own news does: appended to the ring (the oldest line drops
+    /// past its cap), never merged with an earlier one.
     pub fn emit(&mut self, text: &str, kind: LogKind) {
         self.log.push(LogEntry {
             minute: self.clock.minutes,

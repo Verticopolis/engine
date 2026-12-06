@@ -314,7 +314,14 @@ impl Engine {
         &self.sim
     }
 
-    /// The simulation this engine runs, to change.
+    /// The simulation this engine runs, to change through its commands (see
+    /// [`crate::ruleset`], "What a hook may do", which holds here too).
+    ///
+    /// Never replace the simulation through it (`*engine.simulation_mut() =
+    /// other`): the engine's handle keeps state for the tower it holds (its
+    /// generation, the save mirror, the undo history, the render memo), and
+    /// only the binding's own load and new-game calls bring that along. Swap
+    /// towers through those.
     pub fn simulation_mut(&mut self) -> &mut Simulation {
         &mut self.sim
     }

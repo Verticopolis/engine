@@ -191,6 +191,7 @@ fn a_hook_that_changes_the_game_runs_with_the_whole_simulation() {
     impl Ruleset for Allowance {
         fn after_day(&mut self, sim: &mut Simulation) {
             sim.money += 1.0;
+            sim.record_money("offices", 1.0);
             assert!(sim.ruleset_mut().is_none(), "out of its slot while it runs");
             self.0.lock().expect("one test thread").push("after_day");
         }
@@ -285,4 +286,31 @@ fn the_crate_that_installed_a_ruleset_can_read_its_own_type_back() {
         opaque.is_none(),
         "a ruleset that keeps the default stays opaque"
     );
+}
+
+#[test]
+fn a_hook_cannot_remove_its_own_ruleset() {
+    /// Tries to uninstall itself at every hour, and counts the hours.
+    struct Quitter(u32);
+    impl Ruleset for Quitter {
+        fn after_hour(&mut self, sim: &mut Simulation) {
+            self.0 += 1;
+            assert!(
+                sim.set_ruleset(None).is_none(),
+                "its slot is empty while it runs"
+            );
+        }
+        fn as_any_mut(&mut self) -> Option<&mut dyn std::any::Any> {
+            Some(self)
+        }
+    }
+    let mut sim = settled(4, GameMode::Classic);
+    sim.set_ruleset(Some(Box::new(Quitter(0))));
+    sim.tick(3.0 * 60.0);
+    let hours = sim
+        .ruleset_mut()
+        .and_then(|r| r.as_any_mut())
+        .and_then(|a| a.downcast_mut::<Quitter>())
+        .map(|q| q.0);
+    assert_eq!(hours, Some(3), "still installed, and called every hour");
 }

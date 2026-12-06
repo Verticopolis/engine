@@ -174,8 +174,12 @@ step calls it before and after the moves, the hourly work and the daily
 work, in the order that module documents as a contract. The engine installs
 none, so by default a step runs as the chart above shows: no new random
 draw, no new saved key, and the conformance lock unchanged. A ruleset keeps
-its own state, randomness and save, and a crate with its own WebAssembly
-module reaches the game through `Engine::simulation_mut`.
+its own state, randomness and save. A hook changes the game through the
+simulation's commands (with `money` and `record_money` together, and `emit`
+for the log), never steps the clock or draws from `sim.rng`, and cannot
+remove itself mid-hook; `ruleset.rs` spells that contract out. A crate with
+its own WebAssembly module reaches the game through `Engine::simulation_mut`,
+and swaps towers only through the binding's own calls.
 
 ## Classic vs Modern: the rule-set strategy
 

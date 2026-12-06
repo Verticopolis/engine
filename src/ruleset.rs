@@ -20,26 +20,62 @@
 //! 3. Construction finishes and a running search or fire response advances.
 //! 4. On a step that starts a new hour: [`Ruleset::before_hour`], the hourly
 //!    work, then [`Ruleset::after_hour`].
-//! 5. On a step that starts a new day: [`Ruleset::before_day`], the daily
-//!    work (its rent, its emergencies roll and the rest), then
+//! 5. On a step that starts a new day (at midnight): [`Ruleset::before_day`],
+//!    the daily work (its rent, its emergencies roll and the rest), then
 //!    [`Ruleset::after_day`].
 //!
 //! Each hook runs once per phase, never once per person or room, and gets
-//! the whole simulation. While a hook runs, the ruleset is out of its slot:
+//! the whole simulation. The two moves hooks run on every step, which is up
+//! to four times a rendered frame in the web game, so they are a per-step
+//! cost; the hour and day hooks run once an hour and once a day. A moves
+//! hook that issues a command every step makes the engine rebuild what it
+//! keys on the tower's revision every step, so keep commands to the hour and
+//! day hooks unless a rule needs them sooner.
+//!
+//! # What a hook may do
+//!
+//! A hook reads the simulation's public fields and changes the game through
+//! its commands and the tower's (`Tower::set_stop`, a build, a demolition),
+//! the way a host does between steps. Writing a room's or a person's fields
+//! directly skips the marks and the `tower.revision` bump the commands make,
+//! so a [`crate::view::ViewReader`]'s frames and every revision-keyed index
+//! go stale. Two exceptions, both the way the engine's own rules do it: a
+//! hook that charges or pays the player changes `money` and records the same
+//! amount with [`Simulation::record_money`] under the ledger category it
+//! belongs to, so the books still add up; and a hook posts a line in the
+//! tower's log with [`Simulation::emit`].
+//!
+//! A hook never calls [`Simulation::tick`] or `advance_step`, and never moves
+//! the clock: a nested step runs the hour's and the day's work, and the
+//! outer step then runs them again. A ruleset that needs randomness keeps
+//! its own generator (a [`crate::rng::Rng`] it seeds and saves); drawing
+//! from `sim.rng` moves the engine's own stream, and the game stops being
+//! the one its seed and commands describe.
+//!
+//! # Its slot while it runs
+//!
+//! While a hook runs, the ruleset is out of its slot:
 //! [`Simulation::ruleset_mut`] answers `None` inside it, and the ruleset goes
-//! back in when the hook returns, unless the hook installed another.
+//! back in when the hook returns. A hook therefore cannot remove its own
+//! ruleset: [`Simulation::set_ruleset`] with `None` from inside a hook does
+//! nothing, and the running ruleset goes back in. A hook that installs
+//! another ruleset drops the running one, with its state, when it returns;
+//! the new one starts with the next call, which may be an `after_*` hook
+//! whose `before_*` it never got. A host removes or replaces a ruleset
+//! between steps.
 //!
 //! ```
 //! use verticopolis_engine::clock::GameMode;
 //! use verticopolis_engine::ruleset::Ruleset;
 //! use verticopolis_engine::sim::Simulation;
 //!
-//! /// A toy rule: the tower is paid a dollar each morning.
+//! /// A toy rule: the tower is paid a dollar at the start of each day.
 //! struct Allowance;
 //!
 //! impl Ruleset for Allowance {
 //!     fn after_day(&mut self, sim: &mut Simulation) {
 //!         sim.money += 1.0;
+//!         sim.record_money("offices", 1.0);
 //!     }
 //! }
 //!
@@ -86,6 +122,11 @@ pub trait Ruleset: Send {
 impl Simulation {
     /// Installs a ruleset (or, with `None`, removes the one installed) and
     /// returns the one it replaces. The engine never installs one itself.
+    ///
+    /// Call it between steps. Inside a hook the running ruleset is out of
+    /// its slot, so this returns `None`, `None` removes nothing, and a
+    /// ruleset installed there replaces the running one when the hook
+    /// returns (see the [module](self), "Its slot while it runs").
     pub fn set_ruleset(&mut self, ruleset: Option<Box<dyn Ruleset>>) -> Option<Box<dyn Ruleset>> {
         std::mem::replace(&mut self.ruleset, ruleset)
     }
