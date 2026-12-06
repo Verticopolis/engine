@@ -150,40 +150,37 @@ impl Unit {
     ///
     /// [`Extras::closed`]: crate::tower::Extras::closed
     pub fn is_operational(&self) -> bool {
-        !self.extras().closed
-            && !matches!(
-                self.state,
-                UnitState::Construction | UnitState::Fire | UnitState::Gutted
-            )
+        !matches!(
+            self.state,
+            UnitState::Construction | UnitState::Fire | UnitState::Gutted
+        ) && !self.extras().closed
     }
 
     /// Whether its people are in: never while it is closed.
     pub fn is_present(&self) -> bool {
-        !self.extras().closed
-            && matches!(
-                self.state,
-                UnitState::Occupied | UnitState::Asleep | UnitState::MovingIn | UnitState::Vacating
-            )
+        matches!(
+            self.state,
+            UnitState::Occupied | UnitState::Asleep | UnitState::MovingIn | UnitState::Vacating
+        ) && !self.extras().closed
     }
 
     /// Whether a tenant is in and paying: never while the room is closed,
     /// though the tenant keeps the lease.
     pub fn is_tenanted(&self) -> bool {
-        !self.extras().closed && matches!(self.state, UnitState::Occupied | UnitState::Vacating)
+        matches!(self.state, UnitState::Occupied | UnitState::Vacating) && !self.extras().closed
     }
 
     /// Whether the room is at rest: nobody works, lives or stays in it, and
     /// no hourly satisfaction pass reads it. A closed room is at rest.
     pub fn is_dormant(&self) -> bool {
-        self.extras().closed
-            || matches!(
-                self.state,
-                UnitState::Empty
-                    | UnitState::Construction
-                    | UnitState::Fire
-                    | UnitState::Gutted
-                    | UnitState::Infested
-            )
+        matches!(
+            self.state,
+            UnitState::Empty
+                | UnitState::Construction
+                | UnitState::Fire
+                | UnitState::Gutted
+                | UnitState::Infested
+        ) || self.extras().closed
     }
 
     /// `residentCount`.
