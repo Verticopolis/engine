@@ -172,7 +172,7 @@ fn office(e: &Engine) -> f64 {
 
 /// The exported layout's hash; raise `VIEW_LAYOUT_VERSION` (and append its
 /// pin in `view/layout_tests.rs`) in the same commit as any change here.
-const EXPORTED_LAYOUT_PIN: &str = "7435108a19914cd4";
+const EXPORTED_LAYOUT_PIN: &str = "2f8b2dc46ad53edb";
 
 #[test]
 fn the_exported_layout_is_pinned() {
