@@ -319,6 +319,8 @@ pub struct Simulation {
     /// the furthest span the gesture has paid for (never saved, and not in
     /// the state view; see `begin_extend`).
     pub extend_gesture: Option<(i64, i64, i64)>,
+    /// The installed ruleset, if any (`ruleset.rs`); never saved.
+    pub(crate) ruleset: Option<Box<dyn crate::ruleset::Ruleset>>,
 }
 
 impl Simulation {
@@ -397,6 +399,7 @@ impl Simulation {
             view: None,
             gameplay: GameplayEvents::default(),
             extend_gesture: None,
+            ruleset: None,
         }
     }
 

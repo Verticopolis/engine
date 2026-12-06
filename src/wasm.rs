@@ -303,6 +303,23 @@ pub struct Engine {
     undo_notice: Option<String>,
 }
 
+/// For a crate that builds its own WebAssembly module on this binding, with
+/// exports of its own beside these (a ruleset's, for one; see
+/// [`crate::ruleset`]): its exports take `&mut Engine` and reach the game
+/// through these. A tower swap replaces the simulation, so a ruleset
+/// installed on it goes with the old one.
+impl Engine {
+    /// The simulation this engine runs.
+    pub fn simulation(&self) -> &Simulation {
+        &self.sim
+    }
+
+    /// The simulation this engine runs, to change.
+    pub fn simulation_mut(&mut self) -> &mut Simulation {
+        &mut self.sim
+    }
+}
+
 /// `importTdt(bytes, filename)`: a 1994 `.TDT` file as JSON text
 /// `{ "save": <serialized game>, "warnings": [...] }`, where `save` is what
 /// `fromSave` takes. A file that cannot be read is a JavaScript error with

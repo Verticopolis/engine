@@ -82,19 +82,25 @@ impl Simulation {
         // still: no one arrives, walks or rides, and the cars stay put
         // (owner, 2026-11-13). The guards walk the emergency stairs.
         if !self.bomb_lockdown() {
+            self.with_ruleset(|r, s| r.before_moves(s, dt_minutes));
             self.move_people_and_cars(dt_minutes);
+            self.with_ruleset(|r, s| r.after_moves(s, dt_minutes));
         }
         self.finish_construction_and_search();
 
         let hour = self.clock.hour();
         if hour != self.last_hour {
             self.last_hour = hour;
+            self.with_ruleset(|r, s| r.before_hour(s));
             self.on_hour();
+            self.with_ruleset(|r, s| r.after_hour(s));
         }
         let day = self.clock.day();
         if day != self.last_day {
             self.last_day = day;
+            self.with_ruleset(|r, s| r.before_day(s));
             self.on_day();
+            self.with_ruleset(|r, s| r.after_day(s));
         }
     }
 

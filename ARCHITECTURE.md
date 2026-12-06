@@ -166,6 +166,17 @@ flowchart TD
 An open undo gesture is paused around every step, so what time does to the
 tower is never part of an undo step.
 
+### Ruleset hooks
+
+A crate built on this one can add rules of its own through the `Ruleset`
+trait (`src/ruleset.rs`): `Simulation::set_ruleset` installs one, and each
+step calls it before and after the moves, the hourly work and the daily
+work, in the order that module documents as a contract. The engine installs
+none, so by default a step runs as the chart above shows: no new random
+draw, no new saved key, and the conformance lock unchanged. A ruleset keeps
+its own state, randomness and save, and a crate with its own WebAssembly
+module reaches the game through `Engine::simulation_mut`.
+
 ## Classic vs Modern: the rule-set strategy
 
 A tower is founded under an immutable `GameMode` (`classic` or `modern`).
