@@ -19,6 +19,22 @@ raised the version, so they are documentation only.
 There is no entry for 0.17.0, which only
 existed as a step inside a stacked branch.
 
+## 1.65.0 (2026-12-06)
+
+- **minor**: `ruleset::Ruleset`: extension points for rules a crate adds on top of the
+  engine, called before and after the moves, the hourly work and the daily
+  work of each step, in an order the module documents.
+  `Simulation::set_ruleset` installs one and `Simulation::ruleset_mut`
+  reads it; `Ruleset::as_any_mut` lets the crate that installed it read
+  its own type back. The engine installs none, so nothing changes for a game that
+  sets none: no new random draw, no new saved key, the same conformance lock.
+- **minor**: `Engine::simulation` and `Engine::simulation_mut` give a crate that builds
+  its own WebAssembly module on the binding, with exports of its own, the
+  game an `Engine` runs.
+- **minor**: `Simulation::record_money` and `Simulation::emit` are documented
+  public API: a ruleset that charges or pays the player records it in the
+  ledger with the first, and posts a log line with the second.
+
 ## 1.64.0 (2026-11-30)
 
 - **minor**: a per-tower switch for random fires and bomb threats (#160): `Simulation::set_emergencies` and `Simulation::emergencies`, and the binding's `setEmergencies(on)` and `emergencies()`. On by default. Off, the daily roll starts no fire and calls in no ransom, so no choice is ever pending. The roll is still drawn: a day whose roll starts no emergency plays as it would with the switch on, and a day whose roll would have goes on to the newspaper draw. The thief and Santa are unchanged, and a fire or bomb search already under way runs its course. Only Modern can turn them off: the catalog's new `rules.emergenciesToggleable` says so, and Classic refuses.
