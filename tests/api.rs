@@ -52,6 +52,10 @@ fn the_host_api_is_in_place() {
     let _ = Simulation::resolve_choice;
     let _ = Simulation::set_emergencies;
     let _ = Simulation::emergencies;
+    // Rules a crate adds on top of the engine's own.
+    let _ = Simulation::set_ruleset;
+    let _ = Simulation::ruleset_mut;
+    let _: Option<&dyn verticopolis_engine::ruleset::Ruleset> = None;
     let _ = Simulation::set_film_policy;
     let _ = Simulation::population;
     let _ = Simulation::serialize;

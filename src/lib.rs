@@ -160,6 +160,7 @@ pub mod rent;
 pub mod rng;
 #[doc(hidden)]
 pub mod rules;
+pub mod ruleset;
 #[doc(hidden)]
 pub mod satisfaction;
 #[doc(hidden)]
