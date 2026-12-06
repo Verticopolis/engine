@@ -19,6 +19,16 @@ raised the version, so they are documentation only.
 There is no entry for 0.17.0, which only
 existed as a step inside a stacked branch.
 
+## 1.67.0 (2026-12-06)
+
+- **minor**: the catalog's `rules.elevatorSchedule` publishes the ranges the engine keeps
+  an elevator schedule to: `waitingCarResponseMax` (in floors),
+  `floorDepartureMax` and `floorDepartureDefault` (in seconds), the same in
+  both modes, so a schedule window's controls stop where the engine clamps.
+  `CatalogRules` extends `CatalogElevatorScheduleRules`
+  (`catalog/elevatorScheduleTypes`), and `Rules::elevator_schedule` (an
+  `ElevatorScheduleRule`) gives Rust hosts the same.
+
 ## 1.66.0 (2026-12-06)
 
 - **minor**: `Simulation::close_room`, `reopen_room` and `is_room_closed` close a
