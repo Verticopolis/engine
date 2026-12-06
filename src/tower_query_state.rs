@@ -154,6 +154,8 @@ impl Unit {
         )
     }
 
+    /// Whether someone is in the room now: a tenant at work or at home, a
+    /// hotel guest asleep, or a tenant moving in or out.
     pub fn is_present(&self) -> bool {
         matches!(
             self.state,
@@ -161,6 +163,8 @@ impl Unit {
         )
     }
 
+    /// Whether the room has a tenant who pays: occupied, or vacating on
+    /// notice.
     pub fn is_tenanted(&self) -> bool {
         matches!(self.state, UnitState::Occupied | UnitState::Vacating)
     }

@@ -113,11 +113,12 @@ const UNIT_STATES: ReadonlySet<string> = new Set([
   "infested",
   "fire",
   "gutted",
-  "closed",
 ] satisfies UnitState[]);
 
 /** Guard for untrusted input (hand-edited / foreign saves): a forged `state`
- *  string would otherwise flow into UI innerHTML and state-machine compares. */
+ *  string would otherwise flow into UI innerHTML and state-machine compares.
+ *  It leaves out `"closed"`: a save names a closed room's reopen state with
+ *  `closed: true` beside it, never the state `closed`. */
 export function isUnitState(v: unknown): v is UnitState {
   return typeof v === "string" && UNIT_STATES.has(v);
 }
