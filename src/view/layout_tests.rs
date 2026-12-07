@@ -54,6 +54,7 @@ const VIEW_LAYOUT_PINS: &[&str] = &[
     "866226683cbe7516",
     "8d37c441f39cf6fb",
     "d0329191509231ec",
+    "ed85f8408452879d",
 ];
 
 fn pinned_text() -> String {

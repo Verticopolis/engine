@@ -128,6 +128,7 @@ export const INSTANCE_METHODS = [
   "extendShaft",
   "bookExterminator",
   "callFireRescue",
+  "callInRansom",
   "setCamera",
   "setFilm",
   "changeFilm",

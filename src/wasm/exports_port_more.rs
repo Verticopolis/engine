@@ -337,3 +337,21 @@ impl Engine {
         self.port_last_refusal_code()
     }
 }
+
+/// The emergency commands; the logic is in `wasm_port_emergency.rs`.
+#[wasm_bindgen]
+impl Engine {
+    /// `callFireRescue()`: the fire rescue offer, up again while a fire
+    /// burns. `[status, delta, cost]`.
+    #[wasm_bindgen(js_name = callFireRescue)]
+    pub fn call_fire_rescue(&mut self) -> Vec<f64> {
+        self.port_call_fire_rescue()
+    }
+
+    /// `callInRansom()`: the ransom call the daily roll calls in, on the day
+    /// the host picks, answered with `answerChoice`. `[status, delta, cost]`.
+    #[wasm_bindgen(js_name = callInRansom)]
+    pub fn call_in_ransom(&mut self) -> Vec<f64> {
+        self.port_call_in_ransom()
+    }
+}

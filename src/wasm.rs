@@ -379,6 +379,9 @@ mod port;
 #[path = "wasm_port_edit.rs"]
 mod port_edit;
 
+#[path = "wasm_port_emergency.rs"]
+mod port_emergency;
+
 #[path = "wasm_port_life.rs"]
 mod port_life;
 

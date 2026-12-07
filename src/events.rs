@@ -32,6 +32,8 @@ pub use fire_response::{FireGuard, FireResponse, Helicopter};
 #[path = "events_bomb.rs"]
 #[doc(hidden)]
 pub mod bomb;
+#[path = "events_ransom.rs"]
+mod ransom;
 #[path = "events_stairs.rs"]
 #[doc(hidden)]
 pub mod stairs;
@@ -46,6 +48,7 @@ use crate::economy::films::FilmTier;
 use crate::economy::screens::{put_screens, screens};
 #[doc(hidden)]
 pub use bomb::{BombSearch, Guard};
+pub use ransom::{RansomRefusal, RANSOM};
 
 /// An offer waiting for the player's answer.
 #[derive(Clone, Debug)]
@@ -166,15 +169,9 @@ impl Simulation {
         }
         if self.star >= BOMB_THREATS_FROM_STAR
             && roll < fire_chance + self.per_canon_day(BOMB_THREAT_DAILY_CHANCE)
-            && self.ransom_may_be_called()
+            && self.ransom_bar().is_none()
         {
-            let message = "💣 A caller demands a $300,000 ransom or a bomb detonates. Pay, or have Security search the tower.".to_string();
-            self.events.pending = Some(PendingChoice {
-                kind: "bombThreat",
-                cost: 300_000.0,
-                message: message.clone(),
-            });
-            self.emit(&message, LogKind::Bad);
+            self.put_ransom_call();
             return;
         }
         if self.rng.chance(0.15) {

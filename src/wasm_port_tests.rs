@@ -172,7 +172,7 @@ fn office(e: &Engine) -> f64 {
 
 /// The exported layout's hash; raise `VIEW_LAYOUT_VERSION` (and append its
 /// pin in `view/layout_tests.rs`) in the same commit as any change here.
-const EXPORTED_LAYOUT_PIN: &str = "2f8b2dc46ad53edb";
+const EXPORTED_LAYOUT_PIN: &str = "b5e05292dc50d7eb";
 
 #[test]
 fn the_exported_layout_is_pinned() {
@@ -471,4 +471,28 @@ fn call_fire_rescue_puts_the_offer_up_again_and_names_its_refusals() {
         e.sim.events.pending.as_ref().map(|p| p.cost)
     );
     assert_eq!(e.sim.money, money);
+}
+
+#[test]
+fn call_in_ransom_puts_the_ransom_up_and_names_its_refusals() {
+    let mut e = built();
+    let low = e.port_call_in_ransom();
+    assert_eq!((low[STATUS], low[DELTA], low[2]), (0.0, 0.0, 0.0));
+    assert_eq!(e.last_reason_text().as_deref(), Some("stars"));
+    e.sim.star = 4;
+    assert!(!e.sim.set_emergencies(false));
+    e.port_call_in_ransom();
+    assert_eq!(e.last_reason_text().as_deref(), Some("off"));
+    assert!(e.sim.set_emergencies(true));
+    let money = e.sim.money;
+    let called = e.port_call_in_ransom();
+    assert_eq!(called[STATUS], 1.0, "{:?}", e.last_reason_text());
+    assert_eq!(called[DELTA], 0.0, "the call only asks");
+    assert_eq!((called[2], e.sim.money), (300_000.0, money));
+    assert_eq!(
+        e.sim.events.pending.as_ref().map(|p| p.kind),
+        Some("bombThreat")
+    );
+    e.port_call_in_ransom();
+    assert_eq!(e.last_reason_text().as_deref(), Some("pending"));
 }
