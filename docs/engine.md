@@ -350,7 +350,7 @@ layer's `port/commandLog` module holds the format, the recorder and the
 replayer; the Rust crate needs nothing new for it.
 
 - **Recording.** `recordNewGame(mod, seed, mode)` founds a game with
-  `Engine.newGame` and answers `{ port, log }`. The frontend uses that port
+  `Engine.newGame` and answers `{ port, log }`. It refuses a `seed` that is not a whole number from 0 to 4,294,967,295, which the engine would wrap and a log could not replay. The frontend uses that port
   in place of the engine's own. Every call that can change the tower, its
   clock, its undo history or what it loads is written to the log before it
   reaches the engine; reads pass straight through and are left out

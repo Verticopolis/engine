@@ -159,6 +159,15 @@ describe("recordNewGame", () => {
     expect(port.crowdDigest()).toBe("crowd");
   });
 
+  it("refuses a seed a log could not replay, before founding a game", () => {
+    const { mod, newGame } = fakeModule();
+    for (const seed of [-1, 1.5, 2 ** 32, NaN]) {
+      expect(() => recordNewGame(mod, seed, "classic")).toThrow(/seed must be a whole number/);
+    }
+    expect(newGame).not.toHaveBeenCalled();
+    expect(recordNewGame(mod, 2 ** 32 - 1, "classic").log().start.newGame.seed).toBe(2 ** 32 - 1);
+  });
+
   it("refuses a package that cannot say its identity", () => {
     const { mod } = fakeModule();
     expect(() => recordNewGame({ Engine: mod.Engine }, 1, "classic")).toThrow(/cannot say its identity/);

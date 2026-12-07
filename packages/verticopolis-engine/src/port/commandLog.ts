@@ -265,6 +265,9 @@ export function decodeArg(arg: unknown): unknown {
   throw new TypeError("command log: an argument is not one the format writes");
 }
 
+const isUint32 = (value: unknown): value is number =>
+  typeof value === "number" && Number.isInteger(value) && value >= 0 && value <= 0xffffffff;
+
 /** A game being recorded: its port, which the frontend uses in place of the
  *  engine's, and the log so far. */
 export interface PortRecording {
@@ -278,12 +281,17 @@ export interface PortRecording {
  * reaches the engine, so a call that traps is in the log too, and a run of
  * the same call is written once with its count. Reads pass straight through.
  * The port has only the methods `PORT_CALLS` lists (and `stateDigest`,
- * `crowdDigest` and `free`), so nothing reaches the engine unrecorded. Throws when the package
- * cannot say its identity.
+ * `crowdDigest` and `free`), so nothing reaches the engine unrecorded. Throws
+ * when the package cannot say its identity, or when `seed` is not a whole
+ * number from 0 to 4294967295 (the engine would wrap it, and the log could
+ * not replay it).
  */
 export function recordNewGame(mod: CommandLogModule, seed: number, mode: string): PortRecording {
   if (typeof mod.engineIdentity !== "function") {
     throw new Error("command log: this engine package cannot say its identity, so it cannot record");
+  }
+  if (!isUint32(seed)) {
+    throw new RangeError("command log: the seed must be a whole number from 0 to 4294967295, so a log can replay it");
   }
   const engine = mod.engineIdentity();
   const start: CommandLogStart = { newGame: { seed, mode } };
@@ -323,9 +331,6 @@ export function recordNewGame(mod: CommandLogModule, seed: number, mode: string)
     }),
   };
 }
-
-const isUint32 = (value: unknown): value is number =>
-  typeof value === "number" && Number.isInteger(value) && value >= 0 && value <= 0xffffffff;
 
 /**
  * The most game minutes one `advance` call can run: the engine caps the
