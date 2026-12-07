@@ -1,5 +1,5 @@
 {
-  "version": 36,
+  "version": 37,
   "header": {
     "minutes": 0,
     "towerRevision": 1,
@@ -396,6 +396,11 @@
       "status",
       "delta",
       "value"
+    ],
+    "callInRansom": [
+      "status",
+      "delta",
+      "cost"
     ],
     "quoteBuild": [
       "ok",

@@ -170,6 +170,7 @@ export const BINDING_EXPORT_TIERS = {
   extendShaft: T1,
   bookExterminator: T1,
   callFireRescue: T1,
+  callInRansom: T1,
   setCamera: T1,
   setFilm: T1,
   changeFilm: T1,

@@ -52,14 +52,6 @@ impl Simulation {
     pub(super) fn fire_may_break_out(&self) -> bool {
         self.emergencies && (!self.mode.fire_needs_security() || self.has_any(Kind::Security))
     }
-
-    /// Whether today's roll may call in a bomb threat: the switch is on, no
-    /// search is under way and, in Classic, the tower has Security.
-    pub(super) fn ransom_may_be_called(&self) -> bool {
-        self.emergencies
-            && self.events.bomb.is_none()
-            && (!self.mode.ransom_needs_security() || self.has_any(Kind::Security))
-    }
 }
 
 /// The switch a save asks for, as the loader reads it: off only where the

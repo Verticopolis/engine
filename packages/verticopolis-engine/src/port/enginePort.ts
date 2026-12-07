@@ -348,6 +348,8 @@ export interface EnginePortCommands {
   bookExterminator(): PortRecord;
   /** Put the fire rescue offer up again while a fire burns, with its `cost`; "none" or "pending" (#1889). */
   callFireRescue(): PortRecord;
+  /** Call in the ransom the daily roll calls in, with its `cost`, for `answerChoice`; "pending", "stars", "off", "searching" or "security". */
+  callInRansom(): PortRecord;
   answerChoice(accept: boolean): PortRecord;
   chooseAutoBridge(value: boolean): PortRecord;
   flipAutoBridge(): PortRecord;

@@ -112,10 +112,6 @@ impl Engine {
     pub fn book_exterminator(&mut self) -> Vec<f64> {
         self.port_book_exterminator()
     }
-    #[wasm_bindgen(js_name = callFireRescue)]
-    pub fn call_fire_rescue(&mut self) -> Vec<f64> {
-        self.port_call_fire_rescue()
-    }
     #[wasm_bindgen(js_name = setCamera)]
     pub fn set_camera(&mut self, tile: f64, floor: f64, zoom: f64) -> Vec<f64> {
         self.port_set_camera(tile, floor, zoom)
