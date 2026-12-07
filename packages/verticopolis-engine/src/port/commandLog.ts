@@ -135,6 +135,7 @@ export const PORT_CALLS: { readonly [K in keyof EnginePort]-?: "record" | "read"
   rerollUnit: "record",
   bookExterminator: "record",
   callFireRescue: "record",
+  callInRansom: "record",
   answerChoice: "record",
   chooseAutoBridge: "record",
   flipAutoBridge: "record",
