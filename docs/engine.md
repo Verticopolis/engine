@@ -341,6 +341,76 @@ returns and clears the batch as JSON, and `Engine.gameplayEventsPending()`
 says how many it holds. The TypeScript layer's typed drain is
 `port/portEvents.ts` in `packages/verticopolis-engine/src/`.
 
+## Command logs
+
+A frontend can record a game as a command log and play it back to the same
+tower on another host (#167): to share how a tower was built, to attach a
+repro to a bug report, or to check a result on a host it does not trust. The
+layer's `port/commandLog` module holds the format, the recorder and the
+replayer; the Rust crate needs nothing new for it.
+
+- **Recording.** `recordNewGame(mod, seed, mode)` founds a game with
+  `Engine.newGame` and answers `{ port, log }`. It refuses a `seed` that is not a whole number from 0 to 4,294,967,295, which the engine would wrap and a log could not replay. The frontend uses that port
+  in place of the engine's own. Every call that can change the tower, its
+  clock, its undo history or what it loads is written to the log before it
+  reaches the engine; reads pass straight through and are left out
+  (`PORT_CALLS` places every port method, and a new port method fails the
+  typecheck until it is placed). The port offers no method the port contract
+  does not list, beside `stateDigest` and `free`. Recording is opt-in: a
+  frontend that never calls it changes nothing, and the engine's own state,
+  rolls and answers are the same either way.
+- **The format** (version 1, JSON):
+  `{ format: 1, engine, start: { newGame: { seed, mode } }, entries }`.
+  `engine` is `engineIdentity()`. Each entry is `[call, args]`, or
+  `[call, args, times]` for the same call made `times` times in a row.
+  Arguments keep their exact values: finite numbers, strings, booleans and
+  null as JSON; NaN, the infinities, -0 and `undefined` as
+  `{ "$": "nan" | "inf" | "-inf" | "-0" | "undefined" }`; a `Float64Array`
+  or `Uint8Array` as its bytes in base64 (`{ "f64": ... }`, `{ "u8": ... }`).
+  A save or file the frontend loads after the start is an entry like any
+  other. The log holds no wall-clock time, device or player data, only the
+  seed, the mode and the calls' own arguments. The `dt` a frame loop passes
+  to `tick` or `advance` comes from the host's clock, and the log keeps
+  those exact numbers, so the replay does not depend on that clock.
+  The engine reads no date or clock of the host: the real-world calendar is
+  a fixed table, chosen at founding like the rest of the game.
+- **Replay.** `parseCommandLog(json, limits)` checks a log from an
+  untrusted source: the format, the start, that every call is one a log
+  carries (never a read, a tooling op or `free`), every argument, that every
+  `tick` asks for a finite number of minutes, 0 or more, and that the log
+  stays inside `limits`. `limits` is `{ maxCalls, maxMinutes }`, both
+  required and each a finite number, 0 or more: the engine runs whatever
+  game time it is asked for (`tick` steps every minute it is given), so the
+  caller decides how much a log may ask. `maxCalls` counts calls with their
+  repeats. `maxMinutes` counts the most game time the log can run: each
+  `tick`'s minutes, and `ADVANCE_MAX_MINUTES` (30, the engine's
+  `MAX_CATCHUP_MINUTES`) for each `advance` that steps, since one `advance`
+  never runs more than the 30 minutes it can carry.
+  `replayCommandLog(mod, json, limits)` does that, refuses a log whose
+  `engine` is not this engine's identity before it founds anything, plays
+  the entries on a fresh engine and answers the engine, its `stateDigest()`
+  and its `crowdDigest()`; the caller frees the engine.
+- **Log size.** A log grows with play. A frame loop's `advance` entries
+  carry the frame's own `dtMs`, which varies, so runs rarely merge into one
+  entry with a count: expect about one entry a frame, some 216,000 an hour
+  at 60 frames a second, and `maxMinutes` counts each stepping `advance` at
+  its 30-minute cap. A recording meant to be long or replayed often can
+  `tick` on a fixed step instead: equal ticks in a row merge into one entry,
+  and `maxMinutes` counts their exact minutes.
+- **The contract.** A log replays to the same `stateDigest()` and
+  `crowdDigest()` on WASM in Node and in a browser for the engine build that
+  wrote it. The state digest leaves the crowd out, so a check compares both. A release that
+  changes what a log replays to, which is any change to the simulation,
+  says so in its change note; a log is not portable across engine builds,
+  which is why it carries the identity. A read that changed the tower would
+  make a replay miss the recorded digest, so such a mistake shows as a
+  refused log, never as a wrong one accepted. The glue suite
+  `glue/commandLog.test.ts` plays recorded Classic and Modern games, the
+  frontend's reads mixed in, and checks the replay's two digests.
+
+The conformance scenarios keep their own format; a log is what a frontend
+records, and a scenario is what the referee scripts.
+
 ## The referee's output
 
 The referee prints one line per scenario: `ok`, the first divergent
