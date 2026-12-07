@@ -19,6 +19,16 @@ raised the version, so they are documentation only.
 There is no entry for 0.17.0, which only
 existed as a step inside a stacked branch.
 
+## 1.68.0 (2026-12-07)
+
+- **minor**: `Simulation::call_in_ransom` (port command `callInRansom`, record slot
+  `cost`) calls in the ransom the daily roll calls in at four stars and up,
+  on the day a host picks: the same pending choice, price and log line,
+  answered with `resolve_choice`. It takes no money and draws nothing from
+  the random stream. `RansomRefusal` names why not: `pending`, `stars`,
+  `off`, `searching` or `security`. `events::RANSOM` is the ransom. View
+  layout version 37.
+
 ## 1.67.0 (2026-12-06)
 
 - **minor**: the catalog's `rules.elevatorSchedule` publishes the ranges the engine keeps
