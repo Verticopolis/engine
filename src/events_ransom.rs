@@ -48,6 +48,8 @@ impl Simulation {
     /// picks: the same [pending choice](super::EventSystem::pending), price
     /// and log line, refused where the roll would call none in. Returns the
     /// ransom. It takes no money and draws nothing from the random stream.
+    /// Like the roll's, a call still unanswered when the next day starts is
+    /// declined, so one called in late in the day leaves little time to pay.
     pub fn call_in_ransom(&mut self) -> Result<f64, RansomRefusal> {
         if self.events.pending.is_some() {
             return Err(RansomRefusal::Pending);
