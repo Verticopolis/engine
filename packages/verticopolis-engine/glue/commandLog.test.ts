@@ -6,6 +6,7 @@ import {
   type CommandLog,
   type CommandLogModule,
   type LoggedEngine,
+  type ReplayLimits,
 } from "../src/port/commandLog.ts";
 import { PortCodes } from "../src/port/portCodes.ts";
 import { conformanceFile } from "./paths.ts";
@@ -14,7 +15,7 @@ import { wasm } from "./wasmEngine.ts";
 /**
  * Command logs (#167) on the Rust engine through WASM: a game played through
  * a recorded port, the frontend's reads mixed in, replays to the same
- * `stateDigest` on a fresh engine from the log alone.
+ * `stateDigest` and `crowdDigest` on a fresh engine from the log alone.
  */
 
 const mod = (): CommandLogModule => wasm() as unknown as CommandLogModule;
@@ -68,16 +69,21 @@ function recorded(seed: number, mode: string, fixture: string, frames: number) {
   try {
     recording.port.loadVctower(readFileSync(conformanceFile(`conformance/fixtures/${fixture}`), "utf8"));
     const built = play(recording.port, frames);
-    return { log: recording.log(), digest: recording.port.stateDigest(), built };
+    const digests = { state: recording.port.stateDigest(), crowd: recording.port.crowdDigest() };
+    return { log: recording.log(), digest: digests, built };
   } finally {
     recording.port.free();
   }
 }
 
-function replayed(log: unknown): string {
-  const { engine, digest } = replayCommandLog(mod(), log);
+/** Room for the longest game recorded here (2,400 frames), and no more
+ *  than a few times that. */
+const limits: ReplayLimits = { maxCalls: 10_000, maxMinutes: 2_400 * 30 };
+
+function replayed(log: unknown, within: ReplayLimits = limits): { state: string; crowd: string } {
+  const { engine, digest, crowdDigest } = replayCommandLog(mod(), log, within);
   engine.free();
-  return digest;
+  return { state: digest, crowd: crowdDigest };
 }
 
 describe("command logs on the Rust engine", () => {
@@ -86,25 +92,39 @@ describe("command logs on the Rust engine", () => {
     expect(built).toEqual([1, 1]);
     const json = JSON.parse(JSON.stringify(log)) as CommandLog;
     expect(json.entries.some(([call]) => call === "viewFrame" || call === "quoteBuild")).toBe(false);
-    expect(replayed(json)).toBe(digest);
+    expect(replayed(json)).toEqual(digest);
   });
 
   it("replay a Modern game too", () => {
     const { log, digest, built } = recorded(5, "modern", "split-tower.vctower", 1200);
     expect(built).toEqual([1, 1]);
-    expect(replayed(JSON.parse(JSON.stringify(log)))).toBe(digest);
+    expect(replayed(JSON.parse(JSON.stringify(log)))).toEqual(digest);
   });
 
   it("miss the digest when a call is left out, so every call counts", () => {
     const { log, digest } = recorded(1, "classic", "towerone-star4.vctower", 400);
     const withoutTicks = { ...log, entries: log.entries.filter(([call]) => call !== "tick") };
-    expect(replayed(withoutTicks)).not.toBe(digest);
+    expect(replayed(withoutTicks).state).not.toBe(digest.state);
     const withoutBuilds = { ...log, entries: log.entries.filter(([call]) => call !== "buildAt") };
-    expect(replayed(withoutBuilds)).not.toBe(digest);
+    expect(replayed(withoutBuilds).state).not.toBe(digest.state);
   });
 
   it("refuse a log whose engine identity is not this engine's", () => {
     const { log } = recorded(1, "classic", "towerone-star4.vctower", 10);
     expect(() => replayed({ ...log, engine: `${log.engine} ` })).toThrow(/written by another engine/);
+  });
+
+  it("refuse an endless or overlong tick from an untrusted log before it runs", () => {
+    const { log } = recorded(1, "classic", "towerone-star4.vctower", 10);
+    const endless = { ...log, entries: [...log.entries, ["tick", [{ $: "inf" }]]] };
+    expect(() => replayed(JSON.parse(JSON.stringify(endless)))).toThrow(/ticks a time/);
+    const overlong = { ...log, entries: [...log.entries, ["tick", [1e7]]] };
+    expect(() => replayed(overlong)).toThrow(/more than 72000 game minutes/);
+  });
+
+  it("fit a recorded game in the minutes its calls can run", () => {
+    const { log, digest } = recorded(1, "classic", "towerone-star4.vctower", 400);
+    expect(replayed(log, { maxCalls: 1_000, maxMinutes: 400 * 30 })).toEqual(digest);
+    expect(() => replayed(log, { maxCalls: 1_000, maxMinutes: 60 })).toThrow(/game minutes/);
   });
 });

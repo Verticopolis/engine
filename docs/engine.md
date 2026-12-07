@@ -374,23 +374,39 @@ replayer; the Rust crate needs nothing new for it.
   those exact numbers, so the replay does not depend on that clock.
   The engine reads no date or clock of the host: the real-world calendar is
   a fixed table, chosen at founding like the rest of the game.
-- **Replay.** `parseCommandLog(json, maxCalls?)` checks a log from an
+- **Replay.** `parseCommandLog(json, limits)` checks a log from an
   untrusted source: the format, the start, that every call is one a log
-  carries (never a read, a tooling op or `free`), every argument, and that
-  the calls, counting repeats, stay under `maxCalls`.
-  `replayCommandLog(mod, json, { maxCalls })` does that, refuses a log
-  whose `engine` is not this engine's identity before it founds anything,
-  plays the entries on a fresh engine and answers the engine and its
-  `stateDigest()`; the caller frees the engine.
-- **The contract.** A log replays to the same `stateDigest()` on WASM in
-  Node and in a browser for the engine build that wrote it. A release that
+  carries (never a read, a tooling op or `free`), every argument, that every
+  `tick` asks for a finite number of minutes, 0 or more, and that the log
+  stays inside `limits`. `limits` is `{ maxCalls, maxMinutes }`, both
+  required and each a finite number, 0 or more: the engine runs whatever
+  game time it is asked for (`tick` steps every minute it is given), so the
+  caller decides how much a log may ask. `maxCalls` counts calls with their
+  repeats. `maxMinutes` counts the most game time the log can run: each
+  `tick`'s minutes, and `ADVANCE_MAX_MINUTES` (30, the engine's
+  `MAX_CATCHUP_MINUTES`) for each `advance` that steps, since one `advance`
+  never runs more than the 30 minutes it can carry.
+  `replayCommandLog(mod, json, limits)` does that, refuses a log whose
+  `engine` is not this engine's identity before it founds anything, plays
+  the entries on a fresh engine and answers the engine, its `stateDigest()`
+  and its `crowdDigest()`; the caller frees the engine.
+- **Log size.** A log grows with play. A frame loop's `advance` entries
+  carry the frame's own `dtMs`, which varies, so runs rarely merge into one
+  entry with a count: expect about one entry a frame, some 216,000 an hour
+  at 60 frames a second, and `maxMinutes` counts each stepping `advance` at
+  its 30-minute cap. A recording meant to be long or replayed often can
+  `tick` on a fixed step instead: equal ticks in a row merge into one entry,
+  and `maxMinutes` counts their exact minutes.
+- **The contract.** A log replays to the same `stateDigest()` and
+  `crowdDigest()` on WASM in Node and in a browser for the engine build that
+  wrote it. The state digest leaves the crowd out, so a check compares both. A release that
   changes what a log replays to, which is any change to the simulation,
   says so in its change note; a log is not portable across engine builds,
   which is why it carries the identity. A read that changed the tower would
   make a replay miss the recorded digest, so such a mistake shows as a
   refused log, never as a wrong one accepted. The glue suite
   `glue/commandLog.test.ts` plays recorded Classic and Modern games, the
-  frontend's reads mixed in, and checks the replay's digest.
+  frontend's reads mixed in, and checks the replay's two digests.
 
 The conformance scenarios keep their own format; a log is what a frontend
 records, and a scenario is what the referee scripts.

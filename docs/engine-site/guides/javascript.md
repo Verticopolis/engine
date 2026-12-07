@@ -263,7 +263,7 @@ what it uses and bundles nothing else.
 | `model/*` | The engine's data shapes: units, kinds, serialized games, the view zoom limits. |
 | `catalog/*` | Types for the reference data `catalog(mode)` returns. |
 | `binding/*` | The typed binding (`WasmEngine`) and the tier every binding export belongs to. |
-| `port/*` | The engine port: commands, reads, cards, events, and `port/frameReader`, which reads one frame (clock, crowd, tower, effects, render queries) from the port with nothing but the engine, and `port/commandLog`, which records the calls that change a game and replays them to the same `stateDigest()` (see [Command logs](https://github.com/Verticopolis/engine/blob/main/docs/engine.md#command-logs)). |
+| `port/*` | The engine port: commands, reads, cards, events, and `port/frameReader`, which reads one frame (clock, crowd, tower, effects, render queries) from the port with nothing but the engine, and `port/commandLog`, which records the calls that change a game and replays them to the same `stateDigest()` and `crowdDigest()` (see [Command logs](https://github.com/Verticopolis/engine/blob/main/docs/engine.md#command-logs)). |
 | `host/*` | Loading and checking an engine package: `loadEngineModule` checks the package identity it expects, and `loadEngineUnchecked` is the explicit path for local development. |
 | `testing/*` | Test helpers: `mockPort(vi, answers)` builds a port of spies from your test runner's spy factory, and `catalogFor(mode)` reads the catalog fixtures. |
 | `fixtures/*.json` | The catalog of each mode and a fresh engine's view layout, written from the engine itself. |

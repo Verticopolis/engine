@@ -5,8 +5,8 @@ import type { EnginePort } from "./enginePort.ts";
  * change the simulation, in order, so it plays back to the same tower on
  * another host. `recordNewGame` founds a game and hands back a port that
  * writes the log as the frontend calls it, so no call can be left out;
- * `replayCommandLog` plays a log on a fresh engine and answers its
- * `stateDigest`. The format and the replay contract are in `docs/engine.md`,
+ * `replayCommandLog` plays a log on a fresh engine, within the limits its
+ * caller sets, and answers its `stateDigest` and `crowdDigest`. The format and the replay contract are in `docs/engine.md`,
  * "Command logs".
  *
  * A log holds no wall-clock time, device or player data: only the seed, the
@@ -51,9 +51,9 @@ export interface CommandLog {
   readonly entries: readonly LogEntry[];
 }
 
-/** The engine instance a log plays on: a port that can also say its digest
- *  and be freed. `Engine.newGame` answers one. */
-export type LoggedEngine = EnginePort & { stateDigest(): string; free(): void };
+/** The engine instance a log plays on: a port that can also say its
+ *  digests and be freed. `Engine.newGame` answers one. */
+export type LoggedEngine = EnginePort & { stateDigest(): string; crowdDigest(): string; free(): void };
 
 /** What recording and replay need from the loaded package. */
 export interface CommandLogModule {
@@ -276,8 +276,8 @@ export interface PortRecording {
  * Founds a new game and records it. Every recorded call is written before it
  * reaches the engine, so a call that traps is in the log too, and a run of
  * the same call is written once with its count. Reads pass straight through.
- * The port has only the methods `PORT_CALLS` lists (and `stateDigest` and
- * `free`), so nothing reaches the engine unrecorded. Throws when the package
+ * The port has only the methods `PORT_CALLS` lists (and `stateDigest`,
+ * `crowdDigest` and `free`), so nothing reaches the engine unrecorded. Throws when the package
  * cannot say its identity.
  */
 export function recordNewGame(mod: CommandLogModule, seed: number, mode: string): PortRecording {
@@ -291,6 +291,7 @@ export function recordNewGame(mod: CommandLogModule, seed: number, mode: string)
   let lastKey = "";
   const wrapped: Record<string, unknown> = {
     stateDigest: () => target.stateDigest(),
+    crowdDigest: () => target.crowdDigest(),
     free: () => target.free(),
   };
   const methods = target as unknown as Record<string, ((...args: unknown[]) => unknown) | undefined>;
@@ -326,11 +327,58 @@ const isUint32 = (value: unknown): value is number =>
   typeof value === "number" && Number.isInteger(value) && value >= 0 && value <= 0xffffffff;
 
 /**
- * Reads a log from untrusted JSON: the format, the start and every entry are
- * checked, each call must be one the port records, and the calls, counted
- * with their repeats, must not pass `maxCalls`. Throws with the reason.
+ * The most game minutes one `advance` call can run: the engine caps the
+ * minutes it carries between frames at `MAX_CATCHUP_MINUTES` (30), and a
+ * call runs no more than it carries.
  */
-export function parseCommandLog(value: unknown, maxCalls = Number.MAX_SAFE_INTEGER): CommandLog {
+export const ADVANCE_MAX_MINUTES = 30;
+
+/**
+ * How much a log may ask of the engine. A log from an untrusted source can
+ * ask for any number of calls and any amount of game time, and the engine
+ * runs what it is asked (`tick` steps every minute it is given), so the
+ * caller sets both; there is no default. Each must be a finite number, 0 or
+ * more.
+ */
+export interface ReplayLimits {
+  /** The calls, each repeat counted. */
+  readonly maxCalls: number;
+  /** The game minutes the log can run at most: each `tick`'s minutes, and
+   *  `ADVANCE_MAX_MINUTES` for each `advance` that steps (its `step` is not
+   *  `false`). */
+  readonly maxMinutes: number;
+}
+
+const checkLimit = (name: string, value: unknown): number => {
+  if (typeof value !== "number" || !Number.isFinite(value) || value < 0) {
+    throw new RangeError(`command log: ${name} must be a finite number, 0 or more`);
+  }
+  return value;
+};
+
+/** The game minutes one call can run at most, from its decoded arguments;
+ *  throws on a `tick` whose minutes are not a finite number, 0 or more. */
+function callMinutes(call: string, args: readonly unknown[], where: string): number {
+  if (call === "tick") {
+    const minutes = args[0];
+    if (typeof minutes !== "number" || !Number.isFinite(minutes) || minutes < 0) {
+      throw new RangeError(`${where} ticks a time that is not a finite number of minutes, 0 or more`);
+    }
+    return minutes;
+  }
+  if (call === "advance") return args[4] === false ? 0 : ADVANCE_MAX_MINUTES;
+  return 0;
+}
+
+/**
+ * Reads a log from untrusted JSON: the format, the start and every entry are
+ * checked, each call must be one the port records, each `tick` must ask for
+ * a finite number of minutes, 0 or more, and the calls and game minutes,
+ * counted with their repeats, must not pass `limits`. Throws with the reason.
+ */
+export function parseCommandLog(value: unknown, limits: ReplayLimits): CommandLog {
+  const maxCalls = checkLimit("maxCalls", limits?.maxCalls);
+  const maxMinutes = checkLimit("maxMinutes", limits?.maxMinutes);
   const log = value as Partial<CommandLog> | null;
   if (typeof log !== "object" || log === null || Array.isArray(log)) throw new TypeError("command log: not an object");
   if (log.format !== COMMAND_LOG_FORMAT) throw new TypeError(`command log: format ${String(log.format)} is not 1`);
@@ -341,6 +389,7 @@ export function parseCommandLog(value: unknown, maxCalls = Number.MAX_SAFE_INTEG
   }
   if (!Array.isArray(log.entries)) throw new TypeError("command log: entries is not a list");
   let calls = 0;
+  let minutes = 0;
   log.entries.forEach((entry: unknown, index) => {
     const where = `command log: entry ${index + 1}`;
     if (!Array.isArray(entry) || entry.length < 2 || entry.length > 3) throw new TypeError(`${where} is malformed`);
@@ -349,28 +398,32 @@ export function parseCommandLog(value: unknown, maxCalls = Number.MAX_SAFE_INTEG
       throw new TypeError(`${where} calls ${String(call)}, which a log does not carry`);
     }
     if (!Array.isArray(args)) throw new TypeError(`${where} has no argument list`);
-    args.forEach(decodeArg);
+    const decoded = args.map(decodeArg);
     if (!Number.isSafeInteger(times) || (times as number) < 1 || (entry.length === 3 && times === 1)) {
       throw new TypeError(`${where} repeats a number of times that is not a whole number above 1`);
     }
     calls += times as number;
     if (calls > maxCalls) throw new RangeError(`command log: more than ${maxCalls} calls`);
+    minutes += callMinutes(call, decoded, where) * (times as number);
+    if (minutes > maxMinutes) throw new RangeError(`command log: more than ${maxMinutes} game minutes`);
   });
   return log as CommandLog;
 }
 
 /**
  * Plays a log on a fresh engine from `mod` and answers the engine and its
- * `stateDigest`; the caller frees the engine. Refuses, before anything runs,
- * a log `parseCommandLog` refuses or one an engine with another identity
- * wrote: a log plays back to the same digest only on the engine that wrote it.
+ * `stateDigest` and `crowdDigest` (the state digest leaves the crowd out, so
+ * a check compares both); the caller frees the engine. Refuses, before
+ * anything runs, a log `parseCommandLog` refuses under `limits` or one an
+ * engine with another identity wrote: a log plays back to the same digests
+ * only on the engine that wrote it.
  */
 export function replayCommandLog(
   mod: CommandLogModule,
   value: unknown,
-  options: { readonly maxCalls?: number } = {},
-): { readonly engine: LoggedEngine; readonly digest: string } {
-  const log = parseCommandLog(value, options.maxCalls);
+  limits: ReplayLimits,
+): { readonly engine: LoggedEngine; readonly digest: string; readonly crowdDigest: string } {
+  const log = parseCommandLog(value, limits);
   const identity = typeof mod.engineIdentity === "function" ? mod.engineIdentity() : undefined;
   if (identity !== log.engine) {
     throw new Error("command log: it was written by another engine than this one, so it cannot play back here");
@@ -384,7 +437,7 @@ export function replayCommandLog(
       const decoded = args.map(decodeArg);
       for (let i = 0; i < times; i++) method.apply(engine, decoded);
     }
-    return { engine, digest: engine.stateDigest() };
+    return { engine, digest: engine.stateDigest(), crowdDigest: engine.crowdDigest() };
   } catch (error) {
     engine.free();
     throw error;

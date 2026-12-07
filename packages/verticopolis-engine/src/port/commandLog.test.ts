@@ -1,5 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 import {
+  ADVANCE_MAX_MINUTES,
   COMMAND_LOG_FORMAT,
   PORT_CALLS,
   decodeArg,
@@ -9,7 +10,11 @@ import {
   replayCommandLog,
   type CommandLogModule,
   type LoggedEngine,
+  type ReplayLimits,
 } from "./commandLog.ts";
+
+/** Limits no test log here comes near, unless the test is about them. */
+const roomy: ReplayLimits = { maxCalls: 1_000, maxMinutes: 100_000 };
 
 /** A stand-in engine: the spies a test hands it, plus a digest and free. */
 function fakeEngine(methods: Record<string, (...args: never[]) => unknown> = {}) {
@@ -22,6 +27,7 @@ function fakeEngine(methods: Record<string, (...args: never[]) => unknown> = {})
     viewFrame: vi.fn(() => new Float64Array([7])),
     quoteBuild: vi.fn(),
     stateDigest: vi.fn(() => "digest"),
+    crowdDigest: vi.fn(() => "crowd"),
     free: vi.fn(),
     startFire: vi.fn(),
     ...methods,
@@ -151,6 +157,7 @@ describe("recordNewGame", () => {
     const { port } = recordNewGame(mod, 1, "classic");
     expect((port as unknown as Record<string, unknown>).startFire).toBeUndefined();
     expect(port.stateDigest()).toBe("digest");
+    expect(port.crowdDigest()).toBe("crowd");
   });
 
   it("refuses a package that cannot say its identity", () => {
@@ -165,38 +172,98 @@ describe("parseCommandLog", () => {
       ["tick", [1], 2],
       ["buildAt", [4, 1, 10]],
     ]);
-    expect(parseCommandLog(value)).toBe(value);
+    expect(parseCommandLog(value, roomy)).toBe(value);
   });
 
   it("refuses a bad format, identity or start", () => {
-    expect(() => parseCommandLog(null)).toThrow(/not an object/);
-    expect(() => parseCommandLog(log([], { format: 2 }))).toThrow(/format 2 is not 1/);
-    expect(() => parseCommandLog(log([], { engine: "" }))).toThrow(/no engine identity/);
-    expect(() => parseCommandLog(log([], { start: { newGame: { seed: -1, mode: "classic" } } }))).toThrow(/start/);
-    expect(() => parseCommandLog(log([], { start: { newGame: { seed: 1.5, mode: "classic" } } }))).toThrow(/start/);
-    expect(() => parseCommandLog(log([], { start: { vctower: "AA" } }))).toThrow(/start/);
-    expect(() => parseCommandLog(log([], { entries: {} }))).toThrow(/not a list/);
+    expect(() => parseCommandLog(null, roomy)).toThrow(/not an object/);
+    expect(() => parseCommandLog(log([], { format: 2 }), roomy)).toThrow(/format 2 is not 1/);
+    expect(() => parseCommandLog(log([], { engine: "" }), roomy)).toThrow(/no engine identity/);
+    expect(() => parseCommandLog(log([], { start: { newGame: { seed: -1, mode: "classic" } } }), roomy)).toThrow(
+      /start/,
+    );
+    expect(() => parseCommandLog(log([], { start: { newGame: { seed: 1.5, mode: "classic" } } }), roomy)).toThrow(
+      /start/,
+    );
+    expect(() => parseCommandLog(log([], { start: { vctower: "AA" } }), roomy)).toThrow(/start/);
+    expect(() => parseCommandLog(log([], { entries: {} }), roomy)).toThrow(/not a list/);
   });
 
   it("refuses a call a log does not carry: a read, a tooling op, or no call", () => {
-    expect(() => parseCommandLog(log([["viewFrame", [true]]]))).toThrow(/entry 1 calls viewFrame/);
-    expect(() => parseCommandLog(log([["startFire", []]]))).toThrow(/calls startFire/);
-    expect(() => parseCommandLog(log([["free", []]]))).toThrow(/calls free/);
-    expect(() => parseCommandLog(log([["constructor", []]]))).toThrow(/calls constructor/);
-    expect(() => parseCommandLog(log([["tick"]]))).toThrow(/malformed/);
-    expect(() => parseCommandLog(log([["tick", 1]]))).toThrow(/no argument list/);
+    expect(() => parseCommandLog(log([["viewFrame", [true]]]), roomy)).toThrow(/entry 1 calls viewFrame/);
+    expect(() => parseCommandLog(log([["startFire", []]]), roomy)).toThrow(/calls startFire/);
+    expect(() => parseCommandLog(log([["free", []]]), roomy)).toThrow(/calls free/);
+    expect(() => parseCommandLog(log([["constructor", []]]), roomy)).toThrow(/calls constructor/);
+    expect(() => parseCommandLog(log([["tick"]]), roomy)).toThrow(/malformed/);
+    expect(() => parseCommandLog(log([["tick", 1]]), roomy)).toThrow(/no argument list/);
   });
 
   it("refuses a bad argument or count", () => {
-    expect(() => parseCommandLog(log([["tick", [{ $: "huge" }]]]))).toThrow(/argument/);
-    expect(() => parseCommandLog(log([["tick", [1], 1]]))).toThrow(/repeats/);
-    expect(() => parseCommandLog(log([["tick", [1], 0]]))).toThrow(/repeats/);
-    expect(() => parseCommandLog(log([["tick", [1], 2.5]]))).toThrow(/repeats/);
+    expect(() => parseCommandLog(log([["tick", [{ $: "huge" }]]]), roomy)).toThrow(/argument/);
+    expect(() => parseCommandLog(log([["tick", [1], 1]]), roomy)).toThrow(/repeats/);
+    expect(() => parseCommandLog(log([["tick", [1], 0]]), roomy)).toThrow(/repeats/);
+    expect(() => parseCommandLog(log([["tick", [1], 2.5]]), roomy)).toThrow(/repeats/);
   });
 
   it("refuses more calls than the cap, repeats counted", () => {
-    expect(() => parseCommandLog(log([["tick", [1], 3]]), 2)).toThrow(/more than 2 calls/);
-    expect(parseCommandLog(log([["tick", [1], 2]]), 2).entries).toHaveLength(1);
+    const limits = { ...roomy, maxCalls: 2 };
+    expect(() => parseCommandLog(log([["tick", [1], 3]]), limits)).toThrow(/more than 2 calls/);
+    expect(parseCommandLog(log([["tick", [1], 2]]), limits).entries).toHaveLength(1);
+  });
+
+  it("refuses a tick that is not a finite number of minutes, 0 or more", () => {
+    for (const minutes of [{ $: "inf" }, { $: "-inf" }, { $: "nan" }, { $: "undefined" }, -1, "5", null, true]) {
+      expect(() => parseCommandLog(log([["tick", [minutes]]]), roomy)).toThrow(/entry 1 ticks a time/);
+    }
+    expect(() => parseCommandLog(log([["tick", []]]), roomy)).toThrow(/entry 1 ticks a time/);
+    expect(
+      parseCommandLog(
+        log([
+          ["tick", [{ $: "-0" }]],
+          ["tick", [0]],
+        ]),
+        roomy,
+      ).entries,
+    ).toHaveLength(2);
+  });
+
+  it("refuses more game minutes than the cap: ticks, repeats and stepping advances counted", () => {
+    const limits = { ...roomy, maxMinutes: 100 };
+    expect(parseCommandLog(log([["tick", [25], 4]]), limits).entries).toHaveLength(1);
+    expect(() =>
+      parseCommandLog(
+        log([
+          ["tick", [25], 4],
+          ["tick", [0.5]],
+        ]),
+        limits,
+      ),
+    ).toThrow(/more than 100 game minutes/);
+    expect(() => parseCommandLog(log([["tick", [1e300]]]), limits)).toThrow(/more than 100 game minutes/);
+    const stepping = ["advance", [0, 16.6, 12, false, true]];
+    const owing = ["advance", [0, 16.6, 12, false, false]];
+    expect(ADVANCE_MAX_MINUTES).toBe(30);
+    expect(
+      parseCommandLog(
+        log([
+          [...stepping, 3],
+          ["tick", [10]],
+        ]),
+        limits,
+      ).entries,
+    ).toHaveLength(2);
+    expect(() => parseCommandLog(log([[...stepping, 4]]), limits)).toThrow(/more than 100 game minutes/);
+    expect(parseCommandLog(log([[...owing, 50]]), limits).entries).toHaveLength(1);
+  });
+
+  it("needs both limits, each a finite number, 0 or more", () => {
+    const value = log([]);
+    for (const bad of [undefined, NaN, Infinity, -1, "5"]) {
+      expect(() => parseCommandLog(value, { ...roomy, maxCalls: bad as number })).toThrow(/maxCalls must be/);
+      expect(() => parseCommandLog(value, { ...roomy, maxMinutes: bad as number })).toThrow(/maxMinutes must be/);
+    }
+    expect(() => parseCommandLog(value, undefined as unknown as ReplayLimits)).toThrow(/maxCalls must be/);
+    expect(parseCommandLog(value, { maxCalls: 0, maxMinutes: 0 })).toBe(value);
   });
 
   it("lists every recorded call as one the port takes", () => {
@@ -214,17 +281,18 @@ describe("replayCommandLog", () => {
         ["tick", [{ $: "-0" }], 2],
         ["paintTiles", [1, 0, tiles]],
       ]),
+      roomy,
     );
     expect(newGame).toHaveBeenCalledWith(7, "modern");
     expect(engine.tick).toHaveBeenCalledTimes(2);
     expect(Object.is(engine.tick.mock.calls[0]![0], -0)).toBe(true);
     expect([...((engine.paintTiles.mock.calls[0] as unknown[])[2] as Float64Array)]).toEqual([5, 6]);
-    expect(result).toEqual({ engine, digest: "digest" });
+    expect(result).toEqual({ engine, digest: "digest", crowdDigest: "crowd" });
   });
 
   it("refuses a log another engine wrote, before founding a game", () => {
     const { mod, newGame } = fakeModule(fakeEngine(), "engine-b");
-    expect(() => replayCommandLog(mod, log([]))).toThrow(/written by another engine/);
+    expect(() => replayCommandLog(mod, log([]), roomy)).toThrow(/written by another engine/);
     expect(newGame).not.toHaveBeenCalled();
   });
 
@@ -235,13 +303,21 @@ describe("replayCommandLog", () => {
       },
     });
     const { mod } = fakeModule(engine);
-    expect(() => replayCommandLog(mod, log([["buildAt", [1, 1, 1]]]))).toThrow("trap");
+    expect(() => replayCommandLog(mod, log([["buildAt", [1, 1, 1]]]), roomy)).toThrow("trap");
     expect(engine.free).toHaveBeenCalled();
   });
 
   it("applies the call cap", () => {
     const { mod, newGame } = fakeModule();
-    expect(() => replayCommandLog(mod, log([["tick", [1], 5]]), { maxCalls: 4 })).toThrow(/more than 4/);
+    expect(() => replayCommandLog(mod, log([["tick", [1], 5]]), { ...roomy, maxCalls: 4 })).toThrow(/more than 4/);
     expect(newGame).not.toHaveBeenCalled();
+  });
+
+  it("refuses an endless or overlong tick before founding a game", () => {
+    const { mod, newGame, engine } = fakeModule();
+    expect(() => replayCommandLog(mod, log([["tick", [{ $: "inf" }]]]), roomy)).toThrow(/ticks a time/);
+    expect(() => replayCommandLog(mod, log([["tick", [1e7]]]), roomy)).toThrow(/game minutes/);
+    expect(newGame).not.toHaveBeenCalled();
+    expect(engine.tick).not.toHaveBeenCalled();
   });
 });
