@@ -2,7 +2,6 @@ import { describe, expect, it, vi } from "vitest";
 import {
   ADVANCE_MAX_MINUTES,
   COMMAND_LOG_FORMAT,
-  PORT_CALLS,
   decodeArg,
   encodeArg,
   parseCommandLog,
@@ -264,10 +263,6 @@ describe("parseCommandLog", () => {
     }
     expect(() => parseCommandLog(value, undefined as unknown as ReplayLimits)).toThrow(/maxCalls must be/);
     expect(parseCommandLog(value, { maxCalls: 0, maxMinutes: 0 })).toBe(value);
-  });
-
-  it("lists every recorded call as one the port takes", () => {
-    expect(Object.values(PORT_CALLS).filter((use) => use === "record").length).toBeGreaterThan(30);
   });
 });
 

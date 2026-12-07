@@ -1,6 +1,7 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import {
+  ADVANCE_MAX_MINUTES,
   recordNewGame,
   replayCommandLog,
   type CommandLog,
@@ -120,6 +121,31 @@ describe("command logs on the Rust engine", () => {
     expect(() => replayed(JSON.parse(JSON.stringify(endless)))).toThrow(/ticks a time/);
     const overlong = { ...log, entries: [...log.entries, ["tick", [1e7]]] };
     expect(() => replayed(overlong)).toThrow(/more than 72000 game minutes/);
+  });
+
+  it("never step more than ADVANCE_MAX_MINUTES in one advance, however much it is owed", () => {
+    // Steady speeds whose step is 10, 15 and 20 minutes, then speeds and carries
+    // far past any cap, each on a fresh game so the clock starts the same.
+    const asks: [number, number, number, boolean][] = [
+      [1e12, 1e9, 600, true],
+      [1e12, 1e9, 900, true],
+      [1e12, 1e9, 1_200, true],
+      [1e12, 1e9, 1e6, false],
+      [29.9, 1e9, 1e300, true],
+    ];
+    const moved = asks.map(([owed, dtMs, minutesPerSecond, steady]) => {
+      const engine = mod().Engine.newGame(1, "classic") as LoggedEngine & { stateView(): string };
+      try {
+        const clock = () => (JSON.parse(engine.stateView()) as { minutes: number }).minutes;
+        const before = clock();
+        engine.advance(owed, dtMs, minutesPerSecond, steady, true);
+        return clock() - before;
+      } finally {
+        engine.free();
+      }
+    });
+    for (const minutes of moved) expect(minutes).toBeLessThanOrEqual(ADVANCE_MAX_MINUTES);
+    expect(Math.max(...moved)).toBe(ADVANCE_MAX_MINUTES);
   });
 
   it("fit a recorded game in the minutes its calls can run", () => {
