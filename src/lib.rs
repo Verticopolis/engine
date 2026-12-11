@@ -205,6 +205,9 @@ pub mod services;
 pub mod sim;
 #[doc(hidden)]
 pub mod sim_loop;
+mod sim_nudges_save;
+#[cfg(test)]
+mod sim_nudges_save_tests;
 mod sim_period_marks;
 mod sim_reach;
 mod sim_save;

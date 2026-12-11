@@ -303,7 +303,11 @@ ES2023, so a bundler or Node 22 or later loads them as they are.
   first maintenance and office rent as it would have unsaved. A save taken
   before 10:00 carries `morningVenueDay`, the day the shops' and fast
   food's day last closed, since theirs ends at 10:00 (a save without it
-  counts today's as closed). The elevator
+  counts today's as closed). A tower showing a once-only notice whose
+  problem still stands (a waste or parking shortfall, a stranded floor, a
+  cut-off metro platform) carries `nudged`, the names of those notices, so a
+  reload does not show one again (a save without it shows each again while
+  its problem stands). The elevator
   panels' hourly figures start over on a load, unless a shaft is on Auto
   (`elevatorLoad`, below). A save from before the crowd
   was saved loads with nobody in the building, and the tower fills again

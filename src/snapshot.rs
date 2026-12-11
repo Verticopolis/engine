@@ -26,8 +26,8 @@ use crate::sim::Simulation;
 /// so wording changes never move a hash, and without the crowd, which the
 /// conformance suite hashes as its own channel ([`crate::crowd::Crowd::view`]),
 /// the cars' timers mid-stop, the housekeeping tallies, the day's move-ins,
-/// a first-day game's period marks or the elevators' load, which the hash
-/// has never held. They show
+/// a first-day game's period marks, the elevators' load or the notices
+/// already shown, which the hash has never held. They show
 /// in the hash through what they decide: whether the morning checkout line,
 /// the housekeeping nudges and the evening's "New tenants:" line are logged,
 /// and the money the first day's end bills.
@@ -39,6 +39,7 @@ pub fn state_view(sim: &Simulation) -> Value {
         "moveIns",
         "periodMarks",
         crate::telemetry_save::ELEVATOR_LOAD_KEY,
+        crate::sim_nudges_save::NUDGED_KEY,
     ]);
     if let Some(log) = v.get_mut("log").and_then(Value::as_array_mut) {
         for e in log {
