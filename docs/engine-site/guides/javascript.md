@@ -351,7 +351,9 @@ which is separate from the web game's version. Each engine release:
 
 The version goes up when the engine's contract moves: the conformance lock
 (simulation behavior), the save version, the frame or view layout, the
-catalog, the identity record, or the binding's declarations. A change that
+catalog, the identity record, the binding's declarations, or this package's
+own exports (a new or changed TypeScript module, such as `port/commandLog`
+in 1.69.0). A change that
 keeps all of these, such as a speed-up, does not raise the version on its
 own; it ships with the next release.
 
