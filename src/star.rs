@@ -31,7 +31,6 @@ pub fn is_tenant_floor_unit(u: &Unit) -> bool {
         && u.kind.facility().population > 0
 }
 
-#[doc(hidden)]
 /// The save key that says the save's `milestones` list is the one the daily
 /// check keeps. Every save this engine writes carries it, so a load keeps the
 /// list as it is and leaves a milestone met since the last check to the day's
@@ -40,6 +39,7 @@ pub fn is_tenant_floor_unit(u: &Unit) -> bool {
 /// already met, silently, as loads always did.
 pub(crate) const MILESTONES_CHECKED_KEY: &str = "milestonesChecked";
 
+#[doc(hidden)]
 impl Simulation {
     /// `occupantPopulation`.
     pub fn occupant_population(&self) -> i64 {
