@@ -118,9 +118,47 @@ describe("command logs on the Rust engine", () => {
   it("refuse an endless or overlong tick from an untrusted log before it runs", () => {
     const { log } = recorded(1, "classic", "towerone-star4.vctower", 10);
     const endless = { ...log, entries: [...log.entries, ["tick", [{ $: "inf" }]]] };
-    expect(() => replayed(JSON.parse(JSON.stringify(endless)))).toThrow(/ticks a time/);
+    expect(() => replayed(JSON.parse(JSON.stringify(endless)))).toThrow(/ticks an endless time/);
     const overlong = { ...log, entries: [...log.entries, ["tick", [1e7]]] };
     expect(() => replayed(overlong)).toThrow(/more than 72000 game minutes/);
+  });
+
+  it("record and replay a tick the engine runs as no step: negative, NaN or missing", () => {
+    const recording = recordNewGame(mod(), 3, "classic");
+    try {
+      recording.port.loadVctower(readFileSync(conformanceFile("conformance/fixtures/towerone-star4.vctower"), "utf8"));
+      recording.port.tick(10);
+      const before = recording.port.stateDigest();
+      for (const minutes of [-5, NaN, -Infinity, undefined]) recording.port.tick(minutes as number);
+      expect(recording.port.stateDigest()).toBe(before);
+      recording.port.tick(10);
+      const digest = { state: recording.port.stateDigest(), crowd: recording.port.crowdDigest() };
+      expect(replayed(JSON.parse(JSON.stringify(recording.log())))).toEqual(digest);
+    } finally {
+      recording.port.free();
+    }
+  });
+
+  it("replay a no-step tick on a creative tower, which still refills its funds", () => {
+    const recording = recordNewGame(mod(), 4, "modern");
+    try {
+      const port = recording.port;
+      port.loadVctower(readFileSync(conformanceFile("conformance/fixtures/split-tower.vctower"), "utf8"));
+      port.setCreative(true);
+      const office = new PortCodes(port).code("kinds", "office");
+      const spot = openSpot(port, office);
+      port.buildAt(office, spot.floor, spot.x);
+      const spent = port.stateDigest();
+      for (const minutes of [-5, NaN, undefined]) port.tick(minutes as number);
+      const digest = { state: port.stateDigest(), crowd: port.crowdDigest() };
+      expect(digest.state).not.toBe(spent);
+      const log = JSON.parse(JSON.stringify(recording.log())) as CommandLog;
+      expect(replayed(log)).toEqual(digest);
+      const withoutTicks = { ...log, entries: log.entries.filter(([call]) => call !== "tick") };
+      expect(replayed(withoutTicks).state).toBe(spent);
+    } finally {
+      recording.port.free();
+    }
   });
 
   it("never step more than ADVANCE_MAX_MINUTES in one advance, however much it is owed", () => {

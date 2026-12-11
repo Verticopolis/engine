@@ -7,6 +7,7 @@ import {
   parseCommandLog,
   recordNewGame,
   replayCommandLog,
+  tickMinutes,
   type CommandLogModule,
   type LoggedEngine,
   type ReplayLimits,
@@ -138,6 +139,50 @@ describe("recordNewGame", () => {
     expect(before.entries).toEqual([["tick", [1]]]);
   });
 
+  it("hands back snapshots a caller cannot change for the recorder or a later snapshot", () => {
+    const { mod } = fakeModule();
+    const { port, log: current } = recordNewGame(mod, 1, "classic");
+    port.paintTiles(1, 0, new Float64Array([3]));
+    port.buildAt(NaN, 1, 2);
+    const first = current() as unknown as { start: { newGame: { seed: number } }; entries: unknown[][] };
+    (first.entries[0]![1] as unknown[]).push(9);
+    first.entries.push(["tick", [1]]);
+    expect(() => {
+      first.start.newGame.seed = 2;
+    }).toThrow(TypeError);
+    expect(() => {
+      (first.entries[1]![1] as { $: string }[])[0]!.$ = "inf";
+    }).toThrow(TypeError);
+    expect(current()).toEqual({
+      format: COMMAND_LOG_FORMAT,
+      engine: "engine-a",
+      start: { newGame: { seed: 1, mode: "classic" } },
+      entries: [
+        ["paintTiles", [1, 0, encodeArg(new Float64Array([3]), "x")]],
+        ["buildAt", [{ $: "nan" }, 1, 2]],
+      ],
+    });
+  });
+
+  it("records a tick the engine runs as no step, which the replay takes", () => {
+    const { mod, engine } = fakeModule();
+    const { port, log: current } = recordNewGame(mod, 1, "classic");
+    for (const minutes of [-5, NaN, -Infinity, undefined]) port.tick(minutes as number);
+    expect(engine.tick).toHaveBeenCalledTimes(4);
+    const replay = fakeModule();
+    replayCommandLog(replay.mod, JSON.parse(JSON.stringify(current())), { ...roomy, maxMinutes: 0 });
+    expect(replay.engine.tick.mock.calls.map(([minutes]) => minutes)).toEqual([-5, NaN, -Infinity, undefined]);
+  });
+
+  it("refuses an endless tick or one that is not a number before the log or the engine sees it", () => {
+    const { mod, engine } = fakeModule();
+    const { port, log: current } = recordNewGame(mod, 1, "classic");
+    expect(() => port.tick(Infinity)).toThrow(/port ticks an endless time/);
+    expect(() => port.tick("5" as unknown as number)).toThrow(/port ticks a time that is not a number/);
+    expect(engine.tick).not.toHaveBeenCalled();
+    expect(current().entries).toEqual([]);
+  });
+
   it("records a call that throws, so a replay throws there too", () => {
     const { mod } = fakeModule(
       fakeEngine({
@@ -174,13 +219,23 @@ describe("recordNewGame", () => {
   });
 });
 
+describe("tickMinutes", () => {
+  it("counts the minutes a tick steps, and 0 for one the engine runs as no step", () => {
+    expect(tickMinutes(12.5, "t")).toBe(12.5);
+    for (const minutes of [0, -0, -1, NaN, -Infinity, undefined]) expect(tickMinutes(minutes, "t")).toBe(0);
+  });
+});
+
 describe("parseCommandLog", () => {
   it("accepts a log the recorder writes", () => {
     const value = log([
       ["tick", [1], 2],
       ["buildAt", [4, 1, 10]],
     ]);
-    expect(parseCommandLog(value, roomy)).toBe(value);
+    const parsed = parseCommandLog(value, roomy);
+    expect(parsed).toEqual(value);
+    expect(parsed).not.toBe(value);
+    expect(Object.isFrozen(parsed.entries[0])).toBe(true);
   });
 
   it("refuses a bad format, identity or start", () => {
@@ -219,20 +274,20 @@ describe("parseCommandLog", () => {
     expect(parseCommandLog(log([["tick", [1], 2]]), limits).entries).toHaveLength(1);
   });
 
-  it("refuses a tick that is not a finite number of minutes, 0 or more", () => {
-    for (const minutes of [{ $: "inf" }, { $: "-inf" }, { $: "nan" }, { $: "undefined" }, -1, "5", null, true]) {
-      expect(() => parseCommandLog(log([["tick", [minutes]]]), roomy)).toThrow(/entry 1 ticks a time/);
+  it("refuses an endless tick or one that is not a number", () => {
+    expect(() => parseCommandLog(log([["tick", [{ $: "inf" }]]]), roomy)).toThrow(/entry 1 ticks an endless time/);
+    for (const minutes of ["5", null, true]) {
+      expect(() => parseCommandLog(log([["tick", [minutes]]]), roomy)).toThrow(
+        /entry 1 ticks a time that is not a number/,
+      );
     }
-    expect(() => parseCommandLog(log([["tick", []]]), roomy)).toThrow(/entry 1 ticks a time/);
-    expect(
-      parseCommandLog(
-        log([
-          ["tick", [{ $: "-0" }]],
-          ["tick", [0]],
-        ]),
-        roomy,
-      ).entries,
-    ).toHaveLength(2);
+  });
+
+  it("takes a tick the engine runs as no step, and counts it as 0 minutes", () => {
+    const limits = { ...roomy, maxMinutes: 0 };
+    const noSteps = [{ $: "-inf" }, { $: "nan" }, { $: "undefined" }, { $: "-0" }, -1, 0];
+    const parsed = parseCommandLog(log([...noSteps.map((minutes) => ["tick", [minutes]]), ["tick", []]]), limits);
+    expect(parsed.entries).toHaveLength(noSteps.length + 1);
   });
 
   it("refuses more game minutes than the cap: ticks, repeats and stepping advances counted", () => {
@@ -271,7 +326,7 @@ describe("parseCommandLog", () => {
       expect(() => parseCommandLog(value, { ...roomy, maxMinutes: bad as number })).toThrow(/maxMinutes must be/);
     }
     expect(() => parseCommandLog(value, undefined as unknown as ReplayLimits)).toThrow(/maxCalls must be/);
-    expect(parseCommandLog(value, { maxCalls: 0, maxMinutes: 0 })).toBe(value);
+    expect(parseCommandLog(value, { maxCalls: 0, maxMinutes: 0 })).toEqual(value);
   });
 });
 
@@ -311,6 +366,27 @@ describe("replayCommandLog", () => {
     expect(engine.free).toHaveBeenCalled();
   });
 
+  it("plays the values it checked, read once", () => {
+    const { mod, engine } = fakeModule();
+    let reads = 0;
+    const entry = ["tick", [5]];
+    const value = log([]);
+    Object.defineProperty(value, "entries", {
+      get: () => {
+        reads += 1;
+        return reads === 1 ? [entry] : [["tick", [1e9]]];
+      },
+    });
+    const sneaky = [] as unknown[];
+    Object.defineProperty(sneaky, 0, { get: () => (reads++ === 1 ? 5 : 1e9), enumerable: true });
+    const second = log([["tick", sneaky]]);
+    replayCommandLog(mod, value, { ...roomy, maxMinutes: 10 });
+    expect(reads).toBe(1);
+    reads = 1;
+    replayCommandLog(mod, second, { ...roomy, maxMinutes: 10 });
+    expect(engine.tick.mock.calls).toEqual([[5], [5]]);
+  });
+
   it("applies the call cap", () => {
     const { mod, newGame } = fakeModule();
     expect(() => replayCommandLog(mod, log([["tick", [1], 5]]), { ...roomy, maxCalls: 4 })).toThrow(/more than 4/);
@@ -319,7 +395,7 @@ describe("replayCommandLog", () => {
 
   it("refuses an endless or overlong tick before founding a game", () => {
     const { mod, newGame, engine } = fakeModule();
-    expect(() => replayCommandLog(mod, log([["tick", [{ $: "inf" }]]]), roomy)).toThrow(/ticks a time/);
+    expect(() => replayCommandLog(mod, log([["tick", [{ $: "inf" }]]]), roomy)).toThrow(/ticks an endless time/);
     expect(() => replayCommandLog(mod, log([["tick", [1e7]]]), roomy)).toThrow(/game minutes/);
     expect(newGame).not.toHaveBeenCalled();
     expect(engine.tick).not.toHaveBeenCalled();

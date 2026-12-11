@@ -361,12 +361,19 @@ replayer; the Rust crate needs nothing new for it.
   rolls and answers are the same either way.
 - **The format** (version 1, JSON):
   `{ format: 1, engine, start: { newGame: { seed, mode } }, entries }`.
-  `engine` is `engineIdentity()`. Each entry is `[call, args]`, or
+  `engine` is `engineIdentity()`: the crate version, the save, frame and
+  catalog versions, the catalog digests and the conformance lock's digest.
+  It holds no build hash: two builds answer the same identity when those all
+  match, even if other code differs. Each entry is `[call, args]`, or
   `[call, args, times]` for the same call made `times` times in a row.
   Arguments keep their exact values: finite numbers, strings, booleans and
   null as JSON; NaN, the infinities, -0 and `undefined` as
   `{ "$": "nan" | "inf" | "-inf" | "-0" | "undefined" }`; a `Float64Array`
   or `Uint8Array` as its bytes in base64 (`{ "f64": ... }`, `{ "u8": ... }`).
+  Those are the two typed arrays the port's calls take; any other typed
+  array, and a plain array, is refused when it is recorded. A tagged
+  argument is frozen and `log()` answers fresh lists, so editing one
+  snapshot changes neither the recording nor a later snapshot.
   A save or file the frontend loads after the start is an entry like any
   other. The log holds no wall-clock time, device or player data, only the
   seed, the mode and the calls' own arguments. The `dt` a frame loop passes
@@ -376,9 +383,19 @@ replayer; the Rust crate needs nothing new for it.
   a fixed table, chosen at founding like the rest of the game.
 - **Replay.** `parseCommandLog(json, limits)` checks a log from an
   untrusted source: the format, the start, that every call is one a log
-  carries (never a read, a tooling op or `free`), every argument, that every
-  `tick` asks for a finite number of minutes, 0 or more, and that the log
-  stays inside `limits`. `limits` is `{ maxCalls, maxMinutes }`, both
+  carries (never a read, a tooling op or `free`), every argument, that no
+  `tick` asks for endless time or for something that is not a number, and
+  that the log stays inside `limits`. The engine steps while the time left
+  is above zero, so a `tick` of a negative time, NaN, -0, minus infinity or
+  no argument runs no step. It is not a no-op: like every `tick`, it still
+  refills a creative tower's funds afterward. A log may hold one, it counts
+  0 minutes, and it replays as the same call, refill included, so the
+  digests match. The recording port refuses, before the
+  log or the engine sees it, the `tick`s a replay refuses (`tickMinutes`
+  holds the rule for both), so every recorded log can replay. It answers a
+  frozen copy of what it read, and the replay plays the values the check
+  read, each read once, so a log whose values change between reads (a getter
+  or a Proxy) cannot pass the check with one call and play another. `limits` is `{ maxCalls, maxMinutes }`, both
   required and each a finite number, 0 or more: the engine runs whatever
   game time it is asked for (`tick` steps every minute it is given), so the
   caller decides how much a log may ask. `maxCalls` counts calls with their
@@ -398,11 +415,14 @@ replayer; the Rust crate needs nothing new for it.
   `tick` on a fixed step instead: equal ticks in a row merge into one entry,
   and `maxMinutes` counts their exact minutes.
 - **The contract.** A log replays to the same `stateDigest()` and
-  `crowdDigest()` on WASM in Node and in a browser for the engine build that
-  wrote it. The state digest leaves the crowd out, so a check compares both. A release that
+  `crowdDigest()` on WASM in Node and in a browser for the engine version
+  that wrote it. The state digest leaves the crowd out, so a check compares both. A release that
   changes what a log replays to, which is any change to the simulation,
-  says so in its change note; a log is not portable across engine builds,
-  which is why it carries the identity. A read that changed the tower would
+  says so in its change note; a log is not portable across engine versions,
+  which is why it carries the identity. The identity names the version and
+  its contracts, not the build: a build made between releases that keeps the
+  catalog and the conformance lock answers the same identity as the release
+  before it, so a log it writes is only as portable as that build. A read that changed the tower would
   make a replay miss the recorded digest, so such a mistake shows as a
   refused log, never as a wrong one accepted. The glue suite
   `glue/commandLog.test.ts` plays recorded Classic and Modern games, the
