@@ -1,5 +1,5 @@
 ---
-crate: patch
+crate: minor
 ---
 - `port/commandLog`: the recording port and the replay now agree on which
   `tick` times a log may hold (`tickMinutes`). A negative time, NaN, minus

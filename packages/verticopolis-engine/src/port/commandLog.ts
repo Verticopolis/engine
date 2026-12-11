@@ -31,8 +31,9 @@ export interface CommandLogStart {
 export type LogEntry = readonly [call: string, args: readonly LogArg[], times?: number];
 
 /** A recorded game. `engine` is the engine's identity record
- *  (`engineIdentity()`: the crate version and the save, frame, catalog and
- *  conformance-lock versions it answers to, with no build hash); a log plays
+ *  (`engineIdentity()`: the crate version, the save, frame and catalog
+ *  versions, the catalog digests and the conformance lock's digest, with no
+ *  build hash, so two builds share it when those all match); a log plays
  *  back only on an engine with the same identity. */
 export interface CommandLog {
   readonly format: typeof COMMAND_LOG_FORMAT;

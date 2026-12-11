@@ -361,9 +361,10 @@ replayer; the Rust crate needs nothing new for it.
   rolls and answers are the same either way.
 - **The format** (version 1, JSON):
   `{ format: 1, engine, start: { newGame: { seed, mode } }, entries }`.
-  `engine` is `engineIdentity()`: the crate version and the save, frame,
-  catalog and conformance-lock versions this engine answers to. It holds no
-  build hash, so two builds of one version share it. Each entry is `[call, args]`, or
+  `engine` is `engineIdentity()`: the crate version, the save, frame and
+  catalog versions, the catalog digests and the conformance lock's digest.
+  It holds no build hash: two builds answer the same identity when those all
+  match, even if other code differs. Each entry is `[call, args]`, or
   `[call, args, times]` for the same call made `times` times in a row.
   Arguments keep their exact values: finite numbers, strings, booleans and
   null as JSON; NaN, the infinities, -0 and `undefined` as
@@ -417,8 +418,9 @@ replayer; the Rust crate needs nothing new for it.
   changes what a log replays to, which is any change to the simulation,
   says so in its change note; a log is not portable across engine versions,
   which is why it carries the identity. The identity names the version and
-  its contracts, not the build: a build made between releases answers the
-  version before it, so a log it writes is only as portable as that build. A read that changed the tower would
+  its contracts, not the build: a build made between releases that keeps the
+  catalog and the conformance lock answers the same identity as the release
+  before it, so a log it writes is only as portable as that build. A read that changed the tower would
   make a replay miss the recorded digest, so such a mistake shows as a
   refused log, never as a wrong one accepted. The glue suite
   `glue/commandLog.test.ts` plays recorded Classic and Modern games, the
