@@ -99,7 +99,9 @@ export function decodeArg(arg: unknown): unknown {
  * The game minutes a `tick` of `minutes` runs, which the recorder and the
  * replay both use, so a log holds no `tick` its replay refuses. The engine
  * steps while the time left is above zero, so a negative time, NaN, -0,
- * minus infinity or a missing argument runs no step and counts 0. Infinity
+ * minus infinity or a missing argument runs no step and counts 0 (it still
+ * refills a creative tower's funds, as every `tick` does, and replays as the
+ * same call). Infinity
  * would step forever and is refused, and so is anything that is not a number.
  */
 export function tickMinutes(minutes: unknown, where: string): number {

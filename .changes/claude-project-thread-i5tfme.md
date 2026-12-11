@@ -3,8 +3,9 @@ crate: minor
 ---
 - `port/commandLog`: the recording port and the replay now agree on which
   `tick` times a log may hold (`tickMinutes`). A negative time, NaN, minus
-  infinity or a missing argument, which the engine runs as no step, is
-  recorded and replays as the same call, counting 0 minutes; an endless time
+  infinity or a missing argument, which the engine runs as no step (it still
+  refills a creative tower's funds), is recorded and replays as the same
+  call, counting 0 minutes; an endless time
   or one that is not a number is refused by the recording port before the
   log or the engine sees it, as the replay refuses it. A log that recorded a
   negative or NaN `tick` in 1.69.0 now replays.

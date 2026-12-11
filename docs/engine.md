@@ -387,8 +387,10 @@ replayer; the Rust crate needs nothing new for it.
   `tick` asks for endless time or for something that is not a number, and
   that the log stays inside `limits`. The engine steps while the time left
   is above zero, so a `tick` of a negative time, NaN, -0, minus infinity or
-  no argument runs no step: a log may hold one, it counts 0 minutes, and it
-  replays as the same no-step call. The recording port refuses, before the
+  no argument runs no step. It is not a no-op: like every `tick`, it still
+  refills a creative tower's funds afterward. A log may hold one, it counts
+  0 minutes, and it replays as the same call, refill included, so the
+  digests match. The recording port refuses, before the
   log or the engine sees it, the `tick`s a replay refuses (`tickMinutes`
   holds the rule for both), so every recorded log can replay. It answers a
   frozen copy of what it read, and the replay plays the values the check

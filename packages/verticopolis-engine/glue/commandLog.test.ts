@@ -139,6 +139,24 @@ describe("command logs on the Rust engine", () => {
     }
   });
 
+  it("replay a no-step tick on a creative tower, which still refills its funds", () => {
+    const recording = recordNewGame(mod(), 4, "modern");
+    try {
+      const port = recording.port;
+      port.loadVctower(readFileSync(conformanceFile("conformance/fixtures/split-tower.vctower"), "utf8"));
+      port.setCreative(true);
+      const office = new PortCodes(port).code("kinds", "office");
+      const spot = openSpot(port, office);
+      port.buildAt(office, spot.floor, spot.x);
+      for (const minutes of [-5, NaN, undefined]) port.tick(minutes as number);
+      port.tick(3);
+      const digest = { state: port.stateDigest(), crowd: port.crowdDigest() };
+      expect(replayed(JSON.parse(JSON.stringify(recording.log())))).toEqual(digest);
+    } finally {
+      recording.port.free();
+    }
+  });
+
   it("never step more than ADVANCE_MAX_MINUTES in one advance, however much it is owed", () => {
     // Steady speeds whose step is 10, 15 and 20 minutes, then speeds and carries
     // far past any cap, each on a fresh game so the clock starts the same.
