@@ -148,10 +148,14 @@ describe("command logs on the Rust engine", () => {
       const office = new PortCodes(port).code("kinds", "office");
       const spot = openSpot(port, office);
       port.buildAt(office, spot.floor, spot.x);
+      const spent = port.stateDigest();
       for (const minutes of [-5, NaN, undefined]) port.tick(minutes as number);
-      port.tick(3);
       const digest = { state: port.stateDigest(), crowd: port.crowdDigest() };
-      expect(replayed(JSON.parse(JSON.stringify(recording.log())))).toEqual(digest);
+      expect(digest.state).not.toBe(spent);
+      const log = JSON.parse(JSON.stringify(recording.log())) as CommandLog;
+      expect(replayed(log)).toEqual(digest);
+      const withoutTicks = { ...log, entries: log.entries.filter(([call]) => call !== "tick") };
+      expect(replayed(withoutTicks).state).toBe(spent);
     } finally {
       recording.port.free();
     }
