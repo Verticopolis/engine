@@ -281,6 +281,11 @@ impl Simulation {
         if let Some(load) = self.elevator_load_json() {
             m.push(own(crate::telemetry_save::ELEVATOR_LOAD_KEY, load));
         }
+        // The once-only notices already shown, so a reload does not show
+        // one again (`sim_nudges_save.rs`).
+        if let Some(nudged) = self.nudged_json() {
+            m.push(own(crate::sim_nudges_save::NUDGED_KEY, nudged));
+        }
         if let Some(v) = &self.view {
             m.push(("view", Field::Borrowed(v)));
         }
@@ -370,8 +375,8 @@ impl Simulation {
     #[cfg_attr(not(feature = "wasm"), allow(dead_code))]
     pub(crate) fn save_without_units(&self) -> (Value, impl Iterator<Item = Value> + '_) {
         // The `.TDT` format has no place for the crowd, the cars' timers,
-        // the housekeeping tallies, the day's move-ins, the period marks or
-        // the elevators' load.
+        // the housekeeping tallies, the day's move-ins, the period marks, the
+        // elevators' load or the notices already shown.
         (
             self.serialize_without(&[
                 "units",
@@ -381,6 +386,7 @@ impl Simulation {
                 "moveIns",
                 "periodMarks",
                 crate::telemetry_save::ELEVATOR_LOAD_KEY,
+                crate::sim_nudges_save::NUDGED_KEY,
             ]),
             self.tower.units.iter().map(Unit::serialize),
         )
