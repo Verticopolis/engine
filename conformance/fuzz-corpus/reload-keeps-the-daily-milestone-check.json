@@ -1,6 +1,6 @@
 {
-  "id": "reload-adopts-milestone",
-  "description": "A cinema is placed and the game runs 570 minutes, so it is operational but the daily milestone check has not seen it yet. A reload then adopts the cinema milestone silently. The reload check lets a load add a milestone and nothing else (#1711).",
+  "id": "reload-keeps-the-daily-milestone-check",
+  "description": "A cinema is placed and the game runs 570 minutes, so it is operational but the daily milestone check has not seen it yet. A reload keeps the saved milestones as they are (the reload check compares the whole state view), and the cinema milestone comes with its announcement at the day's end, as it would have without the reload (#185).",
   "start": {
     "newGame": {
       "seed": 211,
@@ -41,6 +41,16 @@
     {
       "op": "checkpoint",
       "label": "after-reload"
+    },
+    {
+      "op": "tick",
+      "dt": 10,
+      "times": 90,
+      "checkpointEvery": 30
+    },
+    {
+      "op": "checkpoint",
+      "label": "after-the-day"
     }
   ]
 }

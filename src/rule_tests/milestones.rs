@@ -96,14 +96,36 @@ fn a_reload_keeps_a_milestone_and_announces_nothing() {
 }
 
 #[test]
-fn a_load_adopts_a_met_milestone_without_a_headline() {
+fn a_save_from_before_the_check_key_adopts_a_met_milestone_without_a_headline() {
     let sim = office_tower(1, 4, 3, 4);
     assert!(sim.population() >= 500);
-    let back = reload(&sim, |raw| {
-        raw.as_object_mut().unwrap().remove("milestones");
-    });
-    assert!(has(&back, "pop-500"), "adopted at the load");
-    assert_eq!(headlines(&back), 0, "without a headline");
+    for drop in [
+        &["milestonesChecked"][..],
+        &["milestonesChecked", "milestones"],
+    ] {
+        let back = reload(&sim, |raw| {
+            for key in drop {
+                raw.as_object_mut().unwrap().remove(*key);
+            }
+        });
+        assert!(has(&back, "pop-500"), "adopted at the load");
+        assert_eq!(headlines(&back), 0, "without a headline");
+    }
+}
+
+#[test]
+fn a_reload_before_the_day_ends_leaves_the_milestone_to_the_daily_check() {
+    let mut unbroken = office_tower(1, 4, 3, 4);
+    assert!(unbroken.population() >= 500, "met, but not checked yet");
+    assert!(!has(&unbroken, "pop-500"));
+    let mut back = reload(&unbroken, |_| {});
+    assert!(!has(&back, "pop-500"), "the saved list is kept as it was");
+    unbroken.tick(DAY);
+    back.tick(DAY);
+    assert!(has(&back, "pop-500"), "granted at the day's end");
+    assert_eq!(headlines(&back), 1, "with its headline");
+    assert_eq!(back.milestones, unbroken.milestones);
+    assert_eq!(headlines(&back), headlines(&unbroken));
 }
 
 #[test]

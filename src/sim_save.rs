@@ -286,6 +286,8 @@ impl Simulation {
         if let Some(nudged) = self.nudged_json() {
             m.push(own(crate::sim_nudges_save::NUDGED_KEY, nudged));
         }
+        // The milestones list is the daily check's (`star.rs`).
+        m.push(own(crate::star::MILESTONES_CHECKED_KEY, Value::Bool(true)));
         if let Some(v) = &self.view {
             m.push(("view", Field::Borrowed(v)));
         }
@@ -387,6 +389,7 @@ impl Simulation {
                 "periodMarks",
                 crate::telemetry_save::ELEVATOR_LOAD_KEY,
                 crate::sim_nudges_save::NUDGED_KEY,
+                crate::star::MILESTONES_CHECKED_KEY,
             ]),
             self.tower.units.iter().map(Unit::serialize),
         )

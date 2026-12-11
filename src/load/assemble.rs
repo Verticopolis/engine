@@ -453,7 +453,11 @@ pub(crate) fn assemble(
     if let Some(marks) = data.get("periodMarks") {
         sim.restore_period_marks(marks);
     }
-    sim.adopt_milestones();
+    // A save this engine wrote keeps its list: the daily check grants and
+    // announces any milestone met since, as the game that saved would.
+    if data.get(crate::star::MILESTONES_CHECKED_KEY) != Some(&Value::Bool(true)) {
+        sim.adopt_milestones();
+    }
     sim.founder = detect_founder(raw);
     // Last, once the tower is whole: the people point at its rooms and cars.
     sim.adopt_saved_crowd(data.get("crowd"));

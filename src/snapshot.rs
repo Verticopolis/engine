@@ -40,6 +40,7 @@ pub fn state_view(sim: &Simulation) -> Value {
         "periodMarks",
         crate::telemetry_save::ELEVATOR_LOAD_KEY,
         crate::sim_nudges_save::NUDGED_KEY,
+        crate::star::MILESTONES_CHECKED_KEY,
     ]);
     if let Some(log) = v.get_mut("log").and_then(Value::as_array_mut) {
         for e in log {

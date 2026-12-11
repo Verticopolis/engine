@@ -276,8 +276,15 @@ export function startWasmHandle(start: Start): WasmEngine {
     // The binding has no star setter: save the founded game, raise the star and
     // load it back, the route the Rust runner takes.
     try {
-      const save = JSON.parse(founded.serialize()) as { star: number; vipFavorable?: boolean; vipVisits?: number };
+      const save = JSON.parse(founded.serialize()) as {
+        star: number;
+        vipFavorable?: boolean;
+        vipVisits?: number;
+        milestonesChecked?: boolean;
+      };
       save.star = start.newGame.star;
+      // An edited save: the load adopts the star's milestones, as before (engine#185).
+      delete save.milestonesChecked;
       // A played tower reaches four stars only through a favorable VIP visit,
       // so a start at four or five has had one, as a `.TDT` import does (Verticopolis/web#1288).
       if (start.newGame.star >= FAVORABLE_VIP_STAR) {

@@ -32,6 +32,14 @@ pub fn is_tenant_floor_unit(u: &Unit) -> bool {
 }
 
 #[doc(hidden)]
+/// The save key that says the save's `milestones` list is the one the daily
+/// check keeps. Every save this engine writes carries it, so a load keeps the
+/// list as it is and leaves a milestone met since the last check to the day's
+/// end, as the game that saved would (engine#185). A save without it (written
+/// before the key, a hand-made fixture or an import) adopts every milestone
+/// already met, silently, as loads always did.
+pub(crate) const MILESTONES_CHECKED_KEY: &str = "milestonesChecked";
+
 impl Simulation {
     /// `occupantPopulation`.
     pub fn occupant_population(&self) -> i64 {
@@ -184,7 +192,8 @@ impl Simulation {
         ]
     }
 
-    /// Silently adopt every milestone already satisfied (the load path).
+    /// Silently adopt every milestone already satisfied: the load path, for a
+    /// save that does not carry [`MILESTONES_CHECKED_KEY`].
     pub fn adopt_milestones(&mut self) {
         for (id, _, ok) in self.milestone_tests() {
             if ok && !self.milestones.iter().any(|m| m == id) {
