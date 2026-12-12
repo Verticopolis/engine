@@ -192,3 +192,40 @@ describe("command logs on the Rust engine", () => {
     expect(() => replayed(log, { maxCalls: 1_000, maxMinutes: 60 })).toThrow(/game minutes/);
   });
 });
+
+describe("host calls in a command log on the Rust engine (#178)", () => {
+  /** A frontend's own call that changes the tower through the engine it is
+   *  handed: builds an office at the first open spot and names the tower. */
+  const hostCalls = {
+    openOffice: (engine: LoggedEngine, name: string) => {
+      const office = new PortCodes(engine).code("kinds", "office");
+      const spot = openSpot(engine, office);
+      engine.nameTower(name);
+      return engine.buildAt(office, spot.floor, spot.x)[0];
+    },
+  };
+
+  it("replay a host call that changed the tower to the digest it reached", () => {
+    const recording = recordNewGame(mod(), 2, "modern", { hostCalls });
+    try {
+      recording.port.loadVctower(readFileSync(conformanceFile("conformance/fixtures/split-tower.vctower"), "utf8"));
+      play(recording.port, 120);
+      const before = recording.port.stateDigest();
+      expect(recording.host.openOffice!("Host Tower")).toBe(1);
+      expect(recording.port.stateDigest()).not.toBe(before);
+      // Ninety frames more: time passes with the host call's office open.
+      play(recording.port, 90);
+      const digest = { state: recording.port.stateDigest(), crowd: recording.port.crowdDigest() };
+      const log = JSON.parse(JSON.stringify(recording.log())) as CommandLog;
+      expect(log.entries.filter(([call]) => call === "host:openOffice")).toEqual([["host:openOffice", ["Host Tower"]]]);
+      const { engine, digest: state, crowdDigest } = replayCommandLog(mod(), log, limits, { hostCalls });
+      engine.free();
+      expect({ state, crowd: crowdDigest }).toEqual(digest);
+      const without = { ...log, entries: log.entries.filter(([call]) => call !== "host:openOffice") };
+      expect(replayed(without, limits).state).not.toBe(digest.state);
+      expect(() => replayed(log)).toThrow(/calls host:openOffice, which a log does not carry/);
+    } finally {
+      recording.port.free();
+    }
+  });
+});
