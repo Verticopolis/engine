@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"constant":["RANSOM"],"enum":["FilmRefusal","FireRescueRefusal","RansomRefusal"],"struct":["EventSystem","PendingChoice"]};
