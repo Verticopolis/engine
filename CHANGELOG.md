@@ -19,6 +19,42 @@ raised the version, so they are documentation only.
 There is no entry for 0.17.0, which only
 existed as a step inside a stacked branch.
 
+## 1.70.0 (2026-12-12)
+
+- **minor**: `port/commandLog`: the recording port and the replay now agree on which
+  `tick` times a log may hold (`tickMinutes`). A negative time, NaN, minus
+  infinity or a missing argument, which the engine runs as no step (it still
+  refills a creative tower's funds), is recorded and replays as the same
+  call, counting 0 minutes; an endless time
+  or one that is not a number is refused by the recording port before the
+  log or the engine sees it, as the replay refuses it. A log that recorded a
+  negative or NaN `tick` in 1.69.0 now replays.
+- **minor**: `replayCommandLog` plays the values `parseCommandLog` checked, read once,
+  and `parseCommandLog` answers a frozen copy of them, so a log whose values
+  change between reads cannot pass the check with one call and play another.
+  `log()` snapshots no longer share objects a caller could edit.
+- **minor**: The 1.69.0 entry said a log names the engine build that wrote it. It names
+  the engine version and the contracts `engineIdentity()` lists (no build
+  hash), and the typed arrays it keeps are `Float64Array` and `Uint8Array`.
+- **patch**: A save carries `milestonesChecked: true`, and a load keeps such a save's
+  `milestones` list as it is. A milestone met since the last daily check is
+  granted and announced at the day's end, as it would have been without the
+  reload, where the load used to grant it early and silently (#185). A save
+  without the key (from an older engine, an import, or an edited save that
+  drops it) still adopts every milestone already met, silently.
+- **patch**: The conformance runners compare a `reload` exactly again: a reload may no
+  longer add a milestone. The fuzz corpus entry `reload-adopts-milestone`
+  became `reload-keeps-the-daily-milestone-check`. A scenario that starts
+  above one star still adopts that star's milestones at the start.
+- **patch**: A save keeps the once-only notices a tower has already shown (a waste or
+  parking shortfall, a stranded floor, a cut-off metro platform) as
+  `nudged`, so a reloaded tower does not show one again and plays on as the
+  tower that never reloaded. A save without the key loads as before.
+- **patch**: Engine: the conformance lock moved for the four scenarios that reload
+  (`emergencies-off-modern`, `fixture-towerone-modern`,
+  `hotel-exterminator-reload-modern`, `quarter-rentals-modern`). Each now
+  hashes the same as the same scenario played without its reload.
+
 ## 1.69.0 (2026-12-11)
 
 - **minor**: `port/commandLog` records a game played through the `EnginePort` and
