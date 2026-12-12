@@ -8,4 +8,7 @@ crate: minor
   `parseCommandLog` and `replayCommandLog` take the same option, replay a
   `host:` entry through the replay's own call in order with the port's, and
   refuse a log naming one they were not given. Host calls count toward
-  `maxCalls`. A log without host calls reads as before (format 1).
+  `maxCalls` as one call each; a host call bounds any game time it runs
+  itself, checks its arguments as untrusted, and answers a refusal instead
+  of throwing (`docs/engine.md`, "Host calls"). A log without host calls
+  reads as before (format 1).

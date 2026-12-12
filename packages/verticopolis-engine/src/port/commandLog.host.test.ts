@@ -126,6 +126,38 @@ describe("host calls", () => {
     expect(() => parseCommandLog(log([["host:toString", []]]), roomy, { hostCalls: {} })).toThrow(/host:toString/);
   });
 
+  it("replay each repeat with its own copy of a buffer the call writes to", () => {
+    const run = () => {
+      let total = 0;
+      const bump = (_on: LoggedEngine, bytes: Uint8Array) => {
+        total += bytes[0]!;
+        bytes[0]! += 1;
+      };
+      return { bump, total: () => total };
+    };
+    const { mod } = fakeModule();
+    const recorded = run();
+    const recording = recordNewGame(mod, 7, "modern", { hostCalls: { bump: recorded.bump } });
+    recording.host.bump!(new Uint8Array([1]));
+    recording.host.bump!(new Uint8Array([1]));
+    expect(recorded.total()).toBe(2);
+    const log = JSON.parse(JSON.stringify(recording.log())) as { entries: unknown[] };
+    expect(log.entries).toEqual([["host:bump", [{ u8: "AQ==" }], 2]]);
+    const replayed = run();
+    replayCommandLog(fakeModule().mod, log, roomy, { hostCalls: { bump: replayed.bump } });
+    expect(replayed.total()).toBe(2);
+  });
+
+  it("run the calls they checked, even when the record changes after", () => {
+    const { mod } = fakeModule();
+    const first = vi.fn();
+    const hostCalls: Record<string, (engine: LoggedEngine) => unknown> = { install: first };
+    const recording = recordNewGame(mod, 7, "modern", { hostCalls });
+    hostCalls.install = vi.fn();
+    recording.host.install!();
+    expect(first).toHaveBeenCalledOnce();
+  });
+
   it("count toward the replay's calls", () => {
     const value = log([["host:install", ["{}"], 3]]);
     const hostCalls = { install: () => undefined };

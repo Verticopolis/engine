@@ -66,6 +66,14 @@ const isRecorded = (call: string): boolean =>
  * holds as it holds a port call's. The same names and functions go to
  * `recordNewGame` and to `replayCommandLog`, and the names to
  * `parseCommandLog`.
+ *
+ * A host call must act only through the engine it is handed and its
+ * arguments, the same way on every run, or a replay reaches another game.
+ * On a replay its arguments are the log's, so it checks them as untrusted.
+ * The limits count it as one call and no game minutes, so it bounds any
+ * game time or work it runs itself. A call that throws is in the log and
+ * throws again when the log replays, so the log never replays: answer a
+ * refusal and leave the game as it was instead of throwing.
  */
 export type HostCalls = Readonly<Record<string, (engine: LoggedEngine, ...args: never[]) => unknown>>;
 
@@ -78,11 +86,14 @@ export interface CommandLogOptions {
 /** The prefix of a host call's entry: `["host:<name>", args]`. */
 export const HOST_CALL_PREFIX = "host:";
 
-/** Checks `options.hostCalls` and answers it (none when it is left out):
- *  a plain record of functions, each with a name that is not empty. */
+/** Checks `options.hostCalls` and answers a frozen copy with no prototype
+ *  (none when it is left out), each value read once, so the calls checked
+ *  are the calls run: a record of functions, each with a name that is not
+ *  empty. */
 function hostCallsOf(options: CommandLogOptions | undefined): HostCalls {
   const calls = options?.hostCalls;
-  if (calls === undefined) return {};
+  const copy: Record<string, HostCalls[string]> = Object.create(null) as Record<string, HostCalls[string]>;
+  if (calls === undefined) return Object.freeze(copy);
   if (typeof calls !== "object" || calls === null || Array.isArray(calls)) {
     throw new TypeError("command log: the host calls are not a record of functions");
   }
@@ -90,9 +101,15 @@ function hostCallsOf(options: CommandLogOptions | undefined): HostCalls {
     if (name === "" || typeof call !== "function") {
       throw new TypeError(`command log: host call ${JSON.stringify(name)} is not a named function`);
     }
+    copy[name] = call;
   }
-  return calls;
+  return Object.freeze(copy);
 }
+
+/** `args` with each typed array copied, so a call that writes to one leaves
+ *  the next repeat's arguments as the log holds them. */
+const freshArgs = (args: readonly unknown[]): unknown[] =>
+  args.map((arg) => (arg instanceof Uint8Array || arg instanceof Float64Array ? arg.slice() : arg));
 
 /** The host call an entry names, when it names one `hostCalls` has. */
 function hostCallOf(
@@ -178,7 +195,10 @@ export function recordNewGame(
       return method.apply(target, args);
     };
   }
-  const host: Record<string, (...args: unknown[]) => unknown> = {};
+  const host: Record<string, (...args: unknown[]) => unknown> = Object.create(null) as Record<
+    string,
+    (...args: unknown[]) => unknown
+  >;
   for (const [name, run] of Object.entries(hostCalls)) {
     const call = `${HOST_CALL_PREFIX}${name}`;
     const runOn = run as (engine: LoggedEngine, ...args: unknown[]) => unknown;
@@ -347,7 +367,10 @@ export function replayCommandLog(
     for (const [call, args, times] of calls) {
       const host = hostCallOf(call, hostCalls) as ((on: LoggedEngine, ...rest: unknown[]) => unknown) | undefined;
       if (host !== undefined) {
-        for (let i = 0; i < times; i++) host(engine, ...args);
+        // A host call is the frontend's own code and may write to a buffer
+        // it is handed, so each repeat gets its own copy of the log's.
+        const typed = args.some((arg) => arg instanceof Uint8Array || arg instanceof Float64Array);
+        for (let i = 0; i < times; i++) host(engine, ...(typed ? freshArgs(args) : args));
         continue;
       }
       const method = methods[call];
