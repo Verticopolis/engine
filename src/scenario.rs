@@ -16,13 +16,11 @@ use serde_json::Value;
 mod apply;
 mod command;
 mod expect;
-mod reload;
 mod validate;
 
 use apply::apply;
 pub use command::{Command, NewGame, Start};
 use expect::events_fit;
-use reload::reload_changed;
 use validate::{check_scenario, whole_floats_to_ints};
 
 #[derive(Deserialize, Debug)]
@@ -85,6 +83,11 @@ fn start_sim(start: &Start, suite: &std::path::Path) -> Result<Simulation, RunEr
                 Some(star) => {
                     let mut raw = sim.serialize();
                     raw["star"] = star.into();
+                    // An edited save: the load adopts the star's milestones,
+                    // as it always has (engine#185).
+                    if let Some(fields) = raw.as_object_mut() {
+                        fields.remove(crate::star::MILESTONES_CHECKED_KEY);
+                    }
                     // A played tower reaches four stars only through a
                     // favorable VIP visit, so a start at four or five has had
                     // one, as a `.TDT` import at that star does (#1288).
@@ -285,7 +288,7 @@ fn run_scenario_inner(
                     carried.borrow_mut().extend(sim.gameplay.drain());
                     let saved: Value = serde_json::from_str(&sim.serialize().to_string()).unwrap();
                     let loaded = crate::load::deserialize(&saved).map_err(failed)?;
-                    if reload_changed(&before, &state_view(&loaded)) {
+                    if digest(&before) != digest(&state_view(&loaded)) {
                         return Err(failed("reload changed the saved state".into()));
                     }
                     // Everyone in the tower comes back as they stood.

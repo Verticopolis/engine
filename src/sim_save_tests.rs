@@ -112,6 +112,10 @@ fn reference(sim: &Simulation) -> Value {
     if let Some(load) = sim.elevator_load_json() {
         m.insert("elevatorLoad".into(), load);
     }
+    if let Some(nudged) = sim.nudged_json() {
+        m.insert("nudged".into(), nudged);
+    }
+    m.insert("milestonesChecked".into(), json!(true));
     if let Some(v) = &sim.view {
         m.insert("view".into(), v.clone());
     }
@@ -285,7 +289,7 @@ fn edited_games_write_the_trees_text() {
     let distinct: HashSet<&str> = keys.iter().copied().collect();
     assert_eq!(
         (keys.len(), distinct.len()),
-        (38, 38),
+        (39, 39),
         "every field once: {keys:?}"
     );
     same(&sim, "an edited game");
@@ -366,8 +370,8 @@ fn the_save_without_units_and_its_units_are_the_trees_save() {
         let units: Vec<Value> = units.collect();
         assert_eq!(Value::Array(units), sim.serialize_unfolded()["units"]);
         // The `.TDT` export reads neither the people, the cars' timers nor
-        // the housekeeping tallies, the day's move-ins, the period marks or
-        // the elevators' load.
+        // the housekeeping tallies, the day's move-ins, the period marks, the
+        // elevators' load, the notices shown or the milestone check's key.
         let left_out = [
             "units",
             "crowd",
@@ -376,6 +380,8 @@ fn the_save_without_units_and_its_units_are_the_trees_save() {
             "moveIns",
             "periodMarks",
             "elevatorLoad",
+            "nudged",
+            "milestonesChecked",
         ];
         assert!(left_out.iter().all(|k| rest.get(k).is_none()));
         for key in left_out {

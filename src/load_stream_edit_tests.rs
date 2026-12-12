@@ -55,8 +55,9 @@ const JSON_BYTES: &[u8] = b"{}[],:\"0-.e\\ ";
 /// that reason again. 148 became 153 when Classic shoppers walked in from
 /// the street again at the 1994 daily counts (`WALK_INS_ON`): the Classic
 /// base saves change, so the edits shift. No reader disagreement came with
-/// it.
-const STREAMED: usize = 153;
+/// it. 153 became 170 when every save started carrying
+/// `milestonesChecked` (engine#185), for that reason again.
+const STREAMED: usize = 170;
 
 /// Seeded edits of engine saves, a few bytes each: dropped, inserted,
 /// changed or copied, or the text cut short. Whatever comes out, both

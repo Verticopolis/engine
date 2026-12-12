@@ -223,7 +223,12 @@ The crate has no default features.
   problem still stands (a waste or parking shortfall, a stranded floor, a
   cut-off metro platform) carries `nudged`, the names of those notices, so a
   reload does not show one again (a save without it shows each again while
-  its problem stands). The elevator
+  its problem stands). Every save carries `milestonesChecked: true`, which
+  says its `milestones` list is the one the daily check keeps: the load keeps
+  the list as it is, and a milestone met since the last check is granted and
+  announced at the day's end, as the game that saved would. A save without
+  it (from an older engine, or one a host edited and dropped it from)
+  adopts every milestone already met, silently. The elevator
   panels' hourly figures start over on a load, unless a shaft is on Auto
   (`elevatorLoad`, below). A save from before the crowd
   was saved loads with nobody in the building, and the tower fills again

@@ -5,7 +5,6 @@ import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import type { FacilityKind, GameMode } from "../src/model/types.ts";
 import type { FilmPolicy } from "../src/port/commands.ts";
-import { reloadChanged } from "./reloadCheck.ts";
 import { digest } from "./canonical.ts";
 import { check, own, type Spec } from "./scenarioSchema.ts";
 export type { Spec } from "./scenarioSchema.ts";
@@ -364,7 +363,7 @@ function apply(
       const crowdBefore = e.crowdDigest();
       carry(drainChecked(e));
       const loaded = e.reload();
-      if (reloadChanged(before, loaded.stateView())) {
+      if (digest(before) !== digest(loaded.stateView())) {
         loaded.free?.();
         throw new Error("reload changed the saved state");
       }
