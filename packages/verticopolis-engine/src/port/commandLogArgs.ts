@@ -90,6 +90,40 @@ export function readArg(arg: unknown): readonly [LogArg, unknown] {
   throw new TypeError("command log: an argument is not one the format writes");
 }
 
+/**
+ * An argument list read once: a frozen copy as the log writes it, and the
+ * values the call takes. While every argument is a plain value the two are
+ * the same frozen list, so a log of plain arguments makes one list per
+ * entry. Throws on an argument the format does not have.
+ */
+export function readArgs(list: readonly unknown[]): {
+  readonly args: readonly LogArg[];
+  readonly decoded: readonly unknown[];
+} {
+  const length = list.length;
+  const args: LogArg[] = [];
+  let decoded: unknown[] | undefined;
+  for (let i = 0; i < length; i++) {
+    const arg = list[i];
+    if (
+      arg === null ||
+      typeof arg === "string" ||
+      typeof arg === "boolean" ||
+      (typeof arg === "number" && Number.isFinite(arg))
+    ) {
+      args.push(arg);
+      if (decoded !== undefined) decoded[i] = arg;
+      continue;
+    }
+    const [written, value] = readArg(arg);
+    args.push(written);
+    decoded ??= args.slice(0, i);
+    decoded[i] = value;
+  }
+  Object.freeze(args);
+  return { args, decoded: decoded ?? args };
+}
+
 /** An argument as the call takes it; throws on one the format does not have. */
 export function decodeArg(arg: unknown): unknown {
   return readArg(arg)[1];

@@ -1,5 +1,5 @@
 import type { EnginePort } from "./enginePort.ts";
-import { encodeArg, readArg, tickMinutes, type LogArg } from "./commandLogArgs.ts";
+import { encodeArg, readArgs, tickMinutes, type LogArg } from "./commandLogArgs.ts";
 
 export { decodeArg, encodeArg, tickMinutes, type LogArg } from "./commandLogArgs.ts";
 
@@ -306,15 +306,17 @@ function callMinutes(call: string, args: readonly unknown[], where: string): num
   return 0;
 }
 
-/** A log read once: a frozen copy as it was checked, and each entry's call,
- *  decoded arguments and count, which is what a replay plays. */
+/** A log read once: a frozen copy as it was checked and, for a replay, each
+ *  entry's call, decoded arguments and count, which is what the replay plays. */
 interface ReadLog {
   readonly log: CommandLog;
   readonly calls: readonly (readonly [call: string, args: readonly unknown[], times: number])[];
 }
 
-/** Reads every value of `value` once, checks it, and copies what it read. */
-function readCommandLog(value: unknown, limits: ReplayLimits): ReadLog {
+/** Reads every value of `value` once, checks it, and copies what it read, in
+ *  one pass over the entries. `calls` is built only when `forReplay` is set,
+ *  so a check makes only the copy it answers. */
+function readCommandLog(value: unknown, limits: ReplayLimits, forReplay: boolean): ReadLog {
   const maxCalls = checkLimit("maxCalls", limits?.maxCalls);
   const maxMinutes = checkLimit("maxMinutes", limits?.maxMinutes);
   if (typeof value !== "object" || value === null || Array.isArray(value)) {
@@ -330,33 +332,37 @@ function readCommandLog(value: unknown, limits: ReplayLimits): ReadLog {
     throw new TypeError("command log: the start is not a new game with a whole seed and a mode");
   }
   if (!Array.isArray(entries)) throw new TypeError("command log: entries is not a list");
+  const list = entries as readonly unknown[];
+  const length = list.length;
   const logged: LogEntry[] = [];
-  const calls: [string, unknown[], number][] = [];
+  const calls: [string, readonly unknown[], number][] = [];
   let total = 0;
   let minutes = 0;
-  Array.from(entries as unknown[]).forEach((item, index) => {
+  for (let index = 0; index < length; index++) {
     const where = `command log: entry ${index + 1}`;
-    const entry: unknown[] | undefined = Array.isArray(item) ? Array.from(item as unknown[]) : undefined;
-    if (entry === undefined || entry.length < 2 || entry.length > 3) throw new TypeError(`${where} is malformed`);
-    const [call, list, times = 1] = entry;
+    const item: unknown = list[index];
+    const size = Array.isArray(item) ? (item as unknown[]).length : 0;
+    if (size < 2 || size > 3) throw new TypeError(`${where} is malformed`);
+    const entry = item as readonly unknown[];
+    const call = entry[0];
     if (typeof call !== "string" || !isRecorded(call)) {
       throw new TypeError(`${where} calls ${String(call)}, which a log does not carry`);
     }
-    if (!Array.isArray(list)) throw new TypeError(`${where} has no argument list`);
-    const read = Array.from(list as unknown[], readArg);
-    if (!Number.isSafeInteger(times) || (times as number) < 1 || (entry.length === 3 && times === 1)) {
+    const argList = entry[1];
+    if (!Array.isArray(argList)) throw new TypeError(`${where} has no argument list`);
+    const { args, decoded } = readArgs(argList);
+    const times = size === 3 ? entry[2] : 1;
+    if (!Number.isSafeInteger(times) || (times as number) < 1 || (size === 3 && times === 1)) {
       throw new TypeError(`${where} repeats a number of times that is not a whole number above 1`);
     }
     const count = times as number;
-    const args = read.map(([arg]) => arg);
-    const decoded = read.map(([, decodedArg]) => decodedArg);
     total += count;
     if (total > maxCalls) throw new RangeError(`command log: more than ${maxCalls} calls`);
     minutes += callMinutes(call, decoded, where) * count;
     if (minutes > maxMinutes) throw new RangeError(`command log: more than ${maxMinutes} game minutes`);
-    logged.push(Object.freeze(entry.length === 3 ? [call, Object.freeze(args), count] : [call, Object.freeze(args)]));
-    calls.push([call, decoded, count]);
-  });
+    logged.push(Object.freeze(size === 3 ? [call, args, count] : [call, args]));
+    if (forReplay) calls.push([call, decoded, count]);
+  }
   const log: CommandLog = Object.freeze({
     format: COMMAND_LOG_FORMAT,
     engine,
@@ -375,7 +381,7 @@ function readCommandLog(value: unknown, limits: ReplayLimits): ReadLog {
  * the reason.
  */
 export function parseCommandLog(value: unknown, limits: ReplayLimits): CommandLog {
-  return readCommandLog(value, limits).log;
+  return readCommandLog(value, limits, false).log;
 }
 
 /**
@@ -393,7 +399,7 @@ export function replayCommandLog(
   value: unknown,
   limits: ReplayLimits,
 ): { readonly engine: LoggedEngine; readonly digest: string; readonly crowdDigest: string } {
-  const { log, calls } = readCommandLog(value, limits);
+  const { log, calls } = readCommandLog(value, limits, true);
   const identity = typeof mod.engineIdentity === "function" ? mod.engineIdentity() : undefined;
   if (identity !== log.engine) {
     throw new Error("command log: it was written by another engine than this one, so it cannot play back here");
