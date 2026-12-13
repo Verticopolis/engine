@@ -167,6 +167,23 @@ describe("host calls", () => {
     expect(replayed.total()).toBe(2);
   });
 
+  it("hand each call its own copy of a typed array, so shared buffers record as they replay", () => {
+    // Codex's case: one buffer passed twice.
+    const bump = (on: LoggedEngine, a: Uint8Array, b: Uint8Array) => {
+      a[0]! += 1;
+      on.tick(b[0]!);
+    };
+    const recorded = fakeModule();
+    const recording = recordNewGame(recorded.mod, 7, "modern", { hostCalls: { bump } });
+    const shared = new Uint8Array([1]);
+    recording.host.bump(shared, shared);
+    expect(recorded.engine.tick).toHaveBeenCalledWith(1);
+    expect(shared[0]).toBe(1);
+    const replayed = fakeModule();
+    replayCommandLog(replayed.mod, JSON.parse(JSON.stringify(recording.log())), roomy, { hostCalls: { bump } });
+    expect(replayed.engine.tick.mock.calls).toEqual(recorded.engine.tick.mock.calls);
+  });
+
   it("run the calls they checked, even when the record changes after", () => {
     const { mod } = fakeModule();
     const first = vi.fn();

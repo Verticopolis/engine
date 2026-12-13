@@ -115,7 +115,8 @@ function hostCallsOf(options: CommandLogOptions | undefined): HostCalls {
 }
 
 /** `args` with each typed array copied, so a call that writes to one leaves
- *  the next repeat's arguments as the log holds them. */
+ *  the next repeat's arguments as the log holds them, and two that share a
+ *  buffer while recording are apart, as they are in the log. */
 const freshArgs = (args: readonly unknown[]): unknown[] =>
   args.map((arg) => (arg instanceof Uint8Array || arg instanceof Float64Array ? arg.slice() : arg));
 
@@ -222,7 +223,9 @@ export function recordNewGame(
     const runOn = run as (engine: LoggedEngine, ...args: unknown[]) => unknown;
     host[name] = (...args: unknown[]) => {
       write(call, args);
-      return ranToEnd(call, runOn(target, ...args));
+      // The call gets its own copy of each typed array, as a replay's does,
+      // so two arguments that share a buffer run as the log replays them.
+      return ranToEnd(call, runOn(target, ...freshArgs(args)));
     };
   }
   return {

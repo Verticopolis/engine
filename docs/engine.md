@@ -422,9 +422,10 @@ replayer; the Rust crate needs nothing new for it.
   `replayCommandLog(mod, json, limits, { hostCalls })` take the same names
   (the replay also the functions, which it runs with its own engine, in
   order with the port's calls); a log naming a host call the reader was not
-  given is refused before anything runs, as an unknown port call is. A
-  repeat of a host call gets its own copy of the log's typed arrays, so a
-  call that writes to one replays as it ran. The format stays version 1: a
+  given is refused before anything runs, as an unknown port call is. Each
+  run of a host call, recorded or replayed, gets its own copy of its typed
+  arrays, so a call that writes to one, or is handed one buffer twice,
+  replays as it ran. The format stays version 1: a
   log without `host:` entries reads as before.
   A host call is the frontend's code, so the replay holds only as well as
   the call keeps this contract: it acts only through the engine it is handed
