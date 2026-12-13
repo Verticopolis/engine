@@ -433,7 +433,9 @@ replayer; the Rust crate needs nothing new for it.
   work it runs itself, since the limits count it as one call and no game
   minutes; and it answers a refusal, leaving the game as it was, instead of
   throwing, since a call that throws is in the log and throws again on
-  replay, so that log never replays.
+  replay, so that log never replays. It also runs to its end before it
+  returns, since a replay runs the next entry at once: an async function is
+  refused, and a call that answers a promise throws.
   The log records nothing else about the frontend's module, so a frontend
   that needs its build named keeps that beside the log.
 - **Log size.** A log grows with play. A frame loop's `advance` entries

@@ -73,7 +73,10 @@ const isRecorded = (call: string): boolean =>
  * The limits count it as one call and no game minutes, so it bounds any
  * game time or work it runs itself. A call that throws is in the log and
  * throws again when the log replays, so the log never replays: answer a
- * refusal and leave the game as it was instead of throwing.
+ * refusal and leave the game as it was instead of throwing. A host call
+ * runs to its end before it answers: a replay runs the next entry as soon
+ * as it returns, so an async function is refused, and a call that answers
+ * a promise throws.
  */
 export type HostCalls = Readonly<Record<string, (engine: LoggedEngine, ...args: never[]) => unknown>>;
 
@@ -86,10 +89,12 @@ export interface CommandLogOptions {
 /** The prefix of a host call's entry: `["host:<name>", args]`. */
 export const HOST_CALL_PREFIX = "host:";
 
+const AsyncFunction = Object.getPrototypeOf(async () => undefined).constructor as unknown;
+
 /** Checks `options.hostCalls` and answers a frozen copy with no prototype
  *  (none when it is left out), each value read once, so the calls checked
- *  are the calls run: a record of functions, each with a name that is not
- *  empty. */
+ *  are the calls run: a record of functions that are not async, each with
+ *  a name that is not empty. */
 function hostCallsOf(options: CommandLogOptions | undefined): HostCalls {
   const calls = options?.hostCalls;
   const copy: Record<string, HostCalls[string]> = Object.create(null) as Record<string, HostCalls[string]>;
@@ -101,6 +106,9 @@ function hostCallsOf(options: CommandLogOptions | undefined): HostCalls {
     if (name === "" || typeof call !== "function") {
       throw new TypeError(`command log: host call ${JSON.stringify(name)} is not a named function`);
     }
+    if (call instanceof (AsyncFunction as FunctionConstructor)) {
+      throw new TypeError(`command log: host call ${JSON.stringify(name)} is async; a host call runs to its end`);
+    }
     copy[name] = call;
   }
   return Object.freeze(copy);
@@ -110,6 +118,16 @@ function hostCallsOf(options: CommandLogOptions | undefined): HostCalls {
  *  the next repeat's arguments as the log holds them. */
 const freshArgs = (args: readonly unknown[]): unknown[] =>
   args.map((arg) => (arg instanceof Uint8Array || arg instanceof Float64Array ? arg.slice() : arg));
+
+/** `answer`, once it is clear that host call `call` ran to its end: one that
+ *  answers a promise may still be changing the game after it returns. */
+function ranToEnd(call: string, answer: unknown): unknown {
+  const then = (answer as { then?: unknown } | null | undefined)?.then;
+  if ((typeof answer === "object" || typeof answer === "function") && typeof then === "function") {
+    throw new TypeError(`command log: ${call} answered a promise; a host call runs to its end`);
+  }
+  return answer;
+}
 
 /** The host call an entry names, when it names one `hostCalls` has. */
 function hostCallOf(
@@ -204,7 +222,7 @@ export function recordNewGame(
     const runOn = run as (engine: LoggedEngine, ...args: unknown[]) => unknown;
     host[name] = (...args: unknown[]) => {
       write(call, args);
-      return runOn(target, ...args);
+      return ranToEnd(call, runOn(target, ...args));
     };
   }
   return {
@@ -370,7 +388,7 @@ export function replayCommandLog(
         // A host call is the frontend's own code and may write to a buffer
         // it is handed, so each repeat gets its own copy of the log's.
         const typed = args.some((arg) => arg instanceof Uint8Array || arg instanceof Float64Array);
-        for (let i = 0; i < times; i++) host(engine, ...(typed ? freshArgs(args) : args));
+        for (let i = 0; i < times; i++) ranToEnd(call, host(engine, ...(typed ? freshArgs(args) : args)));
         continue;
       }
       const method = methods[call];

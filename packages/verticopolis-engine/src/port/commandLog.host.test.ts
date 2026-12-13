@@ -94,6 +94,25 @@ describe("host calls", () => {
     }
   });
 
+  it("run to their end: an async one is refused, and one that answers a promise throws", () => {
+    const { mod, engine } = fakeModule();
+    // Codex's case: the tick after the await would land after the digest.
+    const bump = async (on: LoggedEngine) => {
+      await Promise.resolve();
+      on.tick(1);
+    };
+    expect(() => recordNewGame(mod, 7, "modern", { hostCalls: { bump } })).toThrow(/host call "bump" is async/);
+    expect(() => replayCommandLog(mod, log([]), roomy, { hostCalls: { bump } })).toThrow(/is async/);
+
+    const later = () => Promise.resolve(1);
+    const recording = recordNewGame(mod, 7, "modern", { hostCalls: { later } });
+    expect(() => recording.host.later()).toThrow(/host:later answered a promise/);
+    expect(() => replayCommandLog(mod, log([["host:later", []]]), roomy, { hostCalls: { later } })).toThrow(
+      /host:later answered a promise/,
+    );
+    expect(engine.free).toHaveBeenCalled();
+  });
+
   it("replay through the replay's own calls, in order with the port's", () => {
     const { mod, engine } = fakeModule();
     const order: string[] = [];
