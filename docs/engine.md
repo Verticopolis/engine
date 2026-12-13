@@ -350,7 +350,8 @@ layer's `port/commandLog` module holds the format, the recorder and the
 replayer; the Rust crate needs nothing new for it.
 
 - **Recording.** `recordNewGame(mod, seed, mode)` founds a game with
-  `Engine.newGame` and answers `{ port, log }`. It refuses a `seed` that is not a whole number from 0 to 4,294,967,295, which the engine would wrap and a log could not replay. The frontend uses that port
+  `Engine.newGame` and answers `{ port, host, log }` (`host` holds the
+  frontend's own calls, below). It refuses a `seed` that is not a whole number from 0 to 4,294,967,295, which the engine would wrap and a log could not replay. The frontend uses that port
   in place of the engine's own. Every call that can change the tower, its
   clock, its undo history or what it loads is written to the log before it
   reaches the engine; reads pass straight through and are left out
@@ -407,6 +408,37 @@ replayer; the Rust crate needs nothing new for it.
   `engine` is not this engine's identity before it founds anything, plays
   the entries on a fresh engine and answers the engine, its `stateDigest()`
   and its `crowdDigest()`; the caller frees the engine.
+- **Host calls.** A frontend that builds its own WebAssembly module on the
+  engine crate (the engine's binding plus exports of its own that act
+  through the ruleset hooks) changes the game with calls the port does not
+  have, and its exports need the engine itself. It names them when it
+  records: `recordNewGame(mod, seed, mode, { hostCalls })`, where
+  `hostCalls` maps a name to `(engine, ...args) => unknown`, and the
+  recording's `host.<name>(...args)` writes `["host:<name>", args]` to the
+  log (arguments encoded as a port call's, a run of the same call merged
+  with its count) before it runs the function with the engine the game runs
+  on. The recorded port still has no way to the engine, so nothing reaches
+  it unrecorded. `parseCommandLog(json, limits, { hostCalls })` and
+  `replayCommandLog(mod, json, limits, { hostCalls })` take the same names
+  (the replay also the functions, which it runs with its own engine, in
+  order with the port's calls); a log naming a host call the reader was not
+  given is refused before anything runs, as an unknown port call is. Each
+  run of a host call, recorded or replayed, gets its own copy of its typed
+  arrays, so a call that writes to one, or is handed one buffer twice,
+  replays as it ran. The format stays version 1: a
+  log without `host:` entries reads as before.
+  A host call is the frontend's code, so the replay holds only as well as
+  the call keeps this contract: it acts only through the engine it is handed
+  and its arguments, the same way on every run; it checks its arguments as
+  untrusted, since a replayed log chooses them; it bounds any game time or
+  work it runs itself, since the limits count it as one call and no game
+  minutes; and it answers a refusal, leaving the game as it was, instead of
+  throwing, since a call that throws is in the log and throws again on
+  replay, so that log never replays. It also runs to its end before it
+  returns, since a replay runs the next entry at once: an async function is
+  refused, and a call that answers a promise throws.
+  The log records nothing else about the frontend's module, so a frontend
+  that needs its build named keeps that beside the log.
 - **Log size.** A log grows with play. A frame loop's `advance` entries
   carry the frame's own `dtMs`, which varies, so runs rarely merge into one
   entry with a count: expect about one entry a frame, some 216,000 an hour

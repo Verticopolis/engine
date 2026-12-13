@@ -1,7 +1,9 @@
 import type { EnginePort } from "./enginePort.ts";
 import { encodeArg, readArgs, tickMinutes, type LogArg } from "./commandLogArgs.ts";
+import { PORT_CALLS } from "./commandLogCalls.ts";
 
 export { decodeArg, encodeArg, tickMinutes, type LogArg } from "./commandLogArgs.ts";
+export { PORT_CALLS } from "./commandLogCalls.ts";
 
 /**
  * A game as a command log (#167): where it started and every call that can
@@ -26,8 +28,9 @@ export interface CommandLogStart {
   readonly newGame: { readonly seed: number; readonly mode: string };
 }
 
-/** One call: the port method, its arguments and, when the same call came
- *  more than once in a row, how many times (2 or more). */
+/** One call: the port method (or `host:<name>` for a host call), its
+ *  arguments and, when the same call came more than once in a row, how many
+ *  times (2 or more). */
 export type LogEntry = readonly [call: string, args: readonly LogArg[], times?: number];
 
 /** A recorded game. `engine` is the engine's identity record
@@ -52,160 +55,109 @@ export interface CommandLogModule {
   engineIdentity?: () => string;
 }
 
-/**
- * Every port method, and whether a log carries it. `record` is every call
- * that can change the tower, its clock, its undo history or what it loads;
- * `read` changes none of them and is left out, including the reads that only
- * keep a cache, the event drain and the people window, which change what the
- * frontend is told and never the tower. A read that did change the tower
- * would make a replay miss the recorded digest, so the mistake shows as a
- * refused log, never as a wrong one accepted. A method added to the port
- * fails the typecheck until it is placed here.
- */
-export const PORT_CALLS: { readonly [K in keyof EnginePort]-?: "record" | "read" } = {
-  // Lifecycle.
-  tick: "record",
-  advance: "record",
-  serialize: "read",
-  saveBytes: "read",
-  loadSave: "record",
-  restore: "record",
-  foundTower: "record",
-  generation: "read",
-  undoSignature: "read",
-  undoCapture: "record",
-  undoCommit: "record",
-  undoDiscard: "record",
-  undoClear: "record",
-  undo: "record",
-  redo: "record",
-  undoNotice: "read",
-  undoDepths: "read",
-  drainEvents: "read",
-  eventText: "read",
-  setBackdrop: "record",
-  // The view.
-  viewLayout: "read",
-  viewStructure: "read",
-  viewFrame: "read",
-  setPeopleWindow: "read",
-  unitMetaChanged: "read",
-  unitLabel: "read",
-  unitSubtype: "read",
-  towerName: "read",
-  lastReason: "read",
-  logAfter: "read",
-  logText: "read",
-  view: "read",
-  pendingChoice: "read",
-  bombSearch: "read",
-  fireResponse: "read",
-  // Commands.
-  buildAt: "record",
-  paintTiles: "record",
-  setLobbyHeight: "record",
-  buildShaft: "record",
-  demolish: "record",
-  demolishTile: "record",
-  changeCars: "record",
-  startExtend: "record",
-  stopExtend: "record",
-  extendShaft: "record",
-  markStop: "record",
-  expressStops: "record",
-  dropStops: "record",
-  scheduleShaft: "record",
-  labelUnit: "record",
-  stepRent: "record",
-  noRate: "record",
-  setRent: "record",
-  rentBatch: "record",
-  setFilm: "record",
-  changeFilm: "record",
-  setTicketPrice: "record",
-  rerollUnit: "record",
-  bookExterminator: "record",
-  callFireRescue: "record",
-  callInRansom: "record",
-  answerChoice: "record",
-  chooseAutoBridge: "record",
-  flipAutoBridge: "record",
-  nameTower: "record",
-  setCamera: "record",
-  logLine: "record",
-  // Queries.
-  quoteBuild: "read",
-  lobbyRise: "read",
-  walkwayTop: "read",
-  quoteShaft: "read",
-  quoteRentBatch: "read",
-  shaftSchedule: "read",
-  autoTuneProposal: "read",
-  scheduleFacts: "read",
-  schedulePreset: "read",
-  founder: "read",
-  creative: "read",
-  setCreative: "record",
-  emergencies: "read",
-  setEmergencies: "record",
-  statsStrip: "read",
-  hotspot: "read",
-  onboarding: "read",
-  autoBridge: "read",
-  evaluatedTower: "read",
-  heatCells: "read",
-  crewCoverage: "read",
-  unitCard: "read",
-  shaftCard: "read",
-  personCard: "read",
-  statsSheet: "read",
-  unitFacts: "read",
-  serviceDiagnostics: "read",
-  roomTiers: "read",
-  // Files.
-  loadVctower: "record",
-  exportVctower: "read",
-  loadVctowerBytes: "record",
-  exportVctowerBytes: "read",
-  loadTdt: "record",
-  tdtNote: "read",
-  tdtTowerName: "read",
-  adoptTdt: "record",
-  lastRefusalCode: "read",
-  tdtExport: "read",
-  tdtFile: "read",
-  tdtFilename: "read",
-  prepareTdt: "read",
-  // The renderer's reads, recycling, sky bridges and traffic.
-  congestion: "read",
-  queueView: "read",
-  parkingSet: "read",
-  parkingUsage: "read",
-  recyclingFill: "read",
-  lobbyHeights: "read",
-  positionReachable: "read",
-  recyclingCapacity: "read",
-  recyclingDemandMet: "read",
-  recyclingCard: "read",
-  buildSkyBridge: "record",
-  restyleSkyBridge: "record",
-  skyBridgeLooks: "read",
-  quoteSkyBridge: "read",
-  floorCongestion: "read",
-  congestionCause: "read",
-  queueLine: "read",
-};
-
 const isRecorded = (call: string): boolean =>
   Object.hasOwn(PORT_CALLS, call) && PORT_CALLS[call as keyof EnginePort] === "record";
+
+/**
+ * A frontend's own calls (#178), by name: functions that change the game
+ * through the real engine, such as the exports of a module built on the
+ * engine crate that act through the ruleset hooks. Each takes the engine
+ * the game runs on, then the arguments the frontend passed, which the log
+ * holds as it holds a port call's. The same names and functions go to
+ * `recordNewGame` and to `replayCommandLog`, and the names to
+ * `parseCommandLog`.
+ *
+ * A host call must act only through the engine it is handed and its
+ * arguments, the same way on every run, or a replay reaches another game.
+ * On a replay its arguments are the log's, so it checks them as untrusted.
+ * The limits count it as one call and no game minutes, so it bounds any
+ * game time or work it runs itself. A call that throws is in the log and
+ * throws again when the log replays, so the log never replays: answer a
+ * refusal and leave the game as it was instead of throwing. A host call
+ * runs to its end before it answers: a replay runs the next entry as soon
+ * as it returns, so an async function is refused, and a call that answers
+ * a promise throws.
+ */
+export type HostCalls = Readonly<Record<string, (engine: LoggedEngine, ...args: never[]) => unknown>>;
+
+/** What recording and reading a log may name besides the port's calls. */
+export interface CommandLogOptions {
+  /** The frontend's own calls; a log names each as `host:<name>`. */
+  readonly hostCalls?: HostCalls;
+}
+
+/** The prefix of a host call's entry: `["host:<name>", args]`. */
+export const HOST_CALL_PREFIX = "host:";
+
+const AsyncFunction = Object.getPrototypeOf(async () => undefined).constructor as unknown;
+
+/** Checks `options.hostCalls` and answers a frozen copy with no prototype
+ *  (none when it is left out), each value read once, so the calls checked
+ *  are the calls run: a record of functions that are not async, each with
+ *  a name that is not empty. */
+function hostCallsOf(options: CommandLogOptions | undefined): HostCalls {
+  const calls = options?.hostCalls;
+  const copy: Record<string, HostCalls[string]> = Object.create(null) as Record<string, HostCalls[string]>;
+  if (calls === undefined) return Object.freeze(copy);
+  if (typeof calls !== "object" || calls === null || Array.isArray(calls)) {
+    throw new TypeError("command log: the host calls are not a record of functions");
+  }
+  for (const [name, call] of Object.entries(calls)) {
+    if (name === "" || typeof call !== "function") {
+      throw new TypeError(`command log: host call ${JSON.stringify(name)} is not a named function`);
+    }
+    if (call instanceof (AsyncFunction as FunctionConstructor)) {
+      throw new TypeError(`command log: host call ${JSON.stringify(name)} is async; a host call runs to its end`);
+    }
+    copy[name] = call;
+  }
+  return Object.freeze(copy);
+}
+
+/** `args` with each typed array copied, so a call that writes to one leaves
+ *  the next repeat's arguments as the log holds them, and two that share a
+ *  buffer while recording are apart, as they are in the log. */
+const freshArgs = (args: readonly unknown[]): unknown[] => args.map(freshArg);
+
+/** A new array of the base type, since a subclass's own slice (Node's Buffer)
+ *  may share memory with the argument. */
+function freshArg(arg: unknown): unknown {
+  if (arg instanceof Uint8Array) return new Uint8Array(arg);
+  if (arg instanceof Float64Array) return new Float64Array(arg);
+  return arg;
+}
+
+/** `answer`, once it is clear that host call `call` ran to its end: one that
+ *  answers a promise may still be changing the game after it returns. */
+function ranToEnd(call: string, answer: unknown): unknown {
+  const then = (answer as { then?: unknown } | null | undefined)?.then;
+  if ((typeof answer === "object" || typeof answer === "function") && typeof then === "function") {
+    throw new TypeError(`command log: ${call} answered a promise; a host call runs to its end`);
+  }
+  return answer;
+}
+
+/** The host call an entry names, when it names one `hostCalls` has. */
+function hostCallOf(
+  call: string,
+  hostCalls: HostCalls,
+): ((engine: LoggedEngine, ...args: never[]) => unknown) | undefined {
+  if (!call.startsWith(HOST_CALL_PREFIX)) return undefined;
+  const name = call.slice(HOST_CALL_PREFIX.length);
+  return Object.hasOwn(hostCalls, name) ? hostCalls[name] : undefined;
+}
 
 const isUint32 = (value: unknown): value is number =>
   typeof value === "number" && Number.isInteger(value) && value >= 0 && value <= 0xffffffff;
 
 /** A game being recorded: its port, which the frontend uses in place of the
- *  engine's, and the log so far. */
+ *  engine's, its host calls, and the log so far. */
 export interface PortRecording {
   readonly port: LoggedEngine;
+  /** Each host call given to `recordNewGame`, by name: it writes
+   *  `["host:<name>", args]` to the log, then runs the call on the engine
+   *  with `args` and answers what it answers. */
+  readonly host: Readonly<Record<string, (...args: unknown[]) => unknown>>;
   /** The log as it stands; a snapshot, so later calls do not change it. */
   log(): CommandLog;
 }
@@ -220,19 +172,36 @@ export interface PortRecording {
  * number from 0 to 4294967295 (the engine would wrap it, and the log could
  * not replay it). The port's `tick` throws, before the log or the engine sees
  * it, on a time `tickMinutes` refuses, so every recorded log can replay.
+ * `options.hostCalls` names the frontend's own calls (#178): `host` runs
+ * them on the engine, recorded in order with the port's, and they are the
+ * only way to the engine besides the port.
  */
-export function recordNewGame(mod: CommandLogModule, seed: number, mode: string): PortRecording {
+export function recordNewGame(
+  mod: CommandLogModule,
+  seed: number,
+  mode: string,
+  options?: CommandLogOptions,
+): PortRecording {
   if (typeof mod.engineIdentity !== "function") {
     throw new Error("command log: this engine package cannot say its identity, so it cannot record");
   }
   if (!isUint32(seed)) {
     throw new RangeError("command log: the seed must be a whole number from 0 to 4294967295, so a log can replay it");
   }
+  const hostCalls = hostCallsOf(options);
   const engine = mod.engineIdentity();
   const start: CommandLogStart = Object.freeze({ newGame: Object.freeze({ seed, mode }) });
   const target = mod.Engine.newGame(seed, mode);
   const entries: [string, LogArg[], number][] = [];
   let lastKey = "";
+  const write = (call: string, args: readonly unknown[]): void => {
+    const encoded = args.map((arg) => encodeArg(arg, call));
+    const key = JSON.stringify([call, encoded]);
+    const last = entries[entries.length - 1];
+    if (last !== undefined && key === lastKey) last[2] += 1;
+    else entries.push([call, encoded, 1]);
+    lastKey = key;
+  };
   const wrapped: Record<string, unknown> = {
     stateDigest: () => target.stateDigest(),
     crowdDigest: () => target.crowdDigest(),
@@ -248,17 +217,27 @@ export function recordNewGame(mod: CommandLogModule, seed: number, mode: string)
     }
     wrapped[call] = (...args: unknown[]) => {
       if (call === "tick") tickMinutes(args[0], "command log: the port");
-      const encoded = args.map((arg) => encodeArg(arg, call));
-      const key = JSON.stringify([call, encoded]);
-      const last = entries[entries.length - 1];
-      if (last !== undefined && key === lastKey) last[2] += 1;
-      else entries.push([call, encoded, 1]);
-      lastKey = key;
+      write(call, args);
       return method.apply(target, args);
+    };
+  }
+  const host: Record<string, (...args: unknown[]) => unknown> = Object.create(null) as Record<
+    string,
+    (...args: unknown[]) => unknown
+  >;
+  for (const [name, run] of Object.entries(hostCalls)) {
+    const call = `${HOST_CALL_PREFIX}${name}`;
+    const runOn = run as (engine: LoggedEngine, ...args: unknown[]) => unknown;
+    host[name] = (...args: unknown[]) => {
+      write(call, args);
+      // The call gets its own copy of each typed array, as a replay's does,
+      // so two arguments that share a buffer run as the log replays them.
+      return ranToEnd(call, runOn(target, ...freshArgs(args)));
     };
   }
   return {
     port: wrapped as unknown as LoggedEngine,
+    host: Object.freeze(host),
     log: () => ({
       format: COMMAND_LOG_FORMAT,
       engine,
@@ -315,8 +294,9 @@ interface ReadLog {
 
 /** Reads every value of `value` once, checks it, and copies what it read, in
  *  one pass over the entries. `calls` is built only when `forReplay` is set,
- *  so a check makes only the copy it answers. */
-function readCommandLog(value: unknown, limits: ReplayLimits, forReplay: boolean): ReadLog {
+ *  so a check makes only the copy it answers. A `host:` entry must name one
+ *  of `hostCalls`. */
+function readCommandLog(value: unknown, limits: ReplayLimits, hostCalls: HostCalls, forReplay: boolean): ReadLog {
   const maxCalls = checkLimit("maxCalls", limits?.maxCalls);
   const maxMinutes = checkLimit("maxMinutes", limits?.maxMinutes);
   if (typeof value !== "object" || value === null || Array.isArray(value)) {
@@ -345,7 +325,7 @@ function readCommandLog(value: unknown, limits: ReplayLimits, forReplay: boolean
     if (size < 2 || size > 3) throw new TypeError(`${where} is malformed`);
     const entry = item as readonly unknown[];
     const call = entry[0];
-    if (typeof call !== "string" || !isRecorded(call)) {
+    if (typeof call !== "string" || !(isRecorded(call) || hostCallOf(call, hostCalls) !== undefined)) {
       throw new TypeError(`${where} calls ${String(call)}, which a log does not carry`);
     }
     const argList = entry[1];
@@ -374,14 +354,15 @@ function readCommandLog(value: unknown, limits: ReplayLimits, forReplay: boolean
 
 /**
  * Reads a log from untrusted JSON: the format, the start and every entry are
- * checked, each call must be one the port records, each `tick` must ask for
+ * checked, each call must be one the port records or a host call
+ * `options.hostCalls` names, each `tick` must ask for
  * a time `tickMinutes` takes, and the calls and game minutes, counted with
- * their repeats, must not pass `limits`. Answers a frozen copy of what it
- * read, so a check and a later use cannot see different values. Throws with
- * the reason.
+ * their repeats (host calls included), must not pass `limits`. Answers a
+ * frozen copy of what it read, so a check and a later use cannot see
+ * different values. Throws with the reason.
  */
-export function parseCommandLog(value: unknown, limits: ReplayLimits): CommandLog {
-  return readCommandLog(value, limits, false).log;
+export function parseCommandLog(value: unknown, limits: ReplayLimits, options?: CommandLogOptions): CommandLog {
+  return readCommandLog(value, limits, hostCallsOf(options), false).log;
 }
 
 /**
@@ -392,14 +373,18 @@ export function parseCommandLog(value: unknown, limits: ReplayLimits): CommandLo
  * engine with another identity wrote: a log plays back to the same digests
  * only on an engine with the identity that wrote it. It plays the values it
  * checked, read once, so a log whose values change between reads (a getter
- * or a Proxy) cannot pass the check with one call and play another.
+ * or a Proxy) cannot pass the check with one call and play another. A
+ * `host:` entry runs through `options.hostCalls` with the replay's engine;
+ * a log naming a host call it is not given is refused before anything runs.
  */
 export function replayCommandLog(
   mod: CommandLogModule,
   value: unknown,
   limits: ReplayLimits,
+  options?: CommandLogOptions,
 ): { readonly engine: LoggedEngine; readonly digest: string; readonly crowdDigest: string } {
-  const { log, calls } = readCommandLog(value, limits, true);
+  const hostCalls = hostCallsOf(options);
+  const { log, calls } = readCommandLog(value, limits, hostCalls, true);
   const identity = typeof mod.engineIdentity === "function" ? mod.engineIdentity() : undefined;
   if (identity !== log.engine) {
     throw new Error("command log: it was written by another engine than this one, so it cannot play back here");
@@ -408,6 +393,14 @@ export function replayCommandLog(
   try {
     const methods = engine as unknown as Record<string, (...args: unknown[]) => unknown>;
     for (const [call, args, times] of calls) {
+      const host = hostCallOf(call, hostCalls) as ((on: LoggedEngine, ...rest: unknown[]) => unknown) | undefined;
+      if (host !== undefined) {
+        // A host call is the frontend's own code and may write to a buffer
+        // it is handed, so each repeat gets its own copy of the log's.
+        const typed = args.some((arg) => arg instanceof Uint8Array || arg instanceof Float64Array);
+        for (let i = 0; i < times; i++) ranToEnd(call, host(engine, ...(typed ? freshArgs(args) : args)));
+        continue;
+      }
       const method = methods[call];
       if (typeof method !== "function") throw new TypeError(`command log: this engine has no ${call}`);
       for (let i = 0; i < times; i++) method.apply(engine, args as unknown[]);
