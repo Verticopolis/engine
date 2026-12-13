@@ -117,8 +117,15 @@ function hostCallsOf(options: CommandLogOptions | undefined): HostCalls {
 /** `args` with each typed array copied, so a call that writes to one leaves
  *  the next repeat's arguments as the log holds them, and two that share a
  *  buffer while recording are apart, as they are in the log. */
-const freshArgs = (args: readonly unknown[]): unknown[] =>
-  args.map((arg) => (arg instanceof Uint8Array || arg instanceof Float64Array ? arg.slice() : arg));
+const freshArgs = (args: readonly unknown[]): unknown[] => args.map(freshArg);
+
+/** A new array of the base type, since a subclass's own slice (Node's Buffer)
+ *  may share memory with the argument. */
+function freshArg(arg: unknown): unknown {
+  if (arg instanceof Uint8Array) return new Uint8Array(arg);
+  if (arg instanceof Float64Array) return new Float64Array(arg);
+  return arg;
+}
 
 /** `answer`, once it is clear that host call `call` ran to its end: one that
  *  answers a promise may still be changing the game after it returns. */

@@ -179,6 +179,11 @@ describe("host calls", () => {
     recording.host.bump(shared, shared);
     expect(recorded.engine.tick).toHaveBeenCalledWith(1);
     expect(shared[0]).toBe(1);
+    // Codex's second case: a Node Buffer, whose own slice shares memory.
+    const buffer = Buffer.from([1]);
+    recording.host.bump(buffer, buffer);
+    expect(recorded.engine.tick).toHaveBeenLastCalledWith(1);
+    expect(buffer[0]).toBe(1);
     const replayed = fakeModule();
     replayCommandLog(replayed.mod, JSON.parse(JSON.stringify(recording.log())), roomy, { hostCalls: { bump } });
     expect(replayed.engine.tick.mock.calls).toEqual(recorded.engine.tick.mock.calls);
