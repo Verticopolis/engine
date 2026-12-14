@@ -1,0 +1,70 @@
+{
+  "id": "star-gates-classic",
+  "description": "A new Classic game turns its star gates off: at one star, with real funds, a hotel room that waits for two stars is built on a lobby row and a floor above it, and a day of play runs; the save keeps the gates off across a reload, and turning them back on leaves the room standing.",
+  "start": {
+    "newGame": {
+      "seed": 1761,
+      "mode": "classic"
+    }
+  },
+  "commands": [
+    {
+      "op": "buildRow",
+      "kind": "lobby",
+      "floor": 1,
+      "from": 170,
+      "to": 199
+    },
+    {
+      "op": "buildRow",
+      "kind": "floor",
+      "floor": 2,
+      "from": 170,
+      "to": 199
+    },
+    {
+      "op": "build",
+      "kind": "hotelSingle",
+      "floor": 2,
+      "x": 172,
+      "expectFail": true,
+      "reason": "Single Room unlocks at 2★."
+    },
+    {
+      "op": "setStarGates",
+      "on": false
+    },
+    {
+      "op": "build",
+      "kind": "hotelSingle",
+      "floor": 2,
+      "x": 172
+    },
+    {
+      "op": "checkpoint",
+      "label": "room-built"
+    },
+    {
+      "op": "tick",
+      "dt": 60,
+      "times": 24
+    },
+    {
+      "op": "reload"
+    },
+    {
+      "op": "build",
+      "kind": "hotelSingle",
+      "floor": 2,
+      "x": 180
+    },
+    {
+      "op": "setStarGates",
+      "on": true
+    },
+    {
+      "op": "checkpoint",
+      "label": "one-day"
+    }
+  ]
+}

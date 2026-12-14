@@ -180,3 +180,46 @@ fn the_catalog_publishes_the_bounds_it_keeps() {
         );
     }
 }
+
+#[test]
+fn a_new_tower_starts_at_the_rating_it_is_given_and_keeps_it() {
+    for mode in MODES {
+        let mut sim = Simulation::new_game(7, mode);
+        let (events, lines) = (sim.gameplay.len(), sim.log.len());
+        assert_eq!(sim.start_star(3), Ok(()), "{mode:?}");
+        assert_eq!(sim.star, 3);
+        assert_eq!(
+            (sim.gameplay.len(), sim.log.len()),
+            (events, lines),
+            "no star is announced"
+        );
+        let back = deserialize(&sim.serialize()).unwrap();
+        assert_eq!(back.star, 3, "the save carries it");
+        sim.tick(24.0 * 60.0);
+        assert_eq!(sim.star, 3, "the day's evaluation never lowers it");
+    }
+}
+
+#[test]
+fn from_four_stars_the_tower_has_had_its_vip_visit() {
+    let mut three = Simulation::new_game(7, GameMode::Modern);
+    three.start_star(3).unwrap();
+    assert!(!three.vip_favorable);
+    let mut four = Simulation::new_game(7, GameMode::Modern);
+    four.start_star(4).unwrap();
+    assert!(four.vip_favorable);
+    assert_eq!(four.vip_visits, 1);
+}
+
+#[test]
+fn the_rating_is_refused_outside_one_to_five_and_once_the_clock_has_run() {
+    let mut sim = Simulation::new_game(7, GameMode::Classic);
+    for star in [0, 6, -1] {
+        assert_eq!(sim.start_star(star), Err(StartStarRefusal::OutOfRange));
+    }
+    assert_eq!(sim.star, 1);
+    sim.tick(60.0);
+    assert_eq!(sim.start_star(2), Err(StartStarRefusal::ClockRan));
+    assert_eq!(sim.star, 1);
+    assert!(StartStarRefusal::OutOfRange.reason().contains("1 to 5"));
+}

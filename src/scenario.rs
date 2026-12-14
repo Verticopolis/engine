@@ -14,6 +14,7 @@ use serde::Deserialize;
 use serde_json::Value;
 
 mod apply;
+mod apply_setup;
 mod command;
 mod expect;
 mod validate;

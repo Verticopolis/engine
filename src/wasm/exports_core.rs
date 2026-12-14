@@ -168,6 +168,12 @@ impl Engine {
     pub fn start_balance(&mut self, amount: f64) -> Vec<f64> {
         self.port_start_balance(amount)
     }
+    /// `startStar(star)`: sets the tower's star rating, from 1 to 5, before
+    /// its first step of play (`crate::setup`).
+    #[wasm_bindgen(js_name = startStar)]
+    pub fn start_star(&mut self, star: f64) -> Vec<f64> {
+        self.port_start_star(star)
+    }
     /// `beforeHourZero()`: whether setup commands are still taken.
     #[wasm_bindgen(js_name = beforeHourZero)]
     pub fn before_hour_zero(&self) -> bool {
@@ -182,5 +188,16 @@ impl Engine {
     #[wasm_bindgen(js_name = setEmergencies)]
     pub fn set_emergencies(&mut self, on: bool) -> Vec<f64> {
         self.port_set_emergencies(on)
+    }
+    /// `starGates()`: whether a kind waits for its star rating before it
+    /// may be built.
+    #[wasm_bindgen(js_name = starGates)]
+    pub fn star_gates(&self) -> bool {
+        self.sim.star_gates()
+    }
+    /// `setStarGates(on)`: turns the star gates on or off.
+    #[wasm_bindgen(js_name = setStarGates)]
+    pub fn set_star_gates(&mut self, on: bool) -> Vec<f64> {
+        self.port_set_star_gates(on)
     }
 }
