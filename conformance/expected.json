@@ -775,6 +775,18 @@
       {"label":"t+4320","state":"b6c5ec3bad10a3d5","crowd":"cdf0f48de23d42c0","events":"4f53cda18c2baa0c"},
       {"label":"final","state":"b6c5ec3bad10a3d5","crowd":"cdf0f48de23d42c0","events":"4f53cda18c2baa0c"}
     ],
+    "starting-balance-classic": [
+      {"label":"start","state":"892b27b05389bc8b","crowd":"a63cf9ddf3f5a0a7","events":"61704aba4769df8d"},
+      {"label":"set","state":"1b574ae4ddbebd49","crowd":"a63cf9ddf3f5a0a7","events":"4f53cda18c2baa0c"},
+      {"label":"built","state":"d809e193ac7e6ab5","crowd":"a63cf9ddf3f5a0a7","events":"7af8664adc42cd7d"},
+      {"label":"t+720","state":"53e19cbeae5ea9de","crowd":"a63cf9ddf3f5a0a7","events":"4f53cda18c2baa0c"},
+      {"label":"t+1440","state":"1ed42e40fc6ce8b3","crowd":"a63cf9ddf3f5a0a7","events":"4f53cda18c2baa0c"},
+      {"label":"refused-after-hour-zero","state":"1ed42e40fc6ce8b3","crowd":"a63cf9ddf3f5a0a7","events":"4f53cda18c2baa0c"},
+      {"label":"t+2160","state":"b6e7e1da17fe78d6","crowd":"a63cf9ddf3f5a0a7","events":"4f53cda18c2baa0c"},
+      {"label":"t+2880","state":"68cea1a4a760de88","crowd":"a63cf9ddf3f5a0a7","events":"4f53cda18c2baa0c"},
+      {"label":"after-reload","state":"68cea1a4a760de88","crowd":"a63cf9ddf3f5a0a7","events":"4f53cda18c2baa0c"},
+      {"label":"final","state":"68cea1a4a760de88","crowd":"a63cf9ddf3f5a0a7","events":"4f53cda18c2baa0c"}
+    ],
     "thief-uncaught-modern": [
       {"label":"start","state":"f503e0b8161192ff","crowd":"b134516500d8dccf","events":"4f53cda18c2baa0c"},
       {"label":"t+1440","state":"02933843404984e4","crowd":"b134516500d8dccf","events":"55b3344133def6cd"},

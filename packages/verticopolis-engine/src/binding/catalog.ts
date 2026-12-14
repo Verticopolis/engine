@@ -159,6 +159,7 @@ const RULES: Shape = {
   starDuties: Array.isArray,
   skyBridge: (v) => v === null || isRecord(v),
   elevatorSchedule: isRecord,
+  startingBalance: isRecord,
 };
 const STAR_DUTY: Shape = {
   star: size,
@@ -178,6 +179,7 @@ const ELEVATOR_SCHEDULE: Shape = {
   floorDepartureMax: amount,
   floorDepartureDefault: amount,
 };
+const STARTING_BALANCE: Shape = { min: amount, max: amount, step: positive };
 const EXTERMINATOR: Shape = { calloutFee: amount, perRoomFee: amount };
 const SKY_BRIDGE: Shape = {
   minStar: count,
@@ -315,6 +317,7 @@ function checkCatalog(c: Record<string, unknown>): void {
   (rules.starDuties as unknown[]).forEach((d, i) => checkShape(d, STAR_DUTY, `rules.starDuties[${i}]`));
   if (rules.skyBridge !== null) checkShape(rules.skyBridge, SKY_BRIDGE, "rules.skyBridge");
   checkShape(rules.elevatorSchedule, ELEVATOR_SCHEDULE, "rules.elevatorSchedule");
+  checkShape(rules.startingBalance, STARTING_BALANCE, "rules.startingBalance");
 
   const facilities = c.facilities as unknown[];
   if (facilities.length === 0) refuse("facilities", "no facility");

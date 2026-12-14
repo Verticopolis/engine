@@ -457,6 +457,18 @@ impl Engine {
             &[f64::from(u8::from(after))],
         )
     }
+
+    /// Sets the tower's funds before hour zero ([`crate::starting_balance`]),
+    /// with the funds after; refused, changing nothing, once the clock has
+    /// run, on a free-build tower, or off the catalog's bounds. The record's
+    /// delta is the change to the funds, not a cost or income to announce.
+    pub(crate) fn port_set_starting_balance(&mut self, amount: f64) -> Vec<f64> {
+        self.reason = None;
+        let before = self.sim.money;
+        let done = self.sim.set_starting_balance(amount);
+        let reason = done.err().map(|r| r.reason().to_string());
+        self.finish(before, done.is_ok(), reason, &[self.sim.money])
+    }
 }
 
 #[cfg(test)]

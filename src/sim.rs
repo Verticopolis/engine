@@ -206,6 +206,9 @@ pub struct Simulation {
     /// Whether this is a free-build tower: every kind unlocked and money that
     /// never runs out ([`crate::creative`]). The save leaves it out.
     pub creative: bool,
+    /// Whether a step of play has run since this tower was founded or loaded,
+    /// which closes hour zero ([`crate::starting_balance`]). The save leaves it out.
+    pub(crate) clock_run: bool,
     /// The game clock: day, hour, minute, quarter and year.
     pub clock: Clock,
     /// The people moving through the tower.
@@ -349,6 +352,7 @@ impl Simulation {
             emergencies: true,
             founder: false,
             creative: false,
+            clock_run: false,
             clock: Clock::new(0.0, resolve_calendar(mode, modern_calendar)),
             crowd: Crowd::new(seed),
             events: EventSystem::new(seed),

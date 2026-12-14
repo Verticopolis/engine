@@ -243,6 +243,7 @@ Commands run in order. Units and shafts are named by a tile they cover
 | `callExterminator` | `expectFail?`, `reason?` | Book the Modern exterminator (`callExterminator`); a refusal (Classic, a booking pending, no infested room, short of funds) is an error unless `expectFail` is set. |
 | `toggleAutoBridge` | | Flip the Modern bridging preference (`toggleAutoBridge`); an error in Classic, where it never flips. |
 | `setEmergencies` | `on` | Turn the tower's random fires and bomb threats on or off (`setEmergencies`); an error where the switch does not take, as in Classic, which keeps them on. |
+| `setStartingBalance` | `amount`, `expectFail?`, `reason?` | Set the tower's funds before hour zero (`setStartingBalance`), within the catalog's `rules.startingBalance`; a refusal (the clock has run, a free-build tower, an amount off the bounds or the step) is an error unless `expectFail` is set. A load or `reload` opens hour zero again. |
 | `setFilmPolicy` | `floor`, `x`, `policy` | Set the cinema at that tile to `auto`, `feature` or `blockbuster`; an error on anything but a cinema. |
 | `rerollSubtype` | `floor`, `x` | Draw a fresh retail variety for the unit at that tile off the main rng; an error on a kind with no varieties. |
 | `applyRentBatch` | `kind`, `target`, `onlyDefaultPriced?` | Batch reprice every unit of `kind` to `target` (a number, `default` or `noRate`); an error on an unpriced kind, a `noRate` target off the Classic ladder, or when no unit of that kind exists. |

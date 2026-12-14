@@ -167,6 +167,19 @@ impl Engine {
     pub fn emergencies(&self) -> bool {
         self.sim.emergencies()
     }
+    /// `beforeHourZero()`: whether no step of play has run since the tower
+    /// was founded or loaded, so `setStartingBalance` still takes.
+    #[wasm_bindgen(js_name = beforeHourZero)]
+    pub fn before_hour_zero(&self) -> bool {
+        self.sim.before_hour_zero()
+    }
+    /// `setStartingBalance(amount)`: sets the funds before hour zero, within
+    /// the catalog's `rules.startingBalance`; a record whose own value is the
+    /// funds after, the reason in `lastReason()` on a refusal.
+    #[wasm_bindgen(js_name = setStartingBalance)]
+    pub fn set_starting_balance(&mut self, amount: f64) -> Vec<f64> {
+        self.port_set_starting_balance(amount)
+    }
     /// `setEmergencies(on)`: turns random fires and bomb threats on or off.
     #[wasm_bindgen(js_name = setEmergencies)]
     pub fn set_emergencies(&mut self, on: bool) -> Vec<f64> {

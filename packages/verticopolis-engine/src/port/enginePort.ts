@@ -15,6 +15,7 @@
 //
 // `enginePort.types.test.ts` holds the engine to this shape.
 import type { EnginePortRecycling } from "./recyclingPort.ts";
+import type { EnginePortSetup } from "./setupPort.ts";
 import type { EnginePortSkyBridge } from "./skyBridgePort.ts";
 import type { EnginePortTraffic } from "./trafficPort.ts";
 
@@ -388,15 +389,6 @@ export interface EnginePortQueries {
   schedulePreset(id: number, preset: SchedulePresetName): PresetProposal;
   /** Whether the tower came from a pre-2.0 save (the founder's welcome). */
   founder(): boolean;
-  /** Whether this is a free-build tower: every kind unlocked and funds that never run out. */
-  creative(): boolean;
-  /** Turns free building on or off; the record's own value is 1 when it is on. */
-  setCreative(on: boolean): PortRecord;
-  /** Whether the daily roll can start a fire or call in a bomb threat (always on in Classic). */
-  emergencies(): boolean;
-  /** Turns random fires and bomb threats on or off; refused where the catalog's
-   *  `rules.emergenciesToggleable` is false. The record's own value is 1 when they are on. */
-  setEmergencies(on: boolean): PortRecord;
   statsStrip(): PortRecord;
   hotspot(): PortRecord;
   /** Bits in the layout's `onboarding` order. */
@@ -496,5 +488,6 @@ export interface EnginePort
     EnginePortFiles,
     EnginePortRender,
     EnginePortRecycling,
+    EnginePortSetup,
     EnginePortSkyBridge,
     EnginePortTraffic {}

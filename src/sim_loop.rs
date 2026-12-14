@@ -69,8 +69,10 @@ impl Simulation {
 
     #[doc(hidden)]
     /// One simulation step. An open undo gesture is paused around it, so
-    /// what time does to the tower is never part of an undo step.
+    /// what time does to the tower is never part of an undo step. The first
+    /// step closes hour zero ([`crate::starting_balance`]).
     pub fn advance_step(&mut self, dt_minutes: f64) {
+        self.clock_run = true;
         let paused = self.pause_undo_journal();
         self.advance_step_inner(dt_minutes);
         self.resume_undo_journal(paused);

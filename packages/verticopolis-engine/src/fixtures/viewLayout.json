@@ -402,6 +402,11 @@
       "delta",
       "cost"
     ],
+    "setStartingBalance": [
+      "status",
+      "delta",
+      "funds"
+    ],
     "quoteBuild": [
       "ok",
       "cost"

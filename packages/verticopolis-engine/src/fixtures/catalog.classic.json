@@ -2120,11 +2120,16 @@
         "star": 4
       }
     ],
+    "startingBalance": {
+      "max": 100000000,
+      "min": 0,
+      "step": 1000
+    },
     "tallSkyLobbies": false,
     "variantHouseholds": false,
     "venueFlights": false
   },
-  "version": 28,
+  "version": 29,
   "world": {
     "groundFloor": 1,
     "groundFloorStructure": "lobby",

@@ -1,0 +1,93 @@
+{
+  "id": "starting-balance-classic",
+  "description": "Found a Classic game and set its starting balance before hour zero (#176): an amount off the catalog's step is refused, a second balance replaces the first, a lobby and an office floor are built from it, and a day of play closes hour zero so a later balance is refused. A save round trip opens hour zero again on the loaded tower, which takes a new balance and plays on.",
+  "start": {
+    "newGame": {
+      "seed": 20261214,
+      "mode": "classic"
+    }
+  },
+  "commands": [
+    {
+      "op": "setStartingBalance",
+      "amount": 1500,
+      "expectFail": true,
+      "reason": "The starting balance must be a whole number of thousands."
+    },
+    {
+      "op": "setStartingBalance",
+      "amount": 100001000,
+      "expectFail": true,
+      "reason": "The starting balance must be between $0 and $100,000,000."
+    },
+    {
+      "op": "setStartingBalance",
+      "amount": 3000000
+    },
+    {
+      "op": "setStartingBalance",
+      "amount": 750000
+    },
+    {
+      "op": "checkpoint",
+      "label": "set"
+    },
+    {
+      "op": "buildRow",
+      "kind": "lobby",
+      "floor": 1,
+      "from": 167,
+      "to": 206
+    },
+    {
+      "op": "buildRow",
+      "kind": "floor",
+      "floor": 2,
+      "from": 168,
+      "to": 205
+    },
+    {
+      "op": "build",
+      "kind": "office",
+      "floor": 2,
+      "x": 170
+    },
+    {
+      "op": "checkpoint",
+      "label": "built"
+    },
+    {
+      "op": "tick",
+      "dt": 60,
+      "times": 24,
+      "checkpointEvery": 12
+    },
+    {
+      "op": "setStartingBalance",
+      "amount": 5000000,
+      "expectFail": true,
+      "reason": "The starting balance can only be set before the clock starts."
+    },
+    {
+      "op": "checkpoint",
+      "label": "refused-after-hour-zero"
+    },
+    {
+      "op": "reload"
+    },
+    {
+      "op": "setStartingBalance",
+      "amount": 2000000
+    },
+    {
+      "op": "tick",
+      "dt": 60,
+      "times": 24,
+      "checkpointEvery": 12
+    },
+    {
+      "op": "checkpoint",
+      "label": "after-reload"
+    }
+  ]
+}

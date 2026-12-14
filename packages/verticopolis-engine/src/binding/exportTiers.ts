@@ -210,6 +210,9 @@ export const BINDING_EXPORT_TIERS = {
   emergencies: T2,
   // Tier 1, the player's own choice: a Modern tower with no fires or bomb threats.
   setEmergencies: T1,
+  beforeHourZero: T2,
+  // Tier 1, a host setting made before hour zero, as a new tower's own funds are.
+  setStartingBalance: T1,
   statsStrip: T2,
   hotspot: T2,
   onboarding: T2,

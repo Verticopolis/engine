@@ -69,6 +69,11 @@ pub fn catalog(mode: GameMode) -> Catalog {
             star_duties: crate::star_duties::star_duties(mode),
             sky_bridge: mode.builds_skybridges().then(sky_bridge_rule),
             elevator_schedule: elevator_schedule_rule(),
+            starting_balance: super::rules::StartingBalanceRule {
+                min: crate::starting_balance::STARTING_BALANCE_MIN,
+                max: crate::starting_balance::STARTING_BALANCE_MAX,
+                step: crate::starting_balance::STARTING_BALANCE_STEP,
+            },
         },
         pools: keyed_pools(mode)
             .map(|(key, p)| PoolEntry {

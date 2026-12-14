@@ -1,0 +1,7 @@
+---
+crate: minor
+---
+- a starting balance (#176): `Simulation::set_starting_balance` and `Simulation::before_hour_zero`, and the binding's `setStartingBalance(amount)` and `beforeHourZero()`. It sets the tower's funds before hour zero only, while no step of play has run since the tower was founded or loaded, and is refused, changing nothing, once the clock has run, on a free-build tower, or for an amount off the catalog's new `rules.startingBalance` (`{ min, max, step }`: a whole number of $1,000 from $0 to $100,000,000, the same in both modes). A refusal names its reason (`StartingBalanceRefusal`, `lastReason()`). It adds no ledger or log line, and a tower that never calls it plays as before.
+- the save carries nothing for it: a loaded tower opens hour zero again, so older saves and saves made with a starting balance are unchanged. Its port record names its own slot `funds` in the view layout, and the command log records it.
+- the catalog's shape moves to `CATALOG_VERSION` 29 for the new rule, so the catalog digests move. The conformance suite adds `starting-balance-classic` and a `setStartingBalance` scenario command; no other checkpoint moves.
+- `CatalogRules` now extends `CatalogRuleParts` (`catalog/ruleParts`), which gathers the rule types kept in their own files, `CatalogStartingBalanceRules` among them, and `EnginePort` gains `EnginePortSetup` (`port/setupPort`), which now holds `creative`, `setCreative`, `emergencies` and `setEmergencies` beside the new calls.

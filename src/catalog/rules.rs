@@ -93,6 +93,10 @@ pub struct Rules {
     /// (`schedule.rs`), so a schedule window's controls stop where the
     /// engine would clamp. The same in both modes.
     pub elevator_schedule: ElevatorScheduleRule,
+    /// The bounds a starting balance must keep
+    /// ([`crate::starting_balance`]), set before hour zero only. The same
+    /// in both modes.
+    pub starting_balance: StartingBalanceRule,
 }
 
 /// What the Sky Bridge tool shows: when it opens, how far it reaches and
@@ -128,4 +132,18 @@ pub struct ElevatorScheduleRule {
     /// How long a car holds at a served floor when its schedule sets no
     /// departure, in seconds.
     pub floor_departure_default: f64,
+}
+
+/// What a starting balance may be: a whole number of `step` dollars from
+/// `min` to `max`. The engine refuses any other amount, and any amount once
+/// the clock has run.
+#[derive(Clone, Debug, PartialEq, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct StartingBalanceRule {
+    /// The lowest starting balance, in dollars.
+    pub min: f64,
+    /// The highest starting balance, in dollars.
+    pub max: f64,
+    /// A starting balance is a whole number of these, in dollars.
+    pub step: f64,
 }

@@ -201,3 +201,36 @@ fn elevator_schedule_ranges_are_what_the_engine_clamps_to() {
         );
     }
 }
+
+/// Both catalogs publish the bounds the engine keeps a starting balance to:
+/// the published ends are accepted, a step past either end is refused, and
+/// an amount off the step is refused.
+#[test]
+fn starting_balance_bounds_are_what_the_engine_keeps() {
+    use crate::starting_balance::{check_starting_balance, StartingBalanceRefusal};
+    for mode in MODES {
+        let c = catalog(mode);
+        let rule = &c.rules.starting_balance;
+        assert_eq!(check_starting_balance(rule.min), Ok(()));
+        assert_eq!(check_starting_balance(rule.max), Ok(()));
+        assert_eq!(
+            check_starting_balance(rule.min - rule.step),
+            Err(StartingBalanceRefusal::OutOfRange)
+        );
+        assert_eq!(
+            check_starting_balance(rule.max + rule.step),
+            Err(StartingBalanceRefusal::OutOfRange)
+        );
+        assert_eq!(
+            check_starting_balance(rule.min + rule.step / 2.0),
+            Err(StartingBalanceRefusal::OffStep)
+        );
+        let v = serde_json::to_value(&c).unwrap();
+        assert_eq!(
+            v["rules"]["startingBalance"],
+            serde_json::json!({ "min": 0.0, "max": 100_000_000.0, "step": 1_000.0 }),
+            "{}",
+            mode.as_str()
+        );
+    }
+}

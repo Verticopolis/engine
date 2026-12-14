@@ -214,6 +214,10 @@ export function wasmEngine(handle: WasmEngine): ScenarioEngine {
       live().setEmergencies(on);
       return live().emergencies();
     },
+    setStartingBalance: (amount) => {
+      if (live().setStartingBalance(amount)[0] === 1) return { ok: true };
+      return { ok: false, reason: live().lastReason() ?? undefined };
+    },
     resizeTransport: (id, bottom, top) => outcome(live().resizeTransport(id, bottom, top)),
     clearStops: (id) => live().clearStops(i32(id, "id")),
     setStop: (id, floor, stop) => live().setStop(id, floor, stop),

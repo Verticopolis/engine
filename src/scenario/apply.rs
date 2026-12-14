@@ -452,6 +452,16 @@ pub(super) fn apply(sim: &mut Simulation, c: &Command, i: usize) -> Result<(), R
             }
             sim.resolve_choice(*accept);
         }
+        Command::SetStartingBalance {
+            amount,
+            expect_fail,
+            reason,
+        } => {
+            let r = sim.set_starting_balance(*amount);
+            let got = r.err().map(|e| e.reason());
+            let what = format!("setStartingBalance {amount}");
+            expect_outcome(r.is_ok(), got, expect_fail, reason, &what).map_err(failed)?;
+        }
         Command::CallExterminator {
             expect_fail,
             reason,

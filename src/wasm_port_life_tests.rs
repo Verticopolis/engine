@@ -523,3 +523,41 @@ fn the_layout_names_the_free_building_record() {
     assert_eq!(on.len(), slots.len(), "the record is the layout's length");
     assert_eq!(on[value], 1.0, "the value slot reads it is on");
 }
+
+#[test]
+fn a_starting_balance_takes_before_hour_zero_and_names_its_refusals() {
+    use crate::wasm::port::{DELTA, STATUS};
+    let mut e = Engine::of(Simulation::new_game(7, GameMode::Classic));
+    let set = e.port_set_starting_balance(750_000.0);
+    assert_eq!(set[STATUS], 1.0, "{:?}", e.last_reason_text());
+    assert_eq!(
+        (set[DELTA], set[2]),
+        (750_000.0 - crate::sim::STARTING_MONEY, 750_000.0)
+    );
+    let off = e.port_set_starting_balance(750_500.0);
+    assert_eq!((off[STATUS], off[DELTA], off[2]), (0.0, 0.0, 750_000.0));
+    assert_eq!(
+        e.last_reason_text().as_deref(),
+        Some("The starting balance must be a whole number of thousands.")
+    );
+    let save = e.sim.serialize();
+    e.sim.tick(60.0);
+    assert!(!e.sim.before_hour_zero());
+    let late = e.port_set_starting_balance(5_000_000.0);
+    assert_eq!(late[STATUS], 0.0);
+    assert_eq!(
+        e.last_reason_text().as_deref(),
+        Some("The starting balance can only be set before the clock starts.")
+    );
+    assert_eq!(e.port_load_save(&save.to_string())[0], 1.0);
+    assert!(
+        e.sim.before_hour_zero(),
+        "a loaded tower opens hour zero again"
+    );
+    assert_eq!(e.port_set_starting_balance(5_000_000.0)[STATUS], 1.0);
+    assert_eq!(e.sim.money, 5_000_000.0);
+    let mut layout = crate::view::layout_json();
+    crate::wasm::port::add_records(&mut layout);
+    let slots = &layout["records"]["setStartingBalance"];
+    assert_eq!(slots, &serde_json::json!(["status", "delta", "funds"]));
+}

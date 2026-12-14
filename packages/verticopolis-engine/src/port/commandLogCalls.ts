@@ -99,6 +99,8 @@ export const PORT_CALLS: { readonly [K in keyof EnginePort]-?: "record" | "read"
   setCreative: "record",
   emergencies: "read",
   setEmergencies: "record",
+  beforeHourZero: "read",
+  setStartingBalance: "record",
   statsStrip: "read",
   hotspot: "read",
   onboarding: "read",

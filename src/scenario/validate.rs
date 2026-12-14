@@ -183,6 +183,11 @@ fn op_spec(op: &str) -> Option<&'static [(&'static str, &'static str)]> {
         "callExterminator" => &[("expectFail", "bool?"), ("reason", "str?")],
         "resolveChoice" => &[("accept", "bool"), ("kind", "choice?")],
         "setEmergencies" => &[("on", "bool")],
+        "setStartingBalance" => &[
+            ("amount", "num"),
+            ("expectFail", "bool?"),
+            ("reason", "str?"),
+        ],
         "setSchedule" => &[
             ("floor", "int"),
             ("x", "int"),

@@ -159,6 +159,13 @@ pub enum Command {
     ToggleAutoBridge,
     #[serde(rename = "setEmergencies")]
     SetEmergencies { on: bool },
+    #[serde(rename = "setStartingBalance")]
+    SetStartingBalance {
+        amount: f64,
+        #[serde(rename = "expectFail")]
+        expect_fail: Option<bool>,
+        reason: Option<String>,
+    },
     #[serde(rename = "setFilmPolicy")]
     SetFilmPolicy { floor: i64, x: i64, policy: String },
     #[serde(rename = "rerollSubtype")]
