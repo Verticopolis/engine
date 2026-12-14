@@ -38,7 +38,7 @@
       "op": "startBalance",
       "amount": 250000,
       "expectFail": true,
-      "reason": "The clock has started. A tower is set up before its first hour of play."
+      "reason": "The clock has run since this tower was opened. A tower is set up before its first step of play."
     },
     {
       "op": "checkpoint",

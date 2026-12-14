@@ -150,7 +150,7 @@ fn a_negative_zero_is_saved_as_zero() {
 fn each_refusal_names_its_cause() {
     assert!(SetupRefusal::ClockRan
         .reason()
-        .contains("clock has started"));
+        .contains("clock has run since this tower was opened"));
     assert!(SetupRefusal::Creative.reason().contains("Free building"));
     assert_eq!(
         SetupRefusal::OutOfRange.reason(),

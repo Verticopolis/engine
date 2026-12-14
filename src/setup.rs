@@ -47,7 +47,7 @@ impl SetupRefusal {
     pub fn reason(self) -> String {
         match self {
             SetupRefusal::ClockRan => {
-                "The clock has started. A tower is set up before its first hour of play.".into()
+                "The clock has run since this tower was opened. A tower is set up before its first step of play.".into()
             }
             SetupRefusal::Creative => {
                 "Free building keeps the funds full. Turn it off before setting a balance.".into()

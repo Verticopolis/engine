@@ -31,7 +31,10 @@ fn a_refused_start_balance_changes_nothing_and_says_why() {
     let money = e.sim.money;
     let before = e.sim.serialize();
     assert_eq!(e.port_start_balance(1_000.0), vec![0.0, 0.0, money]);
-    assert!(e.last_reason_text().unwrap().contains("clock has started"));
+    assert!(e
+        .last_reason_text()
+        .unwrap()
+        .contains("clock has run since this tower was opened"));
     assert_eq!(e.sim.serialize(), before);
 }
 
