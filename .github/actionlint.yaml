@@ -1,0 +1,7 @@
+# actionlint 1.7.12 does not know the `$/` form of uses: yet (a same-repository
+# action run at the workflow's own commit, which the actions lock needs; see
+# CONTRIBUTING.md, "The actions lock"). Drop this once actionlint does.
+paths:
+  .github/workflows/**/*.yml:
+    ignore:
+      - 'specifying action "\$/'

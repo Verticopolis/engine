@@ -83,7 +83,7 @@ jobs:
       contents: read
       id-token: write
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/checkout@v7.0.1
         with:
           ref: refs/tags/${{ needs.check.outputs.tag }}
           persist-credentials: false
@@ -110,7 +110,7 @@ jobs:
       - name: Get a short-lived crates.io token
         if: ${{ steps.have.outputs.published == 'false' }}
         id: auth
-        uses: rust-lang/crates-io-auth-action@3268eb413133e2960fa4ae0e963ca76380c54cd9 # v1.0.6
+        uses: rust-lang/crates-io-auth-action@v1.0.6
 
       - name: Publish the crate
         if: ${{ steps.have.outputs.published == 'false' }}
@@ -127,7 +127,7 @@ jobs:
       contents: read
       id-token: write
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/checkout@v7.0.1
         with:
           ref: refs/tags/${{ needs.check.outputs.tag }}
           persist-credentials: false
@@ -137,7 +137,7 @@ jobs:
       # No registry-url: npm's default registry is npm, and trusted publishing
       # needs no token in an .npmrc.
       - name: Use Node.js (from .nvmrc)
-        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        uses: actions/setup-node@v7.1.0
         with:
           node-version-file: ".nvmrc"
 

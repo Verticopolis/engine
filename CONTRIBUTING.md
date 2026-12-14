@@ -52,6 +52,41 @@ everything. A new step in one of these jobs needs the same
 `if: steps.scope.outputs.run == 'true'` as its neighbors, or it runs with
 nothing built.
 
+### The actions lock
+
+`.github/workflows/actions.lock` is GitHub's
+[workflow dependency lockfile](https://docs.github.com/en/actions/concepts/security/workflow-dependency-lockfiles).
+It pins every action the workflows use, and the actions those actions use,
+to a commit, and Actions runs the locked commit. The workflows name each
+action by its exact release tag (`actions/checkout@v7.0.1`), and the lockfile
+holds the commit. The **Verify the actions lock** check (`actions-lock.yml`)
+fails a pull request when the workflows and the lockfile disagree, or when a
+locked tag has moved upstream.
+
+- **After adding a workflow or changing a `uses:` line,** regenerate the
+  lockfile and commit it with the workflow. Never edit it by hand.
+
+  ```sh
+  gh extension install github/gh-actions-lock   # once
+  gh actions-lock
+  ```
+
+- **Dependabot's monthly `github-actions` update** raises a tag and rewrites
+  the matching lockfile entry in the same pull request.
+- **Read a lockfile diff like a dependency bump.** A changed `commit` is new
+  code that will run. A changed `owner_id` or `repo_id` means the name now
+  points at a different repository: stop and find out why.
+- **A tag that moved upstream** fails the check. Read the action's history
+  first, then run `gh actions-lock --relock`.
+- **Same-repository actions** are called as `$/.github/actions/<name>`: the
+  runner takes them from the workflow's own commit, so the lockfile covers
+  the actions they use (`engine-wasm` uses three). A new call to one of them
+  uses that form too. actionlint 1.7.12 does not know it yet, so
+  `.github/actionlint.yaml` ignores that one message.
+- **Not covered:** reusable workflows called from another repository (the
+  shared ones in Verticopolis/.github carry their own lockfile there), and
+  container images.
+
 ## Releasing
 
 A release is one merged pull request that raises the crate version.
