@@ -59,7 +59,7 @@ jobs:
 
       - name: Download the built site
         if: ${{ inputs.artifact != '' }}
-        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        uses: actions/download-artifact@v8.0.2
         with:
           name: ${{ inputs.artifact }}
           path: built
@@ -163,7 +163,7 @@ jobs:
       name: github-pages
       url: ${{ steps.deploy.outputs.page_url || steps.deploy-again.outputs.page_url }}
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/checkout@v7.0.1
         with:
           ref: docs-pages
           path: site
@@ -173,7 +173,7 @@ jobs:
       - name: Leave the Vercel config out of the site
         run: rm -f site/vercel.json
 
-      - uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
+      - uses: actions/upload-pages-artifact@v5.0.0
         with:
           path: site
 
@@ -183,7 +183,7 @@ jobs:
       - name: Deploy to GitHub Pages
         id: deploy
         continue-on-error: true
-        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
+        uses: actions/deploy-pages@v5.0.1
 
       - name: Wait for the artifact list to catch up
         if: steps.deploy.outcome == 'failure'
@@ -192,4 +192,4 @@ jobs:
       - name: Deploy to GitHub Pages, second try
         id: deploy-again
         if: steps.deploy.outcome == 'failure'
-        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
+        uses: actions/deploy-pages@v5.0.1

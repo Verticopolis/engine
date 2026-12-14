@@ -49,7 +49,7 @@ jobs:
       contents: write
       actions: write
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/checkout@v7.0.1
         with:
           persist-credentials: false
 
@@ -93,7 +93,7 @@ jobs:
       # cache the test runs already filled for this engine source.
       - name: Use Node.js (from .nvmrc)
         if: ${{ steps.versions.outputs.changed == 'true' }}
-        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        uses: actions/setup-node@v7.1.0
         with:
           node-version-file: ".nvmrc"
           cache: "npm"
@@ -106,7 +106,7 @@ jobs:
 
       - name: Engine WASM package
         if: ${{ steps.versions.outputs.changed == 'true' }}
-        uses: ./.github/actions/engine-wasm
+        uses: $/.github/actions/engine-wasm
 
       # scripts/pack-engine.sh packs the release's tarball, with a checksum,
       # the same way engine-pack.yml does on every pull request:
