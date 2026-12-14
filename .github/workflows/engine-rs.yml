@@ -362,7 +362,7 @@ jobs:
           workspaces: ". -> target"
           save-if: ${{ github.ref == 'refs/heads/main' }}
 
-      - uses: actions/setup-node@v7.1.0
+      - uses: actions/setup-node@v7.2.0
         if: steps.scope.outputs.run == 'true'
         with:
           node-version-file: ".nvmrc"
@@ -455,7 +455,7 @@ jobs:
       # installing another way.
       - name: cargo-llvm-cov
         if: steps.scope.outputs.run == 'true'
-        uses: taiki-e/install-action@v2.90.11
+        uses: taiki-e/install-action@v2.91.0
         with:
           tool: cargo-llvm-cov@0.9.1
           fallback: none
