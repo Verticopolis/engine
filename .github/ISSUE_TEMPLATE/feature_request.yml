@@ -1,6 +1,7 @@
 name: ✨ Feature or API request
 description: Suggest a rule, an event, a catalog value or an API call the engine does not have yet.
 labels: ["enhancement", "needs-triage"]
+type: Feature
 body:
   - type: markdown
     attributes:

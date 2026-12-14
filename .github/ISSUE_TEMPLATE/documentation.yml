@@ -1,6 +1,7 @@
 name: 📚 Documentation issue
 description: A page on docs.verticopolis.com, a README, API.md or the changelog is wrong, unclear, or missing.
 labels: ["documentation", "needs-triage"]
+type: Task
 body:
   - type: markdown
     attributes:
