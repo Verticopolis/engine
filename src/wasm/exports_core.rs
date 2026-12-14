@@ -162,6 +162,17 @@ impl Engine {
     pub fn set_creative(&mut self, on: bool) -> Vec<f64> {
         self.port_set_creative(on)
     }
+    /// `startBalance(amount)`: starts the tower with `amount` in funds,
+    /// before its first step of play (`crate::setup`).
+    #[wasm_bindgen(js_name = startBalance)]
+    pub fn start_balance(&mut self, amount: f64) -> Vec<f64> {
+        self.port_start_balance(amount)
+    }
+    /// `beforeHourZero()`: whether setup commands are still taken.
+    #[wasm_bindgen(js_name = beforeHourZero)]
+    pub fn before_hour_zero(&self) -> bool {
+        self.port_before_hour_zero()
+    }
     /// `emergencies()`: whether the daily roll can start a fire or call in a
     /// bomb threat.
     pub fn emergencies(&self) -> bool {

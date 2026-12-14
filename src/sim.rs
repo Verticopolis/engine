@@ -321,6 +321,9 @@ pub struct Simulation {
     pub extend_gesture: Option<(i64, i64, i64)>,
     /// The installed ruleset, if any (`ruleset.rs`); never saved.
     pub(crate) ruleset: Option<Box<dyn crate::ruleset::Ruleset>>,
+    /// Whether a step of play has run since the tower was founded or loaded,
+    /// which closes the setup window ([`crate::setup`]). Never saved.
+    pub(crate) clock_ran: bool,
 }
 
 impl Simulation {
@@ -400,6 +403,7 @@ impl Simulation {
             gameplay: GameplayEvents::default(),
             extend_gesture: None,
             ruleset: None,
+            clock_ran: false,
         }
     }
 

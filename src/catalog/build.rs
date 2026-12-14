@@ -23,6 +23,11 @@ pub fn catalog(mode: GameMode) -> Catalog {
         },
         economy: Economy {
             starting_money: STARTING_MONEY,
+            start_balance: StartBalanceRule {
+                min: crate::setup::START_BALANCE_MIN,
+                max: crate::setup::START_BALANCE_MAX,
+                step: crate::setup::START_BALANCE_STEP,
+            },
             add_car_cost: ADD_CAR_COST,
             car_resale_refund: car_resale_refund(),
             transport_floor_cost: TRANSPORT_FLOOR_COST,

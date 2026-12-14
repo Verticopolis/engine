@@ -32,6 +32,7 @@ export interface At {
 
 export type Command =
   | { op: "setMoney"; amount: number }
+  | { op: "startBalance"; amount: number; expectFail?: boolean; reason?: string }
   | { op: "build"; kind: FacilityKind; floor: number; x: number; expectFail?: boolean; reason?: string }
   | { op: "buildRow"; kind: FacilityKind; floor: number; from: number; to: number }
   | {
@@ -82,6 +83,7 @@ export interface Checkpoint {
 const AT = { floor: "int", x: "int" } as const;
 const OPS: Record<Command["op"], Spec> = {
   setMoney: { amount: "num" },
+  startBalance: { amount: "num", expectFail: "bool?", reason: "str?" },
   build: { kind: "place", floor: "int", x: "int", expectFail: "bool?", reason: "str?" },
   buildRow: { kind: "place", floor: "int", from: "int", to: "int" },
   buildTransport: { kind: "shaft", x: "int", bottom: "int", top: "int", expectFail: "bool?", reason: "str?" },
@@ -146,6 +148,8 @@ export interface ScenarioEngine extends ChargeEngine {
   mode(): string;
   money(): number;
   setMoney(amount: number): void;
+  /** The starting balance before hour zero (#176), refused once the clock has run. */
+  startBalance(amount: number): Outcome;
   build(kind: FacilityKind, floor: number, x: number): Outcome;
   buildTransport(kind: FacilityKind, x: number, bottom: number, top: number): Outcome;
   /** The floor and lobby brush in one call: how many tiles it laid, and the
@@ -337,6 +341,9 @@ function apply(
       );
       break;
     }
+    case "startBalance":
+      expectOutcome(e.startBalance(c.amount), c, "startBalance");
+      break;
     case "callExterminator": {
       const r = e.callExterminator();
       expectOutcome(r, c, "callExterminator");

@@ -1,0 +1,55 @@
+{
+  "id": "start-balance-classic",
+  "description": "The late-game Classic tower (late-game-classic) is loaded and given a starting balance before hour zero (#176): an amount off the $1,000 step is refused, an amount on it is taken, and once a day of play has run a second balance is refused and changes nothing. A reload opens a new setup window, as loading a copy of the tower would, so a balance is taken again before the next day runs.",
+  "start": {
+    "fixture": "conformance/fixtures/late-game-classic.vctower",
+    "mode": "classic"
+  },
+  "commands": [
+    {
+      "op": "startBalance",
+      "amount": 750500,
+      "expectFail": true,
+      "reason": "A starting balance is a multiple of $1,000 from $0 to $100,000,000."
+    },
+    {
+      "op": "startBalance",
+      "amount": 750000
+    },
+    {
+      "op": "checkpoint",
+      "label": "balance-set"
+    },
+    {
+      "op": "tick",
+      "dt": 60,
+      "times": 24
+    },
+    {
+      "op": "startBalance",
+      "amount": 100000000,
+      "expectFail": true,
+      "reason": "The clock has started. A tower is set up before its first hour of play."
+    },
+    {
+      "op": "checkpoint",
+      "label": "one-day"
+    },
+    {
+      "op": "reload"
+    },
+    {
+      "op": "startBalance",
+      "amount": 0
+    },
+    {
+      "op": "tick",
+      "dt": 60,
+      "times": 24
+    },
+    {
+      "op": "checkpoint",
+      "label": "broke-for-a-day"
+    }
+  ]
+}

@@ -202,6 +202,7 @@ mod schedule_geometry;
 pub mod schedule_presets;
 #[doc(hidden)]
 pub mod services;
+pub mod setup;
 pub mod sim;
 #[doc(hidden)]
 pub mod sim_loop;

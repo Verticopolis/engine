@@ -315,6 +315,7 @@ const CATALOG_SHAPE_PINS: &[(u32, &str)] = &[
     (26, "c453a51d79f2ac77"),
     (27, "47dd782319392b53"),
     (28, "7dd007699fa6b745"),
+    (29, "bedec4366ffd8d36"),
 ];
 
 /// The catalog's shape: every dotted key path in both modes' catalogs, with

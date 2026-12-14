@@ -62,7 +62,7 @@ pub(crate) const ONBOARDING_FLAGS: [u8; 5] = [
 ];
 
 /// Each command's own slots after [`DELTA`], for the view layout.
-pub(crate) const COMMAND_RECORDS: [(&str, &[&str]); 34] = [
+pub(crate) const COMMAND_RECORDS: [(&str, &[&str]); 35] = [
     ("buildAt", &[]),
     ("paintTiles", &["placed"]),
     ("buildSkyBridge", &["tiles"]),
@@ -97,6 +97,7 @@ pub(crate) const COMMAND_RECORDS: [(&str, &[&str]); 34] = [
     ("callFireRescue", &["cost"]),
     ("setCreative", &["value"]),
     ("callInRansom", &["cost"]),
+    ("startBalance", &["balance"]),
 ];
 
 /// Each query record's slots, for the view layout.

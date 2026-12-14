@@ -31,6 +31,13 @@ pub struct NewGame {
 pub enum Command {
     #[serde(rename = "setMoney")]
     SetMoney { amount: f64 },
+    #[serde(rename = "startBalance")]
+    StartBalance {
+        amount: f64,
+        #[serde(rename = "expectFail")]
+        expect_fail: Option<bool>,
+        reason: Option<String>,
+    },
     #[serde(rename = "build")]
     Build {
         kind: String,

@@ -119,6 +119,7 @@ const METRO_TRAIN: Shape = {
 };
 const ECONOMY: Shape = {
   startingMoney: amount,
+  startBalance: isRecord,
   addCarCost: amount,
   carResaleRefund: amount,
   transportFloorCost: amount,
@@ -173,6 +174,7 @@ const STAR_DUTY: Shape = {
     "bombThreats",
   ),
 };
+const START_BALANCE: Shape = { min: amount, max: amount, step: amount };
 const ELEVATOR_SCHEDULE: Shape = {
   waitingCarResponseMax: amount,
   floorDepartureMax: amount,
@@ -305,6 +307,9 @@ function checkCatalog(c: Record<string, unknown>): void {
 
   const economy = checkShape(c.economy, ECONOMY, "economy");
   if (economy.exterminator !== null) checkShape(economy.exterminator, EXTERMINATOR, "economy.exterminator");
+  const start = checkShape(economy.startBalance, START_BALANCE, "economy.startBalance");
+  if ((start.min as number) > (start.max as number)) refuse("economy.startBalance", "the bounds are out of order");
+  if ((start.step as number) <= 0) refuse("economy.startBalance", "the step is not above zero");
   (economy.films as unknown[]).forEach((film, i) => checkShape(film, FILM, `economy.films[${i}]`));
   (economy.filmRebooks as unknown[]).forEach((r, i) => checkShape(r, FILM_REBOOK, `economy.filmRebooks[${i}]`));
   (economy.ticketPrices as unknown[]).forEach((p, i) => checkShape(p, TICKET_PRICE, `economy.ticketPrices[${i}]`));
