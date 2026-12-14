@@ -617,9 +617,9 @@
       {"label":"three-stars","state":"bc59f6c38bba1e7a","crowd":"ffb3ca61e8eeddae","events":"4f53cda18c2baa0c"},
       {"label":"final","state":"0c4854cc4fa2936f","crowd":"589c486c18b4f23f","events":"4f53cda18c2baa0c"}
     ],
-    "star-gates-classic": [
+    "star-unlocks-classic": [
       {"label":"start","state":"dd01d1bcc0d80510","crowd":"d505b2b469c041d3","events":"61704aba4769df8d"},
-      {"label":"room-built","state":"bb2fdc505eb27a55","crowd":"d505b2b469c041d3","events":"066f7a15d8bab45b"},
+      {"label":"room-built","state":"954cad48d7220d91","crowd":"d505b2b469c041d3","events":"066f7a15d8bab45b"},
       {"label":"one-day","state":"d82c6e7e8b30bda9","crowd":"d505b2b469c041d3","events":"ab69e29dc6bb0cd9"},
       {"label":"final","state":"d82c6e7e8b30bda9","crowd":"d505b2b469c041d3","events":"4f53cda18c2baa0c"}
     ],

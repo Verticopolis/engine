@@ -23,8 +23,9 @@ pub(super) fn apply(sim: &mut Simulation, c: &Command, i: usize) -> Result<(), R
     match c {
         Command::SetMoney { amount } => sim.money = *amount,
         // Run above, with the other setup commands.
-        Command::StartBalance { .. } | Command::StartStar { .. } | Command::SetStarGates { .. } => {
-        }
+        Command::StartBalance { .. }
+        | Command::StartStar { .. }
+        | Command::SetStarUnlocks { .. } => {}
         Command::Build {
             kind,
             floor,

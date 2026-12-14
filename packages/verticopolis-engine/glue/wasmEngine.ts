@@ -222,9 +222,9 @@ export function wasmEngine(handle: WasmEngine): ScenarioEngine {
       live().setEmergencies(on);
       return live().emergencies();
     },
-    setStarGates: (on) => {
-      live().setStarGates(on);
-      return live().starGates();
+    setStarUnlocks: (on) => {
+      live().setStarUnlocks(on);
+      return live().starUnlocks();
     },
     resizeTransport: (id, bottom, top) => outcome(live().resizeTransport(id, bottom, top)),
     clearStops: (id) => live().clearStops(i32(id, "id")),

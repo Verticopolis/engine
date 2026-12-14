@@ -1,5 +1,5 @@
 //! The scenario commands that set a tower up for a host: the setup commands
-//! before hour zero (`crate::setup`) and the star gates (`crate::star_gates`).
+//! before hour zero (`crate::setup`) and the star unlocks (`crate::star_unlocks`).
 
 use super::expect::{expect_ok, expect_outcome};
 use super::Command;
@@ -33,11 +33,11 @@ pub(super) fn apply_setup(sim: &mut Simulation, c: &Command) -> Option<Result<()
             let got = r.err().map(crate::setup::StartStarRefusal::reason);
             expect_outcome(r.is_ok(), got.as_deref(), expect_fail, reason, "startStar")
         }
-        Command::SetStarGates { on } => expect_ok(
-            sim.set_star_gates(*on) == *on,
+        Command::SetStarUnlocks { on } => expect_ok(
+            sim.set_star_unlocks(*on) == *on,
             false,
-            "setStarGates",
-            Some("the star gates did not change"),
+            "setStarUnlocks",
+            Some("the star unlocks did not change"),
         ),
         _ => return None,
     })

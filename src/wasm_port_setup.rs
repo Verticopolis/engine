@@ -1,6 +1,6 @@
 //! The port's setup commands (#176): calls a host makes on a tower before
-//! hour zero ([`crate::setup`]), and the star gates a host sets for a tower
-//! it offers ([`crate::star_gates`]). They follow `wasm_port.rs`: numbers in,
+//! hour zero ([`crate::setup`]), and the star unlocks a host sets for a tower
+//! it offers ([`crate::star_unlocks`]). They follow `wasm_port.rs`: numbers in,
 //! a result record out, a refusal's text in `lastReason()`.
 use super::Engine;
 
@@ -20,7 +20,8 @@ impl Engine {
 
     /// Set the tower's star rating before its first step of play. The
     /// record's own value is the rating after; refused (nothing changed, the
-    /// rating as it stands) once the clock has run or outside 1 to 5.
+    /// rating as it stands) once the clock has run, outside 1 to 5, or below
+    /// the tower's own rating.
     pub(crate) fn port_start_star(&mut self, star: f64) -> Vec<f64> {
         self.reason = None;
         let before = self.sim.money;
@@ -38,12 +39,12 @@ impl Engine {
         self.sim.before_hour_zero()
     }
 
-    /// Turns the tower's star gates on or off ([`crate::star_gates`]), at
+    /// Turns the tower's star unlocks on or off ([`crate::star_unlocks`]), at
     /// any time and in either mode; the record's own value is 1 when they are
     /// on.
-    pub(crate) fn port_set_star_gates(&mut self, on: bool) -> Vec<f64> {
+    pub(crate) fn port_set_star_unlocks(&mut self, on: bool) -> Vec<f64> {
         self.reason = None;
-        let after = self.sim.set_star_gates(on);
+        let after = self.sim.set_star_unlocks(on);
         self.finish(self.sim.money, true, None, &[f64::from(u8::from(after))])
     }
 }

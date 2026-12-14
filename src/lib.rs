@@ -44,7 +44,7 @@
 //! | Set prices | [`adjust_rent`](sim::Simulation::adjust_rent), [`price_unit`](sim::Simulation::price_unit), [`set_no_rate`](sim::Simulation::set_no_rate), [`apply_rent_batch`](sim::Simulation::apply_rent_batch) |
 //! | Answer the game | [`resolve_choice`](sim::Simulation::resolve_choice), [`set_film_policy`](sim::Simulation::set_film_policy), [`change_film`](sim::Simulation::change_film) |
 //! | Turn emergencies off (Modern) | [`set_emergencies`](sim::Simulation::set_emergencies), [`emergencies`](sim::Simulation::emergencies) |
-//! | Open every room from the start | [`set_star_gates`](sim::Simulation::set_star_gates), [`star_gates`](sim::Simulation::star_gates) |
+//! | Open every room from the start | [`set_star_unlocks`](sim::Simulation::set_star_unlocks), [`star_unlocks`](sim::Simulation::star_unlocks) |
 //! | Set a tower up before hour zero | [`start_balance`](sim::Simulation::start_balance), [`start_star`](sim::Simulation::start_star) |
 //! | Draw the tower | [`view`]: [`structure_view`](view::structure_view), [`ViewReader`](view::ViewReader), [`meta_since`](view::meta_since); or the older flat [`frame`] |
 //! | React to what happened | [`gameplay`]: drain `sim.gameplay` after each frame |
@@ -219,7 +219,7 @@ pub mod snapshot;
 pub mod star;
 #[doc(hidden)]
 pub mod star_duties;
-pub mod star_gates;
+pub mod star_unlocks;
 #[cfg(any(test, feature = "conformance"))]
 pub mod suite;
 #[doc(hidden)]

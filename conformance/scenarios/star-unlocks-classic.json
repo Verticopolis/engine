@@ -1,6 +1,6 @@
 {
-  "id": "star-gates-classic",
-  "description": "A new Classic game turns its star gates off: at one star, with real funds, a hotel room that waits for two stars is built on a lobby row and a floor above it, and a day of play runs; the save keeps the gates off across a reload, and turning them back on leaves the room standing.",
+  "id": "star-unlocks-classic",
+  "description": "A new Classic game turns its star unlocks off: at one star, with real funds, a hotel room that waits for two stars is built on a lobby row and a floor above it, and a day of play runs; the save keeps them off across a reload, and turning them back on leaves the room standing.",
   "start": {
     "newGame": {
       "seed": 1761,
@@ -31,7 +31,7 @@
       "reason": "Single Room unlocks at 2★."
     },
     {
-      "op": "setStarGates",
+      "op": "setStarUnlocks",
       "on": false
     },
     {
@@ -59,7 +59,7 @@
       "x": 180
     },
     {
-      "op": "setStarGates",
+      "op": "setStarUnlocks",
       "on": true
     },
     {

@@ -99,7 +99,7 @@ pub(crate) const COMMAND_RECORDS: [(&str, &[&str]); 37] = [
     ("callInRansom", &["cost"]),
     ("startBalance", &["balance"]),
     ("startStar", &["star"]),
-    ("setStarGates", &["value"]),
+    ("setStarUnlocks", &["value"]),
 ];
 
 /// Each query record's slots, for the view layout.

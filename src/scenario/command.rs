@@ -173,8 +173,8 @@ pub enum Command {
     ToggleAutoBridge,
     #[serde(rename = "setEmergencies")]
     SetEmergencies { on: bool },
-    #[serde(rename = "setStarGates")]
-    SetStarGates { on: bool },
+    #[serde(rename = "setStarUnlocks")]
+    SetStarUnlocks { on: bool },
     #[serde(rename = "setFilmPolicy")]
     SetFilmPolicy { floor: i64, x: i64, policy: String },
     #[serde(rename = "rerollSubtype")]

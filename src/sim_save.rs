@@ -209,8 +209,8 @@ impl Simulation {
         if !self.emergencies {
             m.push(own("emergencies", json!(false)));
         }
-        if !self.star_gates {
-            m.push(own("starGates", json!(false)));
+        if !self.star_unlocks {
+            m.push(own("starUnlocks", json!(false)));
         }
         if self.founder {
             m.push(own("founder", json!(true)));

@@ -51,8 +51,8 @@ fn the_host_api_is_in_place() {
     let _ = Simulation::apply_rent_batch;
     let _ = Simulation::resolve_choice;
     let _ = Simulation::set_emergencies;
-    let _ = Simulation::set_star_gates;
-    let _ = Simulation::star_gates;
+    let _ = Simulation::set_star_unlocks;
+    let _ = Simulation::star_unlocks;
     let _ = Simulation::start_star;
     let _ = Simulation::emergencies;
     // Rules a crate adds on top of the engine's own.

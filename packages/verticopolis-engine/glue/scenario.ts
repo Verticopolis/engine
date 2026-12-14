@@ -54,7 +54,7 @@ export type Command =
   | { op: "resolveChoice"; accept: boolean; kind?: "fireRescue" | "bombThreat" }
   | { op: "toggleAutoBridge" }
   | { op: "setEmergencies"; on: boolean }
-  | { op: "setStarGates"; on: boolean }
+  | { op: "setStarUnlocks"; on: boolean }
   | ({ op: "setFilmPolicy"; policy: FilmPolicy } & At)
   | ({ op: "rerollSubtype" } & At)
   | { op: "applyRentBatch"; kind: FacilityKind; target: number | "default" | "noRate"; onlyDefaultPriced?: boolean }
@@ -99,7 +99,7 @@ const OPS: Record<Command["op"], Spec> = {
   resolveChoice: { accept: "bool", kind: "choice?" },
   toggleAutoBridge: {},
   setEmergencies: { on: "bool" },
-  setStarGates: { on: "bool" },
+  setStarUnlocks: { on: "bool" },
   setFilmPolicy: { ...AT, policy: "policy" },
   rerollSubtype: AT,
   applyRentBatch: { kind: "place", target: "target", onlyDefaultPriced: "bool?" },
@@ -180,8 +180,8 @@ export interface ScenarioEngine extends ChargeEngine {
   toggleAutoBridge(): boolean;
   /** The emergencies switch after the change (Classic keeps them on). */
   setEmergencies(on: boolean): boolean;
-  /** The star gates after the change. */
-  setStarGates(on: boolean): boolean;
+  /** The star unlocks after the change. */
+  setStarUnlocks(on: boolean): boolean;
   resizeTransport(id: number, bottom: number, top: number): Outcome;
   clearStops(id: number): boolean;
   setStop(id: number, floor: number, stop: boolean): boolean;
@@ -297,8 +297,8 @@ function apply(
       // A Modern control, like the bridging toggle: the switch must take.
       expectOk(e.setEmergencies(c.on) === c.on, false, "setEmergencies", "emergencies are not toggleable in this mode");
       break;
-    case "setStarGates":
-      expectOk(e.setStarGates(c.on) === c.on, false, "setStarGates", "the star gates did not change");
+    case "setStarUnlocks":
+      expectOk(e.setStarUnlocks(c.on) === c.on, false, "setStarUnlocks", "the star unlocks did not change");
       break;
     case "resizeTransport": {
       const r = e.resizeTransport(transportAt(e, c).id, c.bottom, c.top);

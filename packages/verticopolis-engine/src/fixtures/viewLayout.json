@@ -412,7 +412,7 @@
       "delta",
       "star"
     ],
-    "setStarGates": [
+    "setStarUnlocks": [
       "status",
       "delta",
       "value"

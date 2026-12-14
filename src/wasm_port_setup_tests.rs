@@ -92,3 +92,63 @@ fn the_layout_names_the_start_balance_record() {
         "a refusal reads the balance as it stands"
     );
 }
+
+#[test]
+fn a_start_star_answers_the_rating_after_and_refuses_with_a_reason() {
+    let mut layout = crate::view::layout_json();
+    crate::wasm::port::add_records(&mut layout);
+    let slots = layout["records"]["startStar"].as_array().unwrap().clone();
+    assert_eq!(slots, ["status", "delta", "star"]);
+    let mut e = engine(GameMode::Modern);
+    let done = e.port_start_star(4.0);
+    assert_eq!(done, vec![1.0, 0.0, 4.0], "set, no money moves");
+    assert_eq!(e.last_reason_text(), None);
+    assert_eq!(e.sim.star, 4);
+
+    for (star, why) in [
+        (2.0, "not lower"),
+        (6.0, "1 to 5"),
+        (4.5, "1 to 5"),
+        (f64::NAN, "1 to 5"),
+    ] {
+        let refused = e.port_start_star(star);
+        assert_eq!(
+            refused,
+            vec![0.0, 0.0, 4.0],
+            "{star}: the rating as it stands"
+        );
+        assert!(e.last_reason_text().unwrap().contains(why), "{star}");
+        assert_eq!(e.sim.star, 4);
+    }
+
+    e.sim.tick(60.0);
+    assert_eq!(e.port_start_star(5.0), vec![0.0, 0.0, 4.0]);
+    assert!(e
+        .last_reason_text()
+        .unwrap()
+        .contains("clock has run since this tower was opened"));
+}
+
+#[test]
+fn the_star_unlocks_switch_answers_the_setting_after() {
+    let mut layout = crate::view::layout_json();
+    crate::wasm::port::add_records(&mut layout);
+    let slots = layout["records"]["setStarUnlocks"]
+        .as_array()
+        .unwrap()
+        .clone();
+    assert_eq!(slots, ["status", "delta", "value"]);
+    let mut e = engine(GameMode::Classic);
+    assert!(e.sim.star_unlocks());
+    assert_eq!(e.port_set_star_unlocks(false), vec![1.0, 0.0, 0.0]);
+    assert!(!e.sim.star_unlocks());
+    assert!(e.sim.is_unlocked(crate::facilities::Kind::HotelSuite));
+    e.sim.tick(60.0);
+    assert_eq!(
+        e.port_set_star_unlocks(true),
+        vec![1.0, 0.0, 1.0],
+        "taken after the first step too"
+    );
+    assert!(e.sim.star_unlocks());
+    assert!(!e.sim.is_unlocked(crate::facilities::Kind::HotelSuite));
+}

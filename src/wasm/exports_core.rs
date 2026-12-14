@@ -189,15 +189,15 @@ impl Engine {
     pub fn set_emergencies(&mut self, on: bool) -> Vec<f64> {
         self.port_set_emergencies(on)
     }
-    /// `starGates()`: whether a kind waits for its star rating before it
+    /// `starUnlocks()`: whether a kind waits for its star rating before it
     /// may be built.
-    #[wasm_bindgen(js_name = starGates)]
-    pub fn star_gates(&self) -> bool {
-        self.sim.star_gates()
+    #[wasm_bindgen(js_name = starUnlocks)]
+    pub fn star_unlocks(&self) -> bool {
+        self.sim.star_unlocks()
     }
-    /// `setStarGates(on)`: turns the star gates on or off.
-    #[wasm_bindgen(js_name = setStarGates)]
-    pub fn set_star_gates(&mut self, on: bool) -> Vec<f64> {
-        self.port_set_star_gates(on)
+    /// `setStarUnlocks(on)`: turns the star unlocks on or off.
+    #[wasm_bindgen(js_name = setStarUnlocks)]
+    pub fn set_star_unlocks(&mut self, on: bool) -> Vec<f64> {
+        self.port_set_star_unlocks(on)
     }
 }

@@ -223,3 +223,32 @@ fn the_rating_is_refused_outside_one_to_five_and_once_the_clock_has_run() {
     assert_eq!(sim.star, 1);
     assert!(StartStarRefusal::OutOfRange.reason().contains("1 to 5"));
 }
+
+#[test]
+fn the_rating_is_never_lowered() {
+    // Set twice in the window: the second, lower call is refused.
+    let mut sim = Simulation::new_game(7, GameMode::Modern);
+    sim.start_star(5).unwrap();
+    assert_eq!(sim.start_star(3), Err(StartStarRefusal::BelowCurrent));
+    assert_eq!(sim.star, 5);
+    assert!(
+        sim.vip_favorable,
+        "the VIP visit stays with the rating it came with"
+    );
+    assert_eq!(sim.start_star(5), Ok(()), "its own rating is fine");
+
+    // A loaded five-star tower opens with the window open, and keeps its stars.
+    let mut loaded = deserialize(&sim.serialize()).unwrap();
+    assert!(loaded.before_hour_zero());
+    assert_eq!(loaded.start_star(1), Err(StartStarRefusal::BelowCurrent));
+    assert_eq!(loaded.star, 5);
+
+    // A TOWER is above every starting rating.
+    let mut tower = Simulation::new_game(7, GameMode::Classic);
+    tower.star = 6;
+    assert_eq!(tower.start_star(5), Err(StartStarRefusal::BelowCurrent));
+    assert_eq!(tower.star, 6);
+    assert!(StartStarRefusal::BelowCurrent
+        .reason()
+        .contains("not lower"));
+}

@@ -201,8 +201,8 @@ pub struct Simulation {
     /// ([`Simulation::set_emergencies`]). Only a Modern tower can turn it off.
     pub(crate) emergencies: bool,
     /// Whether a kind waits for its star rating before it may be built
-    /// ([`Simulation::set_star_gates`]).
-    pub(crate) star_gates: bool,
+    /// ([`Simulation::set_star_unlocks`]).
+    pub(crate) star_unlocks: bool,
     /// Whether the tower was started before saves carried a build stamp. The
     /// web game shows these towers a founder badge.
     pub founder: bool,
@@ -353,7 +353,7 @@ impl Simulation {
                 true
             },
             emergencies: true,
-            star_gates: true,
+            star_unlocks: true,
             founder: false,
             creative: false,
             clock: Clock::new(0.0, resolve_calendar(mode, modern_calendar)),

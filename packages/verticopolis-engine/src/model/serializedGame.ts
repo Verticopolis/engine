@@ -50,10 +50,10 @@ export interface SerializedGame {
    *  threats off; absent while they are on, so every older save loads with them
    *  on. Ignored for Classic (always on). */
   emergencies?: boolean;
-  /** `false` when a host turned the star gates off, so every kind may be built
+  /** `false` when a host turned the star unlocks off, so every kind may be built
    *  from the start; absent while they are on, so every older save loads with
    *  them on. */
-  starGates?: boolean;
+  starUnlocks?: boolean;
   /** Balance entering the current quarter (snapshotted at each quarter rollover
    *  before rent is collected), so the TDT exporter can write the header's
    *  `lastQuarterMoney` (0x10). `serialize()` always writes it (0 on a fresh
