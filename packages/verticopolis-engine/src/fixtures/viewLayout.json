@@ -1,5 +1,5 @@
 {
-  "version": 37,
+  "version": 38,
   "header": {
     "minutes": 0,
     "towerRevision": 1,
@@ -401,6 +401,11 @@
       "status",
       "delta",
       "cost"
+    ],
+    "startBalance": [
+      "status",
+      "delta",
+      "balance"
     ],
     "quoteBuild": [
       "ok",

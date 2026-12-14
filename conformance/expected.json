@@ -617,6 +617,19 @@
       {"label":"three-stars","state":"bc59f6c38bba1e7a","crowd":"ffb3ca61e8eeddae","events":"4f53cda18c2baa0c"},
       {"label":"final","state":"0c4854cc4fa2936f","crowd":"589c486c18b4f23f","events":"4f53cda18c2baa0c"}
     ],
+    "start-balance-classic": [
+      {"label":"start","state":"0b3e96f2f154afd8","crowd":"b61bef4587f17939","events":"4f53cda18c2baa0c"},
+      {"label":"balance-set","state":"cf0490102b566934","crowd":"b61bef4587f17939","events":"4f53cda18c2baa0c"},
+      {"label":"one-day","state":"8daf2871ca86c2f2","crowd":"8cbe99c2cf248f6d","events":"1e21fb2f9a0219c8"},
+      {"label":"broke-for-a-day","state":"194a2cd83bf4a6a5","crowd":"272524fa770117f8","events":"4f53cda18c2baa0c"},
+      {"label":"final","state":"194a2cd83bf4a6a5","crowd":"272524fa770117f8","events":"4f53cda18c2baa0c"}
+    ],
+    "start-balance-modern": [
+      {"label":"start","state":"be68bbadc52396cb","crowd":"6c27e861417a9c67","events":"d07137320bf02bb4"},
+      {"label":"lobby-built","state":"9248dafe2b678456","crowd":"6c27e861417a9c67","events":"3011ba58ed4bb2dd"},
+      {"label":"one-day","state":"77089f430df36e32","crowd":"6c27e861417a9c67","events":"4f53cda18c2baa0c"},
+      {"label":"final","state":"77089f430df36e32","crowd":"6c27e861417a9c67","events":"4f53cda18c2baa0c"}
+    ],
     "starter-classic": [
       {"label":"start","state":"55800d6aacc6a4a5","crowd":"ffab01a633931504","events":"61704aba4769df8d"},
       {"label":"built","state":"577ab3c01bb87660","crowd":"ffab01a633931504","events":"ca3dc6b0b091ef07"},

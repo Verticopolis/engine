@@ -19,6 +19,22 @@ pub(super) fn apply(sim: &mut Simulation, c: &Command, i: usize) -> Result<(), R
     };
     match c {
         Command::SetMoney { amount } => sim.money = *amount,
+        Command::StartBalance {
+            amount,
+            expect_fail,
+            reason,
+        } => {
+            let r = sim.start_balance(*amount);
+            let got = r.err().map(crate::setup::SetupRefusal::reason);
+            expect_outcome(
+                r.is_ok(),
+                got.as_deref(),
+                expect_fail,
+                reason,
+                "startBalance",
+            )
+            .map_err(failed)?;
+        }
         Command::Build {
             kind,
             floor,

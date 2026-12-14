@@ -93,6 +93,11 @@ const AT: [(&str, &str); 2] = [("floor", "int"), ("x", "int")];
 fn op_spec(op: &str) -> Option<&'static [(&'static str, &'static str)]> {
     Some(match op {
         "setMoney" => &[("amount", "num")],
+        "startBalance" => &[
+            ("amount", "num"),
+            ("expectFail", "bool?"),
+            ("reason", "str?"),
+        ],
         "build" => &[
             ("kind", "place"),
             ("floor", "int"),

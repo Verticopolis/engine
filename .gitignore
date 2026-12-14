@@ -5,3 +5,4 @@
 node_modules/
 # Personal BMAD overrides (each skill reads _bmad/custom/<skill>.user.toml).
 _bmad/custom/*.user.toml
+/target-*/

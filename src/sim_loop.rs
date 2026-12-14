@@ -71,6 +71,7 @@ impl Simulation {
     /// One simulation step. An open undo gesture is paused around it, so
     /// what time does to the tower is never part of an undo step.
     pub fn advance_step(&mut self, dt_minutes: f64) {
+        self.clock_ran = true;
         let paused = self.pause_undo_journal();
         self.advance_step_inner(dt_minutes);
         self.resume_undo_journal(paused);

@@ -51,11 +51,11 @@ pub use json::{catalog_digest, catalog_json, catalog_value};
 #[doc(hidden)]
 pub use lock::{lock_view, LOCK_FOOTPRINT_EXEMPT};
 pub use noise::NoiseEntry;
-pub use rules::{ElevatorScheduleRule, Rules, SkyBridgeRule};
+pub use rules::{ElevatorScheduleRule, Rules, SkyBridgeRule, StartBalanceRule};
 
 /// The version of the catalog's shape. It moves when a field is added,
 /// renamed or removed, so a frontend can refuse a shape it does not know.
-pub const CATALOG_VERSION: u32 = 28;
+pub const CATALOG_VERSION: u32 = 29;
 
 /// Every price, size and build rule of one mode.
 #[derive(Clone, Debug, PartialEq, Serialize)]
@@ -130,6 +130,9 @@ pub struct MetroTrain {
 pub struct Economy {
     /// The treasury a new tower starts with.
     pub starting_money: f64,
+    /// The balance a host may give a tower before hour zero
+    /// ([`crate::setup`]): a multiple of the step within these bounds.
+    pub start_balance: StartBalanceRule,
     /// The price of one more elevator car on a shaft (`add_car` charges it).
     pub add_car_cost: f64,
     /// What `remove_car` refunds for one car.

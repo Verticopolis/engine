@@ -385,6 +385,9 @@ mod port_emergency;
 #[path = "wasm_port_life.rs"]
 mod port_life;
 
+#[path = "wasm_port_setup.rs"]
+mod port_setup;
+
 #[path = "wasm_port_panels.rs"]
 mod port_panels;
 

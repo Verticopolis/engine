@@ -129,3 +129,16 @@ pub struct ElevatorScheduleRule {
     /// departure, in seconds.
     pub floor_departure_default: f64,
 }
+
+/// The bounds [`crate::sim::Simulation::start_balance`] keeps a starting
+/// balance to, the same in both modes.
+#[derive(Clone, Debug, PartialEq, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct StartBalanceRule {
+    /// The smallest balance it takes.
+    pub min: f64,
+    /// The largest balance it takes.
+    pub max: f64,
+    /// The step it moves in: every balance it takes is a multiple of it.
+    pub step: f64,
+}

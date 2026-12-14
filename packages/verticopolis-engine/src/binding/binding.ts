@@ -225,6 +225,9 @@ export const INSTANCE_METHODS = [
   // The tower's switch for random fires and bomb threats (#160).
   "emergencies",
   "setEmergencies",
+  // Setup before hour zero (#176).
+  "startBalance",
+  "beforeHourZero",
   // The read-only Auto-tune proposal (#1550).
   "autoTuneProposal",
   "scheduleFacts",

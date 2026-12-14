@@ -208,6 +208,10 @@ export function wasmEngine(handle: WasmEngine): ScenarioEngine {
     bombThreat: () => live().bombThreat(),
     evaluateStar: () => live().evaluateStar(),
     callExterminator: () => outcome(live().callExterminator()),
+    startBalance: (amount) => {
+      const ok = live().startBalance(amount)[0] === 1;
+      return ok ? { ok } : { ok, reason: live().lastReason() ?? undefined };
+    },
     autoBridge: () => live().autoBridge(),
     toggleAutoBridge: () => live().toggleAutoBridge(),
     setEmergencies: (on) => {

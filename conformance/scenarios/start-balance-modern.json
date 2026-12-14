@@ -1,0 +1,48 @@
+{
+  "id": "start-balance-modern",
+  "description": "A new Modern game is given a starting balance before hour zero (#176): an amount past the ceiling is refused, a small balance on the $1,000 step is taken, a lobby row is built from it, and a day of play runs; once the clock has run, a second balance is refused and changes nothing.",
+  "start": {
+    "newGame": {
+      "seed": 1760,
+      "mode": "modern"
+    }
+  },
+  "commands": [
+    {
+      "op": "startBalance",
+      "amount": 100001000,
+      "expectFail": true,
+      "reason": "A starting balance is a multiple of $1,000 from $0 to $100,000,000."
+    },
+    {
+      "op": "startBalance",
+      "amount": 250000
+    },
+    {
+      "op": "buildRow",
+      "kind": "lobby",
+      "floor": 1,
+      "from": 167,
+      "to": 206
+    },
+    {
+      "op": "checkpoint",
+      "label": "lobby-built"
+    },
+    {
+      "op": "tick",
+      "dt": 60,
+      "times": 24
+    },
+    {
+      "op": "startBalance",
+      "amount": 250000,
+      "expectFail": true,
+      "reason": "The clock has run since this tower was opened. A tower is set up before its first step of play."
+    },
+    {
+      "op": "checkpoint",
+      "label": "one-day"
+    }
+  ]
+}
