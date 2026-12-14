@@ -17,24 +17,15 @@ pub(super) fn apply(sim: &mut Simulation, c: &Command, i: usize) -> Result<(), R
             what: format!("unknown kind {k}"),
         })
     };
+    if let Some(set_up) = super::apply_setup::apply_setup(sim, c) {
+        return set_up.map_err(failed);
+    }
     match c {
         Command::SetMoney { amount } => sim.money = *amount,
-        Command::StartBalance {
-            amount,
-            expect_fail,
-            reason,
-        } => {
-            let r = sim.start_balance(*amount);
-            let got = r.err().map(crate::setup::SetupRefusal::reason);
-            expect_outcome(
-                r.is_ok(),
-                got.as_deref(),
-                expect_fail,
-                reason,
-                "startBalance",
-            )
-            .map_err(failed)?;
-        }
+        // Run above, with the other setup commands.
+        Command::StartBalance { .. }
+        | Command::StartStar { .. }
+        | Command::SetStarUnlocks { .. } => {}
         Command::Build {
             kind,
             floor,

@@ -212,11 +212,19 @@ export function wasmEngine(handle: WasmEngine): ScenarioEngine {
       const ok = live().startBalance(amount)[0] === 1;
       return ok ? { ok } : { ok, reason: live().lastReason() ?? undefined };
     },
+    startStar: (star) => {
+      const ok = live().startStar(star)[0] === 1;
+      return ok ? { ok } : { ok, reason: live().lastReason() ?? undefined };
+    },
     autoBridge: () => live().autoBridge(),
     toggleAutoBridge: () => live().toggleAutoBridge(),
     setEmergencies: (on) => {
       live().setEmergencies(on);
       return live().emergencies();
+    },
+    setStarUnlocks: (on) => {
+      live().setStarUnlocks(on);
+      return live().starUnlocks();
     },
     resizeTransport: (id, bottom, top) => outcome(live().resizeTransport(id, bottom, top)),
     clearStops: (id) => live().clearStops(i32(id, "id")),

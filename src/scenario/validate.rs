@@ -98,6 +98,7 @@ fn op_spec(op: &str) -> Option<&'static [(&'static str, &'static str)]> {
             ("expectFail", "bool?"),
             ("reason", "str?"),
         ],
+        "startStar" => &[("star", "int"), ("expectFail", "bool?"), ("reason", "str?")],
         "build" => &[
             ("kind", "place"),
             ("floor", "int"),
@@ -187,7 +188,7 @@ fn op_spec(op: &str) -> Option<&'static [(&'static str, &'static str)]> {
         ],
         "callExterminator" => &[("expectFail", "bool?"), ("reason", "str?")],
         "resolveChoice" => &[("accept", "bool"), ("kind", "choice?")],
-        "setEmergencies" => &[("on", "bool")],
+        "setEmergencies" | "setStarUnlocks" => &[("on", "bool")],
         "setSchedule" => &[
             ("floor", "int"),
             ("x", "int"),

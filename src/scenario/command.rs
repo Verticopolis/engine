@@ -38,6 +38,13 @@ pub enum Command {
         expect_fail: Option<bool>,
         reason: Option<String>,
     },
+    #[serde(rename = "startStar")]
+    StartStar {
+        star: i64,
+        #[serde(rename = "expectFail")]
+        expect_fail: Option<bool>,
+        reason: Option<String>,
+    },
     #[serde(rename = "build")]
     Build {
         kind: String,
@@ -166,6 +173,8 @@ pub enum Command {
     ToggleAutoBridge,
     #[serde(rename = "setEmergencies")]
     SetEmergencies { on: bool },
+    #[serde(rename = "setStarUnlocks")]
+    SetStarUnlocks { on: bool },
     #[serde(rename = "setFilmPolicy")]
     SetFilmPolicy { floor: i64, x: i64, policy: String },
     #[serde(rename = "rerollSubtype")]

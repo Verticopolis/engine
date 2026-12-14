@@ -33,6 +33,7 @@ export interface At {
 export type Command =
   | { op: "setMoney"; amount: number }
   | { op: "startBalance"; amount: number; expectFail?: boolean; reason?: string }
+  | { op: "startStar"; star: number; expectFail?: boolean; reason?: string }
   | { op: "build"; kind: FacilityKind; floor: number; x: number; expectFail?: boolean; reason?: string }
   | { op: "buildRow"; kind: FacilityKind; floor: number; from: number; to: number }
   | {
@@ -53,6 +54,7 @@ export type Command =
   | { op: "resolveChoice"; accept: boolean; kind?: "fireRescue" | "bombThreat" }
   | { op: "toggleAutoBridge" }
   | { op: "setEmergencies"; on: boolean }
+  | { op: "setStarUnlocks"; on: boolean }
   | ({ op: "setFilmPolicy"; policy: FilmPolicy } & At)
   | ({ op: "rerollSubtype" } & At)
   | { op: "applyRentBatch"; kind: FacilityKind; target: number | "default" | "noRate"; onlyDefaultPriced?: boolean }
@@ -84,6 +86,7 @@ const AT = { floor: "int", x: "int" } as const;
 const OPS: Record<Command["op"], Spec> = {
   setMoney: { amount: "num" },
   startBalance: { amount: "num", expectFail: "bool?", reason: "str?" },
+  startStar: { star: "int", expectFail: "bool?", reason: "str?" },
   build: { kind: "place", floor: "int", x: "int", expectFail: "bool?", reason: "str?" },
   buildRow: { kind: "place", floor: "int", from: "int", to: "int" },
   buildTransport: { kind: "shaft", x: "int", bottom: "int", top: "int", expectFail: "bool?", reason: "str?" },
@@ -96,6 +99,7 @@ const OPS: Record<Command["op"], Spec> = {
   resolveChoice: { accept: "bool", kind: "choice?" },
   toggleAutoBridge: {},
   setEmergencies: { on: "bool" },
+  setStarUnlocks: { on: "bool" },
   setFilmPolicy: { ...AT, policy: "policy" },
   rerollSubtype: AT,
   applyRentBatch: { kind: "place", target: "target", onlyDefaultPriced: "bool?" },
@@ -150,6 +154,8 @@ export interface ScenarioEngine extends ChargeEngine {
   setMoney(amount: number): void;
   /** The starting balance before hour zero (#176), refused once the clock has run. */
   startBalance(amount: number): Outcome;
+  /** The starting star rating before hour zero, refused once the clock has run. */
+  startStar(star: number): Outcome;
   build(kind: FacilityKind, floor: number, x: number): Outcome;
   buildTransport(kind: FacilityKind, x: number, bottom: number, top: number): Outcome;
   /** The floor and lobby brush in one call: how many tiles it laid, and the
@@ -174,6 +180,8 @@ export interface ScenarioEngine extends ChargeEngine {
   toggleAutoBridge(): boolean;
   /** The emergencies switch after the change (Classic keeps them on). */
   setEmergencies(on: boolean): boolean;
+  /** The star unlocks after the change. */
+  setStarUnlocks(on: boolean): boolean;
   resizeTransport(id: number, bottom: number, top: number): Outcome;
   clearStops(id: number): boolean;
   setStop(id: number, floor: number, stop: boolean): boolean;
@@ -289,6 +297,9 @@ function apply(
       // A Modern control, like the bridging toggle: the switch must take.
       expectOk(e.setEmergencies(c.on) === c.on, false, "setEmergencies", "emergencies are not toggleable in this mode");
       break;
+    case "setStarUnlocks":
+      expectOk(e.setStarUnlocks(c.on) === c.on, false, "setStarUnlocks", "the star unlocks did not change");
+      break;
     case "resizeTransport": {
       const r = e.resizeTransport(transportAt(e, c).id, c.bottom, c.top);
       expectOutcome(r, c, `resizeTransport @ ${c.floor},${c.x} to ${c.bottom}-${c.top}`);
@@ -343,6 +354,9 @@ function apply(
     }
     case "startBalance":
       expectOutcome(e.startBalance(c.amount), c, "startBalance");
+      break;
+    case "startStar":
+      expectOutcome(e.startStar(c.star), c, "startStar");
       break;
     case "callExterminator": {
       const r = e.callExterminator();

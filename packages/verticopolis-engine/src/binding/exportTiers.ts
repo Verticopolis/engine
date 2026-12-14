@@ -212,7 +212,11 @@ export const BINDING_EXPORT_TIERS = {
   setEmergencies: T1,
   // Tier 1, a host setting made before the tower's first step of play.
   startBalance: T1,
+  startStar: T1,
   beforeHourZero: T2,
+  starUnlocks: T2,
+  // Tier 1, a host setting made on the player's behalf, as free building is.
+  setStarUnlocks: T1,
   statsStrip: T2,
   hotspot: T2,
   onboarding: T2,

@@ -1,5 +1,5 @@
 {
-  "version": 38,
+  "version": 39,
   "header": {
     "minutes": 0,
     "towerRevision": 1,
@@ -406,6 +406,16 @@
       "status",
       "delta",
       "balance"
+    ],
+    "startStar": [
+      "status",
+      "delta",
+      "star"
+    ],
+    "setStarUnlocks": [
+      "status",
+      "delta",
+      "value"
     ],
     "quoteBuild": [
       "ok",

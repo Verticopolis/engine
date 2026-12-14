@@ -1,0 +1,48 @@
+{
+  "id": "start-star-modern",
+  "description": "A new Modern game is set to four stars before hour zero: six stars is refused, four is taken and brings the favorable VIP visit a tower at that rating has had, and a day of play runs; once the clock has run, a second rating is refused and changes nothing.",
+  "start": {
+    "newGame": {
+      "seed": 1762,
+      "mode": "modern"
+    }
+  },
+  "commands": [
+    {
+      "op": "startStar",
+      "star": 6,
+      "expectFail": true,
+      "reason": "A starting rating is from 1 to 5 stars."
+    },
+    {
+      "op": "startStar",
+      "star": 4
+    },
+    {
+      "op": "buildRow",
+      "kind": "lobby",
+      "floor": 1,
+      "from": 167,
+      "to": 206
+    },
+    {
+      "op": "checkpoint",
+      "label": "four-stars"
+    },
+    {
+      "op": "tick",
+      "dt": 60,
+      "times": 24
+    },
+    {
+      "op": "startStar",
+      "star": 2,
+      "expectFail": true,
+      "reason": "The clock has run since this tower was opened. A tower is set up before its first step of play."
+    },
+    {
+      "op": "checkpoint",
+      "label": "one-day"
+    }
+  ]
+}

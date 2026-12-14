@@ -225,6 +225,10 @@ export const INSTANCE_METHODS = [
   // The tower's switch for random fires and bomb threats (#160).
   "emergencies",
   "setEmergencies",
+  // The tower's star unlocks, for a tower a host offers with every room open.
+  "starUnlocks",
+  "setStarUnlocks",
+  "startStar",
   // Setup before hour zero (#176).
   "startBalance",
   "beforeHourZero",
