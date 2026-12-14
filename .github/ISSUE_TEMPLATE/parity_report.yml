@@ -1,6 +1,7 @@
 name: 🏙️ SimTower parity report
 description: Verticopolis behaves differently from the 1994 original SimTower.
 labels: ["parity", "classic", "needs-triage"]
+type: Bug
 body:
   - type: markdown
     attributes:

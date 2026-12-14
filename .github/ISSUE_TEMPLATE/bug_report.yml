@@ -1,6 +1,7 @@
 name: 🐛 Bug report
 description: The simulation gets a rule, a number, a save or an API call wrong, or the engine crashes.
 labels: ["bug", "needs-triage"]
+type: Bug
 body:
   - type: markdown
     attributes:
