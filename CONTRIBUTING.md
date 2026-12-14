@@ -78,6 +78,14 @@ locked tag has moved upstream.
   points at a different repository: stop and find out why.
 - **A tag that moved upstream** fails the check. Read the action's history
   first, then run `gh actions-lock --relock`.
+- **A new third-party action needs the organization's OK first.** Workflows
+  in the Verticopolis organization may use actions from GitHub (`actions/*`,
+  `github/*`), from Verticopolis itself, and an allow-list in the
+  organization's Actions settings (now `Swatinem/rust-cache`,
+  `taiki-e/install-action` and `rust-lang/crates-io-auth-action`). A run that
+  calls any other action fails to start. Ask the owner to add it before the
+  pull request that uses it, as `owner/repo@*`: the policy checks the locked
+  commit, so an entry pinned to a tag never matches.
 - **Same-repository actions** are called as `$/.github/actions/<name>`: the
   runner takes them from the workflow's own commit, so the lockfile covers
   the actions they use (`engine-wasm` uses three). A new call to one of them
