@@ -7,8 +7,10 @@
  * scripts/pack-engine.sh packs them into the npm package (the tooling build
  * under tooling/).
  * Each is `cargo rustc` for wasm32 as a cdylib, `wasm-bindgen`
- * for the JavaScript glue, and a package.json marking the output CommonJS (the
- * repository is ESM, and wasm-bindgen's Node target emits `require`). For the
+ * for the JavaScript glue (with the text argument check from
+ * packages/verticopolis-engine/src/host/glueStrings.ts), and a package.json
+ * marking the output CommonJS (the repository is ESM, and wasm-bindgen's Node
+ * target emits `require`). For the
  * engine, the build also writes the gameplay event types and the bridge's
  * rules (wasm/pkg-events/gameplayEvents.d.ts and gameplayEventRules.ts)
  * from src/gameplay/catalog.json, for the packages to carry.
@@ -35,6 +37,7 @@ import {
   parseBuildMetadata,
   stampBuildSection,
 } from "../packages/verticopolis-engine/src/host/buildSection.ts";
+import { refuseNonStringText } from "../packages/verticopolis-engine/src/host/glueStrings.ts";
 import { cargoPackage } from "../tools/cargoManifest.ts";
 import {
   ENGINE_BUILD_RECORD,
@@ -180,6 +183,11 @@ function stamp(file: string): void {
   if (back.state !== "ok" || back.sourceHash !== sources)
     throw new Error(`${file} does not carry the ${BUILD_SECTION} section after stamping`);
 }
+/** Put the string check in the glue at `file` (`host/glueStrings.ts`, #192),
+ *  before anything records the glue's digest. */
+function checkTextArguments(file: string): void {
+  writeFileSync(file, refuseNonStringText(readFileSync(file, "utf8"), file));
+}
 /** The Node target into `dir` (under wasm/), marked CommonJS (the
  *  repository is ESM, and wasm-bindgen's Node target emits `require`). */
 function nodePackage(dir: string): void {
@@ -189,6 +197,7 @@ function nodePackage(dir: string): void {
   for (const f of [`${target.lib}.js`, `${target.lib}_bg.wasm`]) {
     if (!existsSync(resolve(out, dir, f))) throw new Error(`wasm-bindgen did not write wasm/${dir}/${f}`);
   }
+  checkTextArguments(resolve(out, dir, `${target.lib}.js`));
   if (which === "engine") stamp(resolve(out, dir, `${target.lib}_bg.wasm`));
 }
 /**
@@ -204,6 +213,7 @@ function webPackage(web: string, label: string, record: ReturnType<typeof engine
   for (const f of [ENGINE_GLUE, ENGINE_WASM]) {
     if (!existsSync(resolve(web, f))) throw new Error(`wasm-bindgen did not write ${label}/${f}`);
   }
+  checkTextArguments(resolve(web, ENGINE_GLUE));
   // The web target's own declaration is not needed next to the served files.
   rmSync(resolve(web, "verticopolis_engine.d.ts"), { force: true });
   rmSync(resolve(web, "verticopolis_engine_bg.wasm.d.ts"), { force: true });

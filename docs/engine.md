@@ -232,6 +232,16 @@ generated TypeScript sees as `number`. Beside the class, the free function
 `catalog(mode)` returns the catalog (below) as canonical JSON.
 Nothing in the binding simulates anything.
 
+A text argument must be a string (or null, where the text may be left out).
+Anything else (a number, a boolean, an object) is refused with a
+`TypeError` before it reaches the module's memory, and the instance keeps
+working (#192). wasm-bindgen's release glue has no such check, so
+`wasm:build` puts it in (`refuseNonStringText` in
+`packages/verticopolis-engine/src/host/glueStrings.ts`), and the build stops
+if the glue no longer has the helper it goes in. A frontend that runs
+wasm-bindgen on its own module built on the crate runs the same function on
+that glue (`@verticopolis/engine/host/glueStrings`).
+
 `wasm:build` runs only on the release `rust-version` names, at `.0`
 (1.97.0 today), because the package's `THIRD-PARTY.json` attributes the
 standard library that release links (#955). On another toolchain, install
