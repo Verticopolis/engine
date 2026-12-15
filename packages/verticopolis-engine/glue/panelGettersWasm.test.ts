@@ -45,6 +45,8 @@ const TOWER_STATS_KEYS = [
   "money",
   "occupiedHotel",
   "occupiedOffices",
+  "occupiedSuites",
+  "occupiedTwinRooms",
   "offices",
   "parkingSpaces",
   "population",

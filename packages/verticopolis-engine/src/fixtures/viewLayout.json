@@ -1,5 +1,5 @@
 {
-  "version": 39,
+  "version": 40,
   "header": {
     "minutes": 0,
     "towerRevision": 1,
@@ -494,7 +494,9 @@
       "basements",
       "elevators",
       "transports",
-      "fires"
+      "fires",
+      "occupiedTwinRooms",
+      "occupiedSuites"
     ],
     "heatCell": [
       "floor",
