@@ -19,6 +19,17 @@ raised the version, so they are documentation only.
 There is no entry for 0.17.0, which only
 existed as a step inside a stacked branch.
 
+## 1.74.0 (2026-12-16)
+
+- **minor**: a binding call that takes text now refuses a value that is not a string
+  (a number, a boolean, an object, a `String` object) with a `TypeError`
+  before it reaches the module's memory, and the instance keeps working. It
+  used to trap with "memory access out of bounds" and leave the instance
+  unusable (#192).
+- **minor**: `refuseNonStringText(glue, file)` in `@verticopolis/engine/host/glueStrings`
+  puts the same check into glue a frontend's own wasm-bindgen run writes, for
+  a frontend that builds its own module on the crate.
+
 ## 1.73.0 (2026-12-14)
 
 - **minor**: a per-tower switch for the star unlocks: `Simulation::set_star_unlocks` and `Simulation::star_unlocks`, and the binding's `setStarUnlocks(on)` and `starUnlocks()`. On by default. Off, in either mode, every kind the mode offers may be built whatever the star rating, and the Sky Bridge ignores its star bar, while the funds stay real and the stars still count for everything else. A free-build tower unlocks every kind either way. The save writes `"starUnlocks": false` while they are off and nothing while they are on, so every older save loads with them on and saves made with them on are unchanged.
