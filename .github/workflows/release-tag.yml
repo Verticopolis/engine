@@ -93,7 +93,7 @@ jobs:
       # cache the test runs already filled for this engine source.
       - name: Use Node.js (from .nvmrc)
         if: ${{ steps.versions.outputs.changed == 'true' }}
-        uses: actions/setup-node@v7.1.0
+        uses: actions/setup-node@v7.2.0
         with:
           node-version-file: ".nvmrc"
           cache: "npm"
