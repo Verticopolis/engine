@@ -136,7 +136,9 @@ hold.
   amount moved. An argument of the wrong shape (a fractional id, an unknown
   end or method) is refused, never rounded into a different request. Loading
   and file calls (`fromVctower`, `importTdt`, an unknown mode) throw a
-  JavaScript `Error` whose message is readable by a player.
+  JavaScript `Error` whose message is readable by a player. A call that takes
+  text throws a `TypeError` when it is given something other than a string
+  (a number, a boolean, an object), and the engine keeps working.
 - **The engine does no I/O.** It reads no file, clock, network or console. You
   pass in time (`tick`), files (as text or bytes) and timestamps, and you get
   bytes back to store wherever you like.
@@ -268,7 +270,7 @@ what it uses and bundles nothing else.
 | `catalog/*` | Types for the reference data `catalog(mode)` returns. |
 | `binding/*` | The typed binding (`WasmEngine`) and the tier every binding export belongs to. |
 | `port/*` | The engine port: commands, reads, cards, events, and `port/frameReader`, which reads one frame (clock, crowd, tower, effects, render queries) from the port with nothing but the engine, and `port/commandLog`, which records the calls that change a game and replays them to the same `stateDigest()` and `crowdDigest()` (see [Command logs](https://github.com/Verticopolis/engine/blob/main/docs/engine.md#command-logs)). |
-| `host/*` | Loading and checking an engine package: `loadEngineModule` checks the package identity it expects, and `loadEngineUnchecked` is the explicit path for local development. |
+| `host/*` | Loading and checking an engine package: `loadEngineModule` checks the package identity it expects, and `loadEngineUnchecked` is the explicit path for local development. `host/glueStrings` exports `refuseNonStringText(glue, file)`, which puts the same text check into glue your own wasm-bindgen run writes, for a frontend that builds its own module on the crate. |
 | `testing/*` | Test helpers: `mockPort(vi, answers)` builds a port of spies from your test runner's spy factory, and `catalogFor(mode)` reads the catalog fixtures. |
 | `fixtures/*.json` | The catalog of each mode and a fresh engine's view layout, written from the engine itself. |
 | `events/gameplayCatalog`, `events/gameplayEventRules` | The gameplay event catalog's checker and the rules it checks against; `events/gameplayEvents` holds the event types. |

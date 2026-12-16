@@ -186,7 +186,7 @@ The crate has no default features.
 | Feature | What it adds |
 | --- | --- |
 | `conformance` | The harness that replays the conformance suite (`scenario`, `suite`, the `.TDT` referee) and the command-line tools. It reads the suite's files, so a host turns it on only to prove conformance. |
-| `wasm` | The JavaScript binding, for a `wasm32-unknown-unknown` build through wasm-bindgen. A native host leaves it off. |
+| `wasm` | The JavaScript binding, for a `wasm32-unknown-unknown` build through wasm-bindgen. A native host leaves it off. A host that runs wasm-bindgen itself passes the glue it writes through `refuseNonStringText` from `@verticopolis/engine/host/glueStrings`, so a text argument that is not a string throws instead of trapping the module. |
 | `tooling` | The binding's test and tooling calls (raw edits that skip the game's charges, scripted events, seeding), on top of `wasm`. The web game's tests and tooling build it; the game it ships and the npm package's player build leave it off (the npm package carries the tooling build separately, as `tooling/`). A host leaves it off. |
 
 ## Saves
