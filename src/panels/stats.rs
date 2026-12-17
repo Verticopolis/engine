@@ -19,7 +19,9 @@ use crate::tower::UnitState;
 
 /// The HUD strip's counters, in the order [`Simulation::tower_stats_record`]
 /// gives them; the view layout names them for the port's readers.
-pub const TOWER_STATS: [&str; 20] = [
+/// `occupiedTwinRooms` and `occupiedSuites` split `occupiedHotel` by room
+/// kind (the rest are Single Rooms), so a host can count let rooms by size.
+pub const TOWER_STATS: [&str; 22] = [
     "population",
     "parkingSpaces",
     "money",
@@ -40,6 +42,8 @@ pub const TOWER_STATS: [&str; 20] = [
     "elevators",
     "transports",
     "fires",
+    "occupiedTwinRooms",
+    "occupiedSuites",
 ];
 
 #[doc(hidden)]
@@ -66,6 +70,7 @@ impl Simulation {
     pub fn tower_stats_record(&self) -> [f64; TOWER_STATS.len()] {
         let (mut offices, mut occupied_offices, mut condos, mut sold_condos) = (0, 0, 0, 0);
         let (mut hotel_rooms, mut occupied_hotel, mut dirty) = (0, 0, 0);
+        let (mut occupied_twins, mut occupied_suites) = (0, 0);
         let (mut shops, mut restaurants, mut vacant, mut vacant_no_rate) = (0, 0, 0, 0);
         let mut parking_spaces = 0;
         for u in self.tower.room_units() {
@@ -92,6 +97,11 @@ impl Simulation {
                     hotel_rooms += 1;
                     if u.state == UnitState::Asleep {
                         occupied_hotel += 1;
+                        match u.kind {
+                            Kind::HotelDouble => occupied_twins += 1,
+                            Kind::HotelSuite => occupied_suites += 1,
+                            _ => {}
+                        }
                     }
                     if u.state == UnitState::Dirty {
                         dirty += 1;
@@ -130,6 +140,8 @@ impl Simulation {
             elevators as f64,
             self.tower.transports.len() as f64,
             self.events.count() as f64,
+            f64::from(occupied_twins),
+            f64::from(occupied_suites),
         ]
     }
 

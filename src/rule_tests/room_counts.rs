@@ -17,7 +17,7 @@ use super::fixture_save;
 const STEPS: usize = 900;
 
 /// The counts the walk checks, by their names in [`TOWER_STATS`].
-const COUNTED: [&str; 13] = [
+const COUNTED: [&str; 15] = [
     "population",
     "parkingSpaces",
     "offices",
@@ -31,6 +31,8 @@ const COUNTED: [&str; 13] = [
     "restaurants",
     "vacant",
     "vacantNoRate",
+    "occupiedTwinRooms",
+    "occupiedSuites",
 ];
 
 /// The counts as a walk over every unit, structural tiles included, with
@@ -62,6 +64,12 @@ fn walked(sim: &Simulation) -> [f64; COUNTED.len()] {
                 add("hotelRooms");
                 if u.state == UnitState::Asleep {
                     add("occupiedHotel");
+                    if u.kind == Kind::HotelDouble {
+                        add("occupiedTwinRooms");
+                    }
+                    if u.kind == Kind::HotelSuite {
+                        add("occupiedSuites");
+                    }
                 }
                 if u.state == UnitState::Dirty {
                     add("dirty");
@@ -192,6 +200,8 @@ fn the_hud_counts_match_a_walk_over_every_unit_after_every_step_and_command() {
         "vacantNoRate",
         "soldCondos",
         "occupiedHotel",
+        "occupiedTwinRooms",
+        "occupiedSuites",
         "dirty",
     ] {
         let k = COUNTED.iter().position(|n| *n == name).unwrap();

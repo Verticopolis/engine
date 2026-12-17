@@ -36,6 +36,10 @@ export interface TowerStats {
   readonly elevators: number;
   readonly transports: number;
   readonly fires: number;
+  /** The let rooms of `occupiedHotel` that are Twin Rooms. */
+  readonly occupiedTwinRooms: number;
+  /** The let rooms of `occupiedHotel` that are Suites. */
+  readonly occupiedSuites: number;
 }
 
 /** The housekeeping readout (`housekeepingCoverage()`). */
