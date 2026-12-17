@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"constant":["START_BALANCE_MAX","START_BALANCE_MIN","START_BALANCE_STEP","START_STAR_MAX"],"enum":["SetupRefusal","StartStarRefusal"]};
