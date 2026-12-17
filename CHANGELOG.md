@@ -19,6 +19,13 @@ raised the version, so they are documentation only.
 There is no entry for 0.17.0, which only
 existed as a step inside a stacked branch.
 
+## 1.75.0 (2026-12-17)
+
+- **minor**: The stats strip (`statsStrip`, `tower_stats`) adds `occupiedTwinRooms` and
+  `occupiedSuites`: the let rooms of `occupiedHotel` that are Twin Rooms and
+  Suites (the rest are Single Rooms), so a host can count let hotel rooms by
+  size. `VIEW_LAYOUT_VERSION` is 40; every other slot keeps its place.
+
 ## 1.74.0 (2026-12-16)
 
 - **minor**: a binding call that takes text now refuses a value that is not a string
