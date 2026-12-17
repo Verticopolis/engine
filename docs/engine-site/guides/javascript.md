@@ -214,7 +214,7 @@ shapes for each one.
 | Call | What it answers |
 | --- | --- |
 | `money()`, `mode()` | The balance and the mode. |
-| `towerStats()` | The headline counters as JSON: population, money, star rating, offices, condos, hotel rooms, floors, elevators and so on. |
+| `towerStats()` | The headline counters as JSON: population, money, star rating, offices, condos, hotel rooms (with how many are let, and how many of those are Twin Rooms and Suites), floors, elevators and so on. |
 | `unitAt(floor, x)`, `unitDetail(id)` | The room covering a tile, and the inspector card for one room. |
 | `drainGameplayEvents()` | The gameplay events since the last drain, oldest first, as `[{ name, payload }]` (`facility_placed`, `star_reached`, `fire_started`, `milestone_reached` and the rest). The names and payloads are listed in [`src/gameplay/catalog.json`](https://github.com/Verticopolis/engine/blob/main/src/gameplay/catalog.json). Drain after each frame; the buffer is bounded and `gameplayEventsDropped()` counts what it had to drop. |
 | `logSince(seq)` | The tower's message log after entry `seq`, as `[{ seq, minute, text, kind }]`. A loaded tower's saved lines are numbered from 1, so `logSince(0)` lists every one of them. |
@@ -372,7 +372,7 @@ in 1.69.0). A change that
 keeps all of these, such as a speed-up, does not raise the version on its
 own; it ships with the next release.
 
-To pin exactly, depend on an exact version (`"1.74.0"`, not `"^1.74.0"`): see
+To pin exactly, depend on an exact version (`"1.75.0"`, not `"^1.75.0"`): see
 [Stability](#stability).
 
 ## Stability
