@@ -6,6 +6,9 @@
 //! notice the game that saved had already shown, and plays on as that game
 //! would (engine#183).
 //!
+//! Each passenger elevator already named as cut off from the lobby
+//! (`sim_cut_off_shafts.rs`) rides in the same list as `cutOffShaft:<id>`.
+//!
 //! The save writes the names of the flags that are set, and leaves the key
 //! out when none is, as every save did before. A save without the key, or
 //! with a value of another shape, loads with every flag clear; a name it does
@@ -24,11 +27,13 @@ const SUITE_PARKING: &str = "suiteParking";
 const OFFICE_PARKING: &str = "officeParking";
 const STRANDED: &str = "stranded";
 const METRO_PLATFORM: &str = "metroPlatform";
+/// A cut-off shaft's name in the save is this and the shaft's id.
+const CUT_OFF_SHAFT: &str = "cutOffShaft:";
 
 impl Simulation {
     /// The names of the flags that are set, or `None` when none is.
     pub(crate) fn nudged_json(&self) -> Option<Value> {
-        let names: Vec<Value> = [
+        let mut names: Vec<Value> = [
             (self.waste_nudged, WASTE),
             (self.suite_parking_nudged, SUITE_PARKING),
             (self.office_parking_nudged, OFFICE_PARKING),
@@ -39,6 +44,11 @@ impl Simulation {
         .filter(|(set, _)| *set)
         .map(|(_, name)| Value::from(name))
         .collect();
+        names.extend(
+            self.cut_off_shafts_nudged
+                .iter()
+                .map(|id| Value::from(format!("{CUT_OFF_SHAFT}{id}"))),
+        );
         (!names.is_empty()).then(|| Value::Array(names))
     }
 
@@ -54,7 +64,14 @@ impl Simulation {
                 OFFICE_PARKING => self.office_parking_nudged = true,
                 STRANDED => self.stranded_nudged = true,
                 METRO_PLATFORM => self.metro_platform_nudged = true,
-                _ => {}
+                _ => {
+                    if let Some(id) = name
+                        .strip_prefix(CUT_OFF_SHAFT)
+                        .and_then(|id| id.parse::<i64>().ok())
+                    {
+                        self.cut_off_shafts_nudged.insert(id);
+                    }
+                }
             }
         }
     }

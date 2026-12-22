@@ -273,6 +273,7 @@ impl Simulation {
         self.check_milestones();
         self.nudge_stranded();
         self.nudge_metro_platform();
+        self.nudge_cut_off_shafts();
         self.nudge_service_shortfalls();
         self.roll_over_retail_day();
         // A rebooked film opens tonight, after the spent one's last count.
