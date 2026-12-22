@@ -1,6 +1,7 @@
 //! The port's setup commands (#176): calls a host makes on a tower before
-//! hour zero ([`crate::setup`]), and the star unlocks a host sets for a tower
-//! it offers ([`crate::star_unlocks`]). They follow `wasm_port.rs`: numbers in,
+//! hour zero ([`crate::setup`]), and the star unlocks and buried treasure a
+//! host sets for a tower it offers ([`crate::star_unlocks`],
+//! [`crate::buried_treasure`]). They follow `wasm_port.rs`: numbers in,
 //! a result record out, a refusal's text in `lastReason()`.
 use super::Engine;
 
@@ -45,6 +46,15 @@ impl Engine {
     pub(crate) fn port_set_star_unlocks(&mut self, on: bool) -> Vec<f64> {
         self.reason = None;
         let after = self.sim.set_star_unlocks(on);
+        self.finish(self.sim.money, true, None, &[f64::from(u8::from(after))])
+    }
+
+    /// Turns the tower's buried treasure on or off ([`crate::buried_treasure`]),
+    /// at any time and in either mode; the record's own value is 1 when it is
+    /// on.
+    pub(crate) fn port_set_buried_treasure(&mut self, on: bool) -> Vec<f64> {
+        self.reason = None;
+        let after = self.sim.set_buried_treasure(on);
         self.finish(self.sim.money, true, None, &[f64::from(u8::from(after))])
     }
 }

@@ -25,7 +25,8 @@ pub(super) fn apply(sim: &mut Simulation, c: &Command, i: usize) -> Result<(), R
         // Run above, with the other setup commands.
         Command::StartBalance { .. }
         | Command::StartStar { .. }
-        | Command::SetStarUnlocks { .. } => {}
+        | Command::SetStarUnlocks { .. }
+        | Command::SetBuriedTreasure { .. } => {}
         Command::Build {
             kind,
             floor,

@@ -46,6 +46,8 @@ pub(crate) fn assemble(
     };
     sim.emergencies = crate::events::switch::loaded_emergencies(mode, data.get("emergencies"));
     sim.star_unlocks = crate::star_unlocks::loaded_star_unlocks(data.get("starUnlocks"));
+    sim.buried_treasure =
+        crate::buried_treasure::loaded_buried_treasure(data.get("buriedTreasure"));
     if let Some(s) = finite_num(data.get("initialSeed")) {
         sim.rng.initial_seed = to_uint32(s);
     }

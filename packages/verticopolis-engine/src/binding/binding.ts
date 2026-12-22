@@ -229,6 +229,9 @@ export const INSTANCE_METHODS = [
   "starUnlocks",
   "setStarUnlocks",
   "startStar",
+  // The tower's buried treasure, for a tower a host offers with goals to meet.
+  "buriedTreasure",
+  "setBuriedTreasure",
   // Setup before hour zero (#176).
   "startBalance",
   "beforeHourZero",

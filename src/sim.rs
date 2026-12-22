@@ -203,6 +203,9 @@ pub struct Simulation {
     /// Whether a kind waits for its star rating before it may be built
     /// ([`Simulation::set_star_unlocks`]).
     pub(crate) star_unlocks: bool,
+    /// Whether a fresh basement tile can turn up buried treasure
+    /// ([`Simulation::set_buried_treasure`]).
+    pub(crate) buried_treasure: bool,
     /// Whether the tower was started before saves carried a build stamp. The
     /// web game shows these towers a founder badge.
     pub founder: bool,
@@ -354,6 +357,7 @@ impl Simulation {
             },
             emergencies: true,
             star_unlocks: true,
+            buried_treasure: true,
             founder: false,
             creative: false,
             clock: Clock::new(0.0, resolve_calendar(mode, modern_calendar)),

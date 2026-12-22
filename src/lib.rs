@@ -45,6 +45,7 @@
 //! | Answer the game | [`resolve_choice`](sim::Simulation::resolve_choice), [`set_film_policy`](sim::Simulation::set_film_policy), [`change_film`](sim::Simulation::change_film) |
 //! | Turn emergencies off (Modern) | [`set_emergencies`](sim::Simulation::set_emergencies), [`emergencies`](sim::Simulation::emergencies) |
 //! | Open every room from the start | [`set_star_unlocks`](sim::Simulation::set_star_unlocks), [`star_unlocks`](sim::Simulation::star_unlocks) |
+//! | Turn buried treasure off | [`set_buried_treasure`](sim::Simulation::set_buried_treasure), [`buried_treasure`](sim::Simulation::buried_treasure) |
 //! | Set a tower up before hour zero | [`start_balance`](sim::Simulation::start_balance), [`start_star`](sim::Simulation::start_star) |
 //! | Draw the tower | [`view`]: [`structure_view`](view::structure_view), [`ViewReader`](view::ViewReader), [`meta_since`](view::meta_since); or the older flat [`frame`] |
 //! | React to what happened | [`gameplay`]: drain `sim.gameplay` after each frame |
@@ -98,6 +99,7 @@
 mod basement_homes_tests;
 pub mod brush;
 pub mod build;
+pub mod buried_treasure;
 pub mod canonical;
 pub mod catalog;
 pub mod charges;

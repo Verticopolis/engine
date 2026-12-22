@@ -1,10 +1,10 @@
 {
   "crateVersion": "1.75.0",
-  "lockDigest": "d04bcb9566af7fbe",
+  "lockDigest": "f4cd1a1254f21d3f",
   "saveVersion": 13,
   "oldestSaveVersion": 1,
   "frameLayoutVersion": 2,
-  "viewLayoutVersion": 40,
+  "viewLayoutVersion": 41,
   "catalogVersion": 29,
   "identitySchema": 1
 }

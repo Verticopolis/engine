@@ -152,3 +152,25 @@ fn the_star_unlocks_switch_answers_the_setting_after() {
     assert!(e.sim.star_unlocks());
     assert!(!e.sim.is_unlocked(crate::facilities::Kind::HotelSuite));
 }
+
+#[test]
+fn the_buried_treasure_switch_answers_the_setting_after() {
+    let mut layout = crate::view::layout_json();
+    crate::wasm::port::add_records(&mut layout);
+    let slots = layout["records"]["setBuriedTreasure"]
+        .as_array()
+        .unwrap()
+        .clone();
+    assert_eq!(slots, ["status", "delta", "value"]);
+    let mut e = engine(GameMode::Classic);
+    assert!(e.sim.buried_treasure());
+    assert_eq!(e.port_set_buried_treasure(false), vec![1.0, 0.0, 0.0]);
+    assert!(!e.sim.buried_treasure());
+    e.sim.tick(60.0);
+    assert_eq!(
+        e.port_set_buried_treasure(true),
+        vec![1.0, 0.0, 1.0],
+        "taken after the first step too"
+    );
+    assert!(e.sim.buried_treasure());
+}

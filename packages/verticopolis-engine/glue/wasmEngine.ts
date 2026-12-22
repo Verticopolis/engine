@@ -226,6 +226,10 @@ export function wasmEngine(handle: WasmEngine): ScenarioEngine {
       live().setStarUnlocks(on);
       return live().starUnlocks();
     },
+    setBuriedTreasure: (on) => {
+      live().setBuriedTreasure(on);
+      return live().buriedTreasure();
+    },
     resizeTransport: (id, bottom, top) => outcome(live().resizeTransport(id, bottom, top)),
     clearStops: (id) => live().clearStops(i32(id, "id")),
     setStop: (id, floor, stop) => live().setStop(id, floor, stop),
