@@ -30,6 +30,13 @@
       {"label":"t+2160","state":"f6b676fbf29b0c1f","crowd":"5566f2342c5108fa","events":"4f53cda18c2baa0c"},
       {"label":"final","state":"f6b676fbf29b0c1f","crowd":"5566f2342c5108fa","events":"4f53cda18c2baa0c"}
     ],
+    "buried-treasure-off-classic": [
+      {"label":"start","state":"564afe523b1ae26a","crowd":"dcd79a920f17c377","events":"61704aba4769df8d"},
+      {"label":"dug","state":"f378e37fcd7bd477","crowd":"dcd79a920f17c377","events":"fc24a615e8a4068e"},
+      {"label":"dug-after-reload","state":"464cfe0c313c6a0c","crowd":"dcd79a920f17c377","events":"990ef3a870d9019c"},
+      {"label":"one-day","state":"2e969167fb5fb8fc","crowd":"dcd79a920f17c377","events":"4f53cda18c2baa0c"},
+      {"label":"final","state":"2e969167fb5fb8fc","crowd":"dcd79a920f17c377","events":"4f53cda18c2baa0c"}
+    ],
     "emergencies-off-modern": [
       {"label":"start","state":"335c99a2e6da3b0c","crowd":"7cb294222cbe0188","events":"4f53cda18c2baa0c"},
       {"label":"t+15360","state":"b1e31966018e20f1","crowd":"8601959cffd9dc5f","events":"4f53cda18c2baa0c"},

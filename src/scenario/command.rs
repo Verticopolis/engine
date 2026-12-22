@@ -175,6 +175,8 @@ pub enum Command {
     SetEmergencies { on: bool },
     #[serde(rename = "setStarUnlocks")]
     SetStarUnlocks { on: bool },
+    #[serde(rename = "setBuriedTreasure")]
+    SetBuriedTreasure { on: bool },
     #[serde(rename = "setFilmPolicy")]
     SetFilmPolicy { floor: i64, x: i64, policy: String },
     #[serde(rename = "rerollSubtype")]

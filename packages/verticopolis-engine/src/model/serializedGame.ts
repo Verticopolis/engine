@@ -54,6 +54,9 @@ export interface SerializedGame {
    *  from the start; absent while they are on, so every older save loads with
    *  them on. */
   starUnlocks?: boolean;
+  /** `false` when a host turned buried treasure off; absent while it is on, so
+   *  every older save loads with it on. */
+  buriedTreasure?: boolean;
   /** Balance entering the current quarter (snapshotted at each quarter rollover
    *  before rent is collected), so the TDT exporter can write the header's
    *  `lastQuarterMoney` (0x10). `serialize()` always writes it (0 on a fresh

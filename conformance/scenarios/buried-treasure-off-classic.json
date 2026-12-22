@@ -1,0 +1,182 @@
+{
+  "id": "buried-treasure-off-classic",
+  "description": "A new Classic game turns its buried treasure off and digs a basement row of parking on fresh tiles, before and after a reload: nothing is found and the money only goes down by what was built. The save keeps it off, and turning it back on leaves the dug tiles as they are.",
+  "start": {
+    "newGame": {
+      "seed": 1,
+      "mode": "classic"
+    }
+  },
+  "commands": [
+    {
+      "op": "setMoney",
+      "amount": 10000000
+    },
+    {
+      "op": "setStarUnlocks",
+      "on": false
+    },
+    {
+      "op": "setBuriedTreasure",
+      "on": false
+    },
+    {
+      "op": "buildRow",
+      "kind": "lobby",
+      "floor": 1,
+      "from": 170,
+      "to": 209
+    },
+    {
+      "op": "buildRow",
+      "kind": "floor",
+      "floor": 0,
+      "from": 170,
+      "to": 289
+    },
+    {
+      "op": "build",
+      "kind": "parking",
+      "floor": 0,
+      "x": 170
+    },
+    {
+      "op": "build",
+      "kind": "parking",
+      "floor": 0,
+      "x": 176
+    },
+    {
+      "op": "build",
+      "kind": "parking",
+      "floor": 0,
+      "x": 182
+    },
+    {
+      "op": "build",
+      "kind": "parking",
+      "floor": 0,
+      "x": 188
+    },
+    {
+      "op": "build",
+      "kind": "parking",
+      "floor": 0,
+      "x": 194
+    },
+    {
+      "op": "build",
+      "kind": "parking",
+      "floor": 0,
+      "x": 200
+    },
+    {
+      "op": "build",
+      "kind": "parking",
+      "floor": 0,
+      "x": 206
+    },
+    {
+      "op": "build",
+      "kind": "parking",
+      "floor": 0,
+      "x": 212
+    },
+    {
+      "op": "build",
+      "kind": "parking",
+      "floor": 0,
+      "x": 218
+    },
+    {
+      "op": "build",
+      "kind": "parking",
+      "floor": 0,
+      "x": 224
+    },
+    {
+      "op": "build",
+      "kind": "parking",
+      "floor": 0,
+      "x": 230
+    },
+    {
+      "op": "build",
+      "kind": "parking",
+      "floor": 0,
+      "x": 236
+    },
+    {
+      "op": "build",
+      "kind": "parking",
+      "floor": 0,
+      "x": 242
+    },
+    {
+      "op": "build",
+      "kind": "parking",
+      "floor": 0,
+      "x": 248
+    },
+    {
+      "op": "checkpoint",
+      "label": "dug"
+    },
+    {
+      "op": "reload"
+    },
+    {
+      "op": "build",
+      "kind": "parking",
+      "floor": 0,
+      "x": 254
+    },
+    {
+      "op": "build",
+      "kind": "parking",
+      "floor": 0,
+      "x": 260
+    },
+    {
+      "op": "build",
+      "kind": "parking",
+      "floor": 0,
+      "x": 266
+    },
+    {
+      "op": "build",
+      "kind": "parking",
+      "floor": 0,
+      "x": 272
+    },
+    {
+      "op": "build",
+      "kind": "parking",
+      "floor": 0,
+      "x": 278
+    },
+    {
+      "op": "build",
+      "kind": "parking",
+      "floor": 0,
+      "x": 284
+    },
+    {
+      "op": "checkpoint",
+      "label": "dug-after-reload"
+    },
+    {
+      "op": "setBuriedTreasure",
+      "on": true
+    },
+    {
+      "op": "tick",
+      "dt": 60,
+      "times": 24
+    },
+    {
+      "op": "checkpoint",
+      "label": "one-day"
+    }
+  ]
+}

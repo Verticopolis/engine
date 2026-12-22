@@ -31,4 +31,12 @@ export interface EnginePortSetup {
    *  stay real; the stars still count for everything else. The save keeps the
    *  setting. The record's own value is 1 when they are on. */
   setStarUnlocks(on: boolean): PortRecord;
+  /** Whether digging out a basement tile nobody dug before can turn up buried
+   *  treasure. On unless a host turned it off. */
+  buriedTreasure(): boolean;
+  /** Turns buried treasure on or off, at any time and in either mode. Off, a
+   *  fresh basement tile finds nothing and the build draws nothing for it;
+   *  the tiles still count as dug. The save keeps the setting. The record's
+   *  own value is 1 when it is on. */
+  setBuriedTreasure(on: boolean): PortRecord;
 }

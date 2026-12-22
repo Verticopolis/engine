@@ -200,4 +200,15 @@ impl Engine {
     pub fn set_star_unlocks(&mut self, on: bool) -> Vec<f64> {
         self.port_set_star_unlocks(on)
     }
+    /// `buriedTreasure()`: whether digging out a fresh basement tile can turn
+    /// up buried treasure.
+    #[wasm_bindgen(js_name = buriedTreasure)]
+    pub fn buried_treasure(&self) -> bool {
+        self.sim.buried_treasure()
+    }
+    /// `setBuriedTreasure(on)`: turns buried treasure on or off.
+    #[wasm_bindgen(js_name = setBuriedTreasure)]
+    pub fn set_buried_treasure(&mut self, on: bool) -> Vec<f64> {
+        self.port_set_buried_treasure(on)
+    }
 }

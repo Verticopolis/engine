@@ -55,6 +55,7 @@ export type Command =
   | { op: "toggleAutoBridge" }
   | { op: "setEmergencies"; on: boolean }
   | { op: "setStarUnlocks"; on: boolean }
+  | { op: "setBuriedTreasure"; on: boolean }
   | ({ op: "setFilmPolicy"; policy: FilmPolicy } & At)
   | ({ op: "rerollSubtype" } & At)
   | { op: "applyRentBatch"; kind: FacilityKind; target: number | "default" | "noRate"; onlyDefaultPriced?: boolean }
@@ -100,6 +101,7 @@ const OPS: Record<Command["op"], Spec> = {
   toggleAutoBridge: {},
   setEmergencies: { on: "bool" },
   setStarUnlocks: { on: "bool" },
+  setBuriedTreasure: { on: "bool" },
   setFilmPolicy: { ...AT, policy: "policy" },
   rerollSubtype: AT,
   applyRentBatch: { kind: "place", target: "target", onlyDefaultPriced: "bool?" },
@@ -182,6 +184,8 @@ export interface ScenarioEngine extends ChargeEngine {
   setEmergencies(on: boolean): boolean;
   /** The star unlocks after the change. */
   setStarUnlocks(on: boolean): boolean;
+  /** The buried treasure switch after the change. */
+  setBuriedTreasure(on: boolean): boolean;
   resizeTransport(id: number, bottom: number, top: number): Outcome;
   clearStops(id: number): boolean;
   setStop(id: number, floor: number, stop: boolean): boolean;
@@ -299,6 +303,9 @@ function apply(
       break;
     case "setStarUnlocks":
       expectOk(e.setStarUnlocks(c.on) === c.on, false, "setStarUnlocks", "the star unlocks did not change");
+      break;
+    case "setBuriedTreasure":
+      expectOk(e.setBuriedTreasure(c.on) === c.on, false, "setBuriedTreasure", "the buried treasure did not change");
       break;
     case "resizeTransport": {
       const r = e.resizeTransport(transportAt(e, c).id, c.bottom, c.top);

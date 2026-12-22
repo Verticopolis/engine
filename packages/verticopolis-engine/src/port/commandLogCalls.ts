@@ -102,6 +102,8 @@ export const PORT_CALLS: { readonly [K in keyof EnginePort]-?: "record" | "read"
   starUnlocks: "read",
   startStar: "record",
   setStarUnlocks: "record",
+  buriedTreasure: "read",
+  setBuriedTreasure: "record",
   startBalance: "record",
   beforeHourZero: "read",
   statsStrip: "read",

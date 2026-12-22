@@ -358,10 +358,10 @@ impl Simulation {
                     }
                 }
                 // A search the player could undo would be free.
-                if fresh && self.treasures_found < 3.0 {
+                if fresh && self.treasure_can_be_found() {
                     self.note_treasure_search();
                 }
-                if fresh && self.treasures_found < 3.0 && self.rng.chance(0.18) {
+                if fresh && self.treasure_can_be_found() && self.rng.chance(0.18) {
                     self.treasures_found += 1.0;
                     let gold = 400_000.0 + self.rng.int(0, 200_000) as f64;
                     self.money += gold;

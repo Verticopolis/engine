@@ -188,7 +188,7 @@ fn op_spec(op: &str) -> Option<&'static [(&'static str, &'static str)]> {
         ],
         "callExterminator" => &[("expectFail", "bool?"), ("reason", "str?")],
         "resolveChoice" => &[("accept", "bool"), ("kind", "choice?")],
-        "setEmergencies" | "setStarUnlocks" => &[("on", "bool")],
+        "setEmergencies" | "setStarUnlocks" | "setBuriedTreasure" => &[("on", "bool")],
         "setSchedule" => &[
             ("floor", "int"),
             ("x", "int"),

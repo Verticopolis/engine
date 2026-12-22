@@ -212,6 +212,9 @@ impl Simulation {
         if !self.star_unlocks {
             m.push(own("starUnlocks", json!(false)));
         }
+        if !self.buried_treasure {
+            m.push(own("buriedTreasure", json!(false)));
+        }
         if self.founder {
             m.push(own("founder", json!(true)));
         }

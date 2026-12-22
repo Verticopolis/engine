@@ -1,5 +1,6 @@
 //! The scenario commands that set a tower up for a host: the setup commands
-//! before hour zero (`crate::setup`) and the star unlocks (`crate::star_unlocks`).
+//! before hour zero (`crate::setup`), the star unlocks (`crate::star_unlocks`) and
+//! buried treasure (`crate::buried_treasure`).
 
 use super::expect::{expect_ok, expect_outcome};
 use super::Command;
@@ -38,6 +39,12 @@ pub(super) fn apply_setup(sim: &mut Simulation, c: &Command) -> Option<Result<()
             false,
             "setStarUnlocks",
             Some("the star unlocks did not change"),
+        ),
+        Command::SetBuriedTreasure { on } => expect_ok(
+            sim.set_buried_treasure(*on) == *on,
+            false,
+            "setBuriedTreasure",
+            Some("the buried treasure did not change"),
         ),
         _ => return None,
     })
