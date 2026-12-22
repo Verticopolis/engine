@@ -304,6 +304,9 @@ pub struct Simulation {
     pub stranded_nudged: bool,
     #[doc(hidden)]
     pub metro_platform_nudged: bool,
+    /// The passenger elevators already named as cut off from the lobby.
+    #[doc(hidden)]
+    pub cut_off_shafts_nudged: std::collections::BTreeSet<i64>,
     #[doc(hidden)]
     /// `floorReachable` memo keyed by tower revision.
     pub reach_memo: (i64, FastMap<i64, bool>),
@@ -403,6 +406,7 @@ impl Simulation {
             office_parking_nudged: false,
             stranded_nudged: false,
             metro_platform_nudged: false,
+            cut_off_shafts_nudged: Default::default(),
             extermination_room_ids: None,
             reach_memo: (-1, Default::default()),
             noise_memo: (-1, Default::default()),

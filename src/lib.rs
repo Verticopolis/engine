@@ -208,6 +208,7 @@ pub mod schedule_presets;
 pub mod services;
 pub mod setup;
 pub mod sim;
+mod sim_cut_off_shafts;
 #[doc(hidden)]
 pub mod sim_loop;
 mod sim_nudges_save;

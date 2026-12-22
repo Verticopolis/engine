@@ -225,8 +225,9 @@ The crate has no default features.
   food's day last closed, since theirs ends at 10:00 (a save without it
   counts today's as closed). A tower showing a once-only notice whose
   problem still stands (a waste or parking shortfall, a stranded floor, a
-  cut-off metro platform) carries `nudged`, the names of those notices, so a
-  reload does not show one again (a save without it shows each again while
+  cut-off metro platform, an elevator cut off from the lobby) carries
+  `nudged`, the names of those notices (`cutOffShaft:<id>` for each such
+  elevator), so a reload does not show one again (a save without it shows each again while
   its problem stands). Every save carries `milestonesChecked: true`, which
   says its `milestones` list is the one the daily check keeps: the load keeps
   the list as it is, and a milestone met since the last check is granted and

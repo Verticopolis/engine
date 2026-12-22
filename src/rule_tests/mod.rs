@@ -32,6 +32,7 @@ mod congestion_gripe_copy;
 mod congestion_hotspot;
 mod crowd;
 mod crowd_origins;
+mod cut_off_shafts;
 mod demand_pools;
 mod demographic_routines;
 mod departure_cause;
