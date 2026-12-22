@@ -4,7 +4,7 @@ import type { EngineStart, ScenarioEngine, Start } from "./scenario.ts";
 import { startWasmHandle, wasm, wasmEngine, wasmFxSlots } from "./wasmEngine.ts";
 
 /**
- * The hook behind the panel-getter checks (facade slice 6b, Verticopolis/web#1214): a
+ * The hook behind the panel-getter checks (facade slice 6b, gumlark/verticopolis-web#1214): a
  * scenario runs on the Rust engine through its binding, and at every
  * checkpoint a probe reads the panel getters off the live handle.
  */

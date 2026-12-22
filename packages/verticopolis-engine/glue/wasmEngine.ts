@@ -176,7 +176,7 @@ export function wasmEngine(handle: WasmEngine): ScenarioEngine {
       },
     buildTransport: (kind, x, bottom, top) =>
       outcome(live().buildTransport(kind, i32(x, "x"), i32(bottom, "bottom"), i32(top, "top"))),
-    // Read raw by the binding, which refuses a malformed argument itself (Verticopolis/web#996).
+    // Read raw by the binding, which refuses a malformed argument itself (gumlark/verticopolis-web#996).
     sellAt: (floor, x) => live().sellAt(floor, x),
     unitAt: (floor, x) => {
       const text = live().unitAt(i32(floor, "floor"), i32(x, "x"));
@@ -191,7 +191,7 @@ export function wasmEngine(handle: WasmEngine): ScenarioEngine {
       return { id: t.id, kind: t.kind, cars: t.cars };
     },
     // These and the charge commands below read their arguments raw and
-    // refuse a malformed one themselves (Verticopolis/web#923, Verticopolis/web#996), so they pass through
+    // refuse a malformed one themselves (gumlark/verticopolis-web#923, gumlark/verticopolis-web#996), so they pass through
     // unchecked.
     adjustRent: (id, dir) => live().adjustRent(id, dir) ?? null,
     setNoRate: (id) => live().setNoRate(id),
@@ -302,7 +302,7 @@ export function startWasmHandle(start: Start): WasmEngine {
       // An edited save: the load adopts the star's milestones, as before (engine#185).
       delete save.milestonesChecked;
       // A played tower reaches four stars only through a favorable VIP visit,
-      // so a start at four or five has had one, as a `.TDT` import does (Verticopolis/web#1288).
+      // so a start at four or five has had one, as a `.TDT` import does (gumlark/verticopolis-web#1288).
       if (start.newGame.star >= FAVORABLE_VIP_STAR) {
         save.vipFavorable = true;
         save.vipVisits = 1;

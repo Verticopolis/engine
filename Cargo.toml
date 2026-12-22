@@ -5,7 +5,7 @@ edition = "2021"
 rust-version = "1.97"
 license = "MIT"
 description = "The Verticopolis simulation engine: every rule, command, save format and gameplay event of the tower game"
-repository = "https://github.com/Verticopolis/engine"
+repository = "https://github.com/gumlark/verticopolis-engine"
 homepage = "https://docs.verticopolis.com/crate/"
 documentation = "https://docs.verticopolis.com/rust/verticopolis_engine/"
 # The short page crates.io shows; the full guide is the docs site's crate page.

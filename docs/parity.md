@@ -11,11 +11,11 @@ abstraction · ⬜ not present.
 Every entry under **Deliberate divergences** and **Known parity gaps** links
 the help-page section that explains it to players. When an entry is added,
 moved or removed here, the matching section of the help page (`help-site/`
-in [Verticopolis/web](https://github.com/Verticopolis/web)) changes in a
+in [gumlark/verticopolis-web](https://github.com/gumlark/verticopolis-web)) changes in a
 pull request there, and the other way around.
 
 Issue numbers (`#N`) on this page are
-[Verticopolis/web](https://github.com/Verticopolis/web/issues)'s, where this
+[gumlark/verticopolis-web](https://github.com/gumlark/verticopolis-web/issues)'s, where this
 checklist lived until 2026-11-20, unless they name another repository.
 
 ## Building & structure
@@ -81,7 +81,7 @@ checklist lived until 2026-11-20, unless they name another repository.
 - Housekeeping fields six simulated maids per unit on stairs and service elevators, with no 1994 long-trip pathfinding decay and no housekeeping build cap (1.54, 1.57). [Help](https://help.verticopolis.com/differences/#housekeeping-maids)
 - Cockroach infestations are visible rooms with a full lifecycle; Classic cures only by bulldozing (1.53). [Help](https://help.verticopolis.com/differences/#cockroaches-you-can-see)
 - Shop and restaurant patronage comes from the reachable nearby population; the original's opaque per-venue counters are not reproduced (#393). [Help](https://help.verticopolis.com/differences/#shoppers-come-from-nearby-floors)
-- In a Classic tower some of those customers also walk in from the street, or a Metro platform, and ride up in person, as many a day as the 1994 game served (25 to 30 a shop, 35 to 50 a restaurant or fast food, half for a venue far from the street). One who finds a full car's load already waiting at the door stays away, and one who waits 15 minutes walks back out, so the tenants board first (Verticopolis/web#2631).
+- In a Classic tower some of those customers also walk in from the street, or a Metro platform, and ride up in person, as many a day as the 1994 game served (25 to 30 a shop, 35 to 50 a restaurant or fast food, half for a venue far from the street). One who finds a full car's load already waiting at the door stays away, and one who waits 15 minutes walks back out, so the tenants board first (gumlark/verticopolis-web#2631).
 - A rule-set (Classic or Modern) is chosen at founding and fixed for the tower's life; saves with no mode load as Classic. [Help](https://help.verticopolis.com/differences/#two-ways-to-play)
 - Modern builds while paused; Classic refuses, as 1994 does (#1936). [Help](https://help.verticopolis.com/differences/#building-while-paused)
 
@@ -91,7 +91,7 @@ checklist lived until 2026-11-20, unless they name another repository.
 
 The gaps from the 2026-07-15 r/SimTower optimization-thread review have
 shipped (#393, #395 to #401); the review is
-[`gdd-simtower-optimization-gaps-2026-07-15.md`](https://github.com/Verticopolis/engine/blob/main/_bmad-output/planning-artifacts/design/gdd-simtower-optimization-gaps-2026-07-15.md).
+[`gdd-simtower-optimization-gaps-2026-07-15.md`](https://github.com/gumlark/verticopolis-engine/blob/main/_bmad-output/planning-artifacts/design/gdd-simtower-optimization-gaps-2026-07-15.md).
 
 ## Verification
 `cargo test` covers placement, economy, rating gates, the events,

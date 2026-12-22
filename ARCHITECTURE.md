@@ -12,9 +12,9 @@ covers the tools, the codecs and the WASM build in detail.
 [`API.md`](API.md) lists every call a host makes. A frontend's own
 architecture (how it draws, takes input and stores files) lives with that
 frontend: the web game's is in
-[Verticopolis/web](https://github.com/Verticopolis/web/blob/main/ARCHITECTURE.md),
+[gumlark/verticopolis-web](https://github.com/gumlark/verticopolis-web/blob/main/ARCHITECTURE.md),
 and the pieces it draws with are in
-[Verticopolis/components](https://github.com/Verticopolis/components/blob/main/ARCHITECTURE.md).
+[gumlark/verticopolis-components](https://github.com/gumlark/verticopolis-components/blob/main/ARCHITECTURE.md).
 
 ## What this repository builds
 
@@ -23,7 +23,7 @@ checks it or documents it.
 
 ```mermaid
 flowchart LR
-    subgraph repo["Verticopolis/engine"]
+    subgraph repo["gumlark/verticopolis-engine"]
         Crate["src/ · Cargo.toml<br/>the verticopolis-engine crate"]
         TS["packages/verticopolis-engine/<br/>TypeScript layer"]
         Conf["conformance/<br/>scenarios · pinned hashes<br/>.TDT cases · save fixtures"]

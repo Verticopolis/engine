@@ -69,7 +69,7 @@ describe("a new game that opens at a higher star", () => {
   });
 
   // Four stars needs a favorable VIP visit in play, so a start at four or five
-  // has had one, as a `.TDT` import at that star does (Verticopolis/web#1288).
+  // has had one, as a `.TDT` import at that star does (gumlark/verticopolis-web#1288).
   it.each([
     [1, false, 0],
     [3, false, 0],

@@ -1,7 +1,7 @@
 # Project Context: Verticopolis engine (AI agent rules)
 
 Foundational context every BMAD agent (bmm / cis / **gds game agents**) must carry
-when working in Verticopolis/engine. Concise on purpose: only the non-obvious
+when working in gumlark/verticopolis-engine. Concise on purpose: only the non-obvious
 rules an LLM needs reminding of. [CLAUDE.md](../CLAUDE.md),
 [CONTRIBUTING.md](../CONTRIBUTING.md) and [ARCHITECTURE.md](../ARCHITECTURE.md)
 hold the full rules; [docs/parity.md](../docs/parity.md) says how a Classic tower
@@ -60,7 +60,7 @@ matches the 1994 game.
   - `src/dispatch*.rs`: the elevator car controller (`ElevatorDispatch`).
     Transport-kind predicates (`is_staff_only_transport` and the rest) are on
     `Kind` in `src/facilities/predicates.rs`.
-- The TypeScript reference engine was deleted (Verticopolis/web#1875). Never add
+- The TypeScript reference engine was deleted (gumlark/verticopolis-web#1875). Never add
   a TypeScript copy of a rule, here or in a frontend.
 
 ## Canon rules that are easy to get wrong
@@ -83,7 +83,7 @@ matches the 1994 game.
   pool in Classic; Modern sets no limit on them, only the lot's room. 8 cars per
   shaft for every elevator kind. Do not "fix" express out of the elevator pool.
 - **Elevators may stand in front of rooms.** Never reintroduce a rule that keeps a
-  shaft off a room (Verticopolis/web#2454 was reverted).
+  shaft off a room (gumlark/verticopolis-web#2454 was reverted).
 - **Parking** has a **Ramp** + **Spaces**; a space only functions when chained
   (contiguous spaces) back to a ramp. Unconnected spaces are dead ("red X").
 - **Office noise** caps adjacent hotel/condo satisfaction (≤0.6). In **Classic**
@@ -120,7 +120,7 @@ matches the 1994 game.
 - BMAD output lives under `_bmad-output/` in this repository: the backlog in
   `implementation-artifacts/backlog.md`, specs and stories beside it, plans in
   `planning-artifacts/`, party findings and room memory in `party-mode/`. Records
-  dated before 2026-11-20 came over from Verticopolis/web with their history; the
+  dated before 2026-11-20 came over from gumlark/verticopolis-web with their history; the
   paths they name (`engine-rs/...`, `src/storage/...`) are the paths of that time.
 - **Deep adversarial review is mandatory, in the same session that writes the
   code:** `/gds-code-review` for simulation, binding, frame and save work,
@@ -129,7 +129,7 @@ matches the 1994 game.
   record every `defer` in `_bmad-output/implementation-artifacts/backlog.md`. An
   independent GO from a separate thread or person comes before every merge.
 - **Hot paths get the complexity checklist**,
-  `docs/performance/hot-path-review.md` in Verticopolis/web, which governs this
+  `docs/performance/hot-path-review.md` in gumlark/verticopolis-web, which governs this
   repository too. The tick loop, dispatch, the crowd and the binding run over the
   whole tower every step: look entities up by id, hoist tower-wide facts out of
   per-unit and per-person loops, keep counters instead of re-scanning, and memoize

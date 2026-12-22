@@ -4,7 +4,7 @@ This repository holds the engine crate (at the root: `Cargo.toml`, `src/`,
 `tests/`), its WebAssembly
 package, the conformance suite (`conformance/`), the docs site
 (`docs/engine-site/`) and the bench (`engine-bench/`). The game that runs the
-engine lives in [Verticopolis/web](https://github.com/Verticopolis/web); its
+engine lives in [gumlark/verticopolis-web](https://github.com/gumlark/verticopolis-web); its
 CONTRIBUTING.md covers the game. The README's "Build and test" section lists
 the checks a pull request runs.
 
@@ -79,8 +79,8 @@ locked tag has moved upstream.
 - **A tag that moved upstream** fails the check. Read the action's history
   first, then run `gh actions-lock --relock`.
 - **A new third-party action needs the organization's OK first.** Workflows
-  in the Verticopolis organization may use actions from GitHub (`actions/*`,
-  `github/*`), from Verticopolis itself, and an allow-list in the
+  in the gumlark organization may use actions from GitHub (`actions/*`,
+  `github/*`), from gumlark itself, and an allow-list in the
   organization's Actions settings (now `Swatinem/rust-cache`,
   `taiki-e/install-action` and `rust-lang/crates-io-auth-action`). A run that
   calls any other action fails to start. Ask the owner to add it before the
@@ -92,7 +92,7 @@ locked tag has moved upstream.
   uses that form too. actionlint 1.7.12 does not know it yet, so
   `.github/actionlint.yaml` ignores that one message.
 - **Not covered:** reusable workflows called from another repository (the
-  shared ones in Verticopolis/.github carry their own lockfile there), and
+  shared ones in gumlark/.github carry their own lockfile there), and
   container images.
 
 ## Releasing
@@ -177,7 +177,7 @@ leaked token cannot publish it. The crate's `include` list in
 in `engine-rs.yml` packages the crate on every engine change and builds the
 consumer crate against the packaged copy, so a file the library needs from
 outside the crate's `include` list fails there. The conformance suite is not in the crate
-yet ([#47](https://github.com/Verticopolis/engine/issues/47)); it ships in
+yet ([#47](https://github.com/gumlark/verticopolis-engine/issues/47)); it ships in
 the npm package as `@verticopolis/engine/conformance/`.
 
 **The first version of each** went up by hand, because both registries set
@@ -204,7 +204,7 @@ one repository to the next.
   `_bmad/custom/`, or a BMAD upgrade ships to every repository on the same
   day, as one pull request per repository, each linking the others.
 - Before such a pull request opens, compare the install with
-  Verticopolis/web's from checkouts side by side. The only differences should
+  gumlark/verticopolis-web's from checkouts side by side. The only differences should
   be the ones the change explains:
 
   ```sh
@@ -215,5 +215,5 @@ one repository to the next.
 - A need of this repository alone goes in `_bmad/custom/<skill>.toml`, never
   into the installer-managed files.
 - The hot-path checklist stays one page,
-  `docs/performance/hot-path-review.md` in Verticopolis/web; the review
+  `docs/performance/hot-path-review.md` in gumlark/verticopolis-web; the review
   overrides here read it from there.

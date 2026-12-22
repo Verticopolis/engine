@@ -1,17 +1,17 @@
 /**
- * The loader fixes for Verticopolis/web#856 and Verticopolis/web#858 through the Rust engine's WASM binding.
+ * The loader fixes for gumlark/verticopolis-web#856 and gumlark/verticopolis-web#858 through the Rust engine's WASM binding.
  *
- * - A save taken at random state 0 (Verticopolis/web#856) loads at state 0, main stream and
+ * - A save taken at random state 0 (gumlark/verticopolis-web#856) loads at state 0, main stream and
  *   event stream, and runs on from there. Before the fix the loader read state
  *   0 as "unset" and started at state 1.
  * - A null save is refused, and every other top-level value loads as the empty
- *   save does. The loader cases Verticopolis/web#856 and Verticopolis/web#858 added run through WASM with the
+ *   save does. The loader cases gumlark/verticopolis-web#856 and gumlark/verticopolis-web#858 added run through WASM with the
  *   rest of the table natively in `src/load/loader_cases.rs`.
  * - EX-3: a number literal past the double range, which `JSON.parse` reads as
  *   Infinity, is refused by the engine's JSON parser, and the largest doubles
  *   still load.
  *
- * Until Verticopolis/web#1875 each half also compared the TypeScript engine on the same text.
+ * Until gumlark/verticopolis-web#1875 each half also compared the TypeScript engine on the same text.
  * Fails without the tooling build (`npm run wasm:build`), like every glue suite.
  */
 import { describe, expect, it } from "vitest";
@@ -66,7 +66,7 @@ const loaded = (text: string): string => {
   }
 };
 
-describe("a save at random state 0 reloads at state 0 (Verticopolis/web#856)", () => {
+describe("a save at random state 0 reloads at state 0 (gumlark/verticopolis-web#856)", () => {
   it("the main stream", () => {
     const save = JSON.parse(tower()) as Saved;
     save.seed = 0;
@@ -100,8 +100,8 @@ describe("a save at random state 0 reloads at state 0 (Verticopolis/web#856)", (
   });
 });
 
-describe("top-level values that are no save (Verticopolis/web#858, Verticopolis/web#1418)", () => {
-  it("refuses a null save, and every other top-level value with no clock or rooms (Verticopolis/web#1418)", () => {
+describe("top-level values that are no save (gumlark/verticopolis-web#858, gumlark/verticopolis-web#1418)", () => {
+  it("refuses a null save, and every other top-level value with no clock or rooms (gumlark/verticopolis-web#1418)", () => {
     expect(() => rust().Engine.fromSave("null")).toThrow(/null/);
     for (const text of ["{}", "5", "[]", '"abc"', '""', "true"])
       expect(() => rust().Engine.fromSave(text), text).toThrow(/not a saved tower/);

@@ -71,7 +71,7 @@ game plays regenerates the conformance lock in the same PR.
 <!--
 A change to a hot path (the engine step and its build, the WASM binding, saves
 and the other surfaces in section 1 of
-https://github.com/Verticopolis/web/blob/main/docs/performance/hot-path-review.md)
+https://github.com/gumlark/verticopolis-web/blob/main/docs/performance/hot-path-review.md)
 fills in the note from section 5 of that page: hot paths and callers, sizes,
 complexity before and after, remaining scans and why, the caches, indexes and
 counters the engine has there and whether each is kept (HP-8), invalidation

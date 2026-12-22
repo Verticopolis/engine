@@ -8,7 +8,7 @@ use super::*;
 /// tower (`crowd::walk_ins`). They were off from 2026-11-14, when at full
 /// demand they jammed the elevators of older towers and tenants moved out
 /// over congestion. They came back in Classic towers at the 1994 daily
-/// counts (`walk_ins::daily_walk_ins`, Verticopolis/web#2631), with a door
+/// counts (`walk_ins::daily_walk_ins`, gumlark/verticopolis-web#2631), with a door
 /// that turns them away from a full lobby line; a Modern tower takes none
 /// yet (`GameMode::shoppers_walk_in`).
 pub const WALK_INS_ON: bool = true;

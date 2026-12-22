@@ -6,12 +6,12 @@
   "license": "MIT",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/Verticopolis/engine.git",
+    "url": "git+https://github.com/gumlark/verticopolis-engine.git",
     "directory": "packages/verticopolis-engine"
   },
   "homepage": "https://docs.verticopolis.com/javascript/",
   "bugs": {
-    "url": "https://github.com/Verticopolis/engine/issues"
+    "url": "https://github.com/gumlark/verticopolis-engine/issues"
   },
   "keywords": [
     "verticopolis",

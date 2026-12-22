@@ -9,7 +9,7 @@ import { writeGoldenFile } from "./updateGate.ts";
 import { CONFORMANCE_ROOT } from "../paths.ts";
 
 /**
- * The frame-day golden: the Verticopolis/web#945 Dual run row ("a day on every fixture at
+ * The frame-day golden: the gumlark/verticopolis-web#945 Dual run row ("a day on every fixture at
  * every speed with no divergence, with the engine-owned step driver") pinned
  * as hashes. It stands in for that row now that the TypeScript engine is
  * gone.
@@ -29,7 +29,7 @@ import { CONFORMANCE_ROOT } from "../paths.ts";
  *
  * `frame-days.json` holds the checkpoints. The Rust engine is checked against
  * it in `frameDaysGolden.test.ts`, which also writes it
- * (`VC_FRAME_DAYS_UPDATE=1`, `updateGate.ts`). Until Verticopolis/web#1875 a TypeScript
+ * (`VC_FRAME_DAYS_UPDATE=1`, `updateGate.ts`). Until gumlark/verticopolis-web#1875 a TypeScript
  * referee ran the same cases on that engine against the same file, so the
  * golden began as what the dual run compared.
  *

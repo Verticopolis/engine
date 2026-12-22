@@ -8,7 +8,7 @@ owns everything a player sees and hears (rendering, audio, UI, input) and
 drives the engine through the calls below.
 
 The engine is written in Rust in
-[`src/`](https://github.com/Verticopolis/engine/tree/main/src)
+[`src/`](https://github.com/gumlark/verticopolis-engine/tree/main/src)
 of the Verticopolis engine repository. This package is its JavaScript binding, built
 by [wasm-bindgen](https://github.com/rustwasm/wasm-bindgen) once per engine
 release.
@@ -59,7 +59,7 @@ has none.
 
 Each engine release also attaches the same package as a tarball, with a
 SHA-256 checksum, to its GitHub release
-([`v<version>`](https://github.com/Verticopolis/engine/releases), or
+([`v<version>`](https://github.com/gumlark/verticopolis-engine/releases), or
 `engine-v<version>` up to 1.57.2), for
 anyone who would rather not use a registry. Up to 1.57.2, two more tarballs
 sat beside it, `verticopolis-engine-tooling` and
@@ -217,7 +217,7 @@ shapes for each one.
 | `money()`, `mode()` | The balance and the mode. |
 | `towerStats()` | The headline counters as JSON: population, money, star rating, offices, condos, hotel rooms (with how many are let, and how many of those are Twin Rooms and Suites), floors, elevators and so on. |
 | `unitAt(floor, x)`, `unitDetail(id)` | The room covering a tile, and the inspector card for one room. |
-| `drainGameplayEvents()` | The gameplay events since the last drain, oldest first, as `[{ name, payload }]` (`facility_placed`, `star_reached`, `fire_started`, `milestone_reached` and the rest). The names and payloads are listed in [`src/gameplay/catalog.json`](https://github.com/Verticopolis/engine/blob/main/src/gameplay/catalog.json). Drain after each frame; the buffer is bounded and `gameplayEventsDropped()` counts what it had to drop. |
+| `drainGameplayEvents()` | The gameplay events since the last drain, oldest first, as `[{ name, payload }]` (`facility_placed`, `star_reached`, `fire_started`, `milestone_reached` and the rest). The names and payloads are listed in [`src/gameplay/catalog.json`](https://github.com/gumlark/verticopolis-engine/blob/main/src/gameplay/catalog.json). Drain after each frame; the buffer is bounded and `gameplayEventsDropped()` counts what it had to drop. |
 | `logSince(seq)` | The tower's message log after entry `seq`, as `[{ seq, minute, text, kind }]`. A loaded tower's saved lines are numbered from 1, so `logSince(0)` lists every one of them. |
 | `viewLayout()`, `viewStructure()`, `viewFrame(full)` | The renderer's view, for a host that draws the tower every frame: the layout names every slot as JSON; the structure (floors, rooms, shafts) and the per-frame state (clock, people, changed rooms, cars) come as flat number arrays read through it. |
 | `personCard(id)` | One walking person's trip, for a host's person card: why they are out (a code in the layout's `personPurposes`), where the leg they are on began and where it ends (each a code in `tripPlaces` with the room's id and kind, or the floor), a housekeeper's step (`shiftSteps`), their wait, and `gaveUp` (1 for someone who gave up waiting to set out, whose leg then runs from where they stand back to where the trip began). The layout's `personCard` record names the slots. Empty once the person has left the tower. Read it while the card is open; the frame carries none of it. |
@@ -270,7 +270,7 @@ what it uses and bundles nothing else.
 | `model/*` | The engine's data shapes: units, kinds, serialized games, the view zoom limits. |
 | `catalog/*` | Types for the reference data `catalog(mode)` returns. |
 | `binding/*` | The typed binding (`WasmEngine`) and the tier every binding export belongs to. |
-| `port/*` | The engine port: commands, reads, cards, events, and `port/frameReader`, which reads one frame (clock, crowd, tower, effects, render queries) from the port with nothing but the engine, and `port/commandLog`, which records the calls that change a game and replays them to the same `stateDigest()` and `crowdDigest()` (see [Command logs](https://github.com/Verticopolis/engine/blob/main/docs/engine.md#command-logs)). |
+| `port/*` | The engine port: commands, reads, cards, events, and `port/frameReader`, which reads one frame (clock, crowd, tower, effects, render queries) from the port with nothing but the engine, and `port/commandLog`, which records the calls that change a game and replays them to the same `stateDigest()` and `crowdDigest()` (see [Command logs](https://github.com/gumlark/verticopolis-engine/blob/main/docs/engine.md#command-logs)). |
 | `host/*` | Loading and checking an engine package: `loadEngineModule` checks the package identity it expects, and `loadEngineUnchecked` is the explicit path for local development. `host/glueStrings` exports `refuseNonStringText(glue, file)`, which puts the same text check into glue your own wasm-bindgen run writes, for a frontend that builds its own module on the crate. |
 | `testing/*` | Test helpers: `mockPort(vi, answers)` builds a port of spies from your test runner's spy factory, and `catalogFor(mode)` reads the catalog fixtures. |
 | `fixtures/*.json` | The catalog of each mode and a fresh engine's view layout, written from the engine itself. |
@@ -363,7 +363,7 @@ which is separate from the web game's version. Each engine release:
 - publishes this package at that version;
 - tags the repository `v<version>` and publishes a GitHub release with
   that version's changelog section and the zipped builds;
-- adds a section to the [changelog](https://github.com/Verticopolis/engine/blob/main/CHANGELOG.md),
+- adds a section to the [changelog](https://github.com/gumlark/verticopolis-engine/blob/main/CHANGELOG.md),
   written for people who build on the engine.
 
 The version goes up when the engine's contract moves: the conformance lock
@@ -380,12 +380,12 @@ To pin exactly, depend on an exact version (`"1.76.0"`, not `"^1.76.0"`): see
 ## Stability
 
 - **No semver promise yet.** Until the engine's compatibility policy is
-  written ([#47](https://github.com/Verticopolis/engine/issues/47)), a
+  written ([#47](https://github.com/gumlark/verticopolis-engine/issues/47)), a
   minor version can change a call's shape or the game's behavior. Pin an
   exact version and read the changelog before you move.
 - **The conformance lock is the contract.** Every change to the simulation
   lands with an updated
-  [`conformance/expected.json`](https://github.com/Verticopolis/engine/tree/main/conformance),
+  [`conformance/expected.json`](https://github.com/gumlark/verticopolis-engine/tree/main/conformance),
   the recorded state hashes of a suite of scripted games. An engine at a
   given version replays that suite exactly.
 - **The calls in the API reference change only on purpose,** with a
@@ -401,14 +401,14 @@ directly instead of on this package:
 cargo add verticopolis-engine
 ```
 
-The [Rust crate guide](https://github.com/Verticopolis/engine/blob/main/docs/engine-site/guides/crate.md)
+The [Rust crate guide](https://github.com/gumlark/verticopolis-engine/blob/main/docs/engine-site/guides/crate.md)
 has a Rust quick start, and
-[`API.md`](https://github.com/Verticopolis/engine/blob/main/API.md)
+[`API.md`](https://github.com/gumlark/verticopolis-engine/blob/main/API.md)
 is the full guide: the Rust calls, the conformance harness a host uses to
 prove it runs the real simulation, and the build metadata.
 
 ## License
 
-MIT. See [`LICENSE`](https://github.com/Verticopolis/engine/blob/main/LICENSE). The licenses of the Rust crates compiled
+MIT. See [`LICENSE`](https://github.com/gumlark/verticopolis-engine/blob/main/LICENSE). The licenses of the Rust crates compiled
 into the WebAssembly, and of fflate, whose deflate the engine ports, are in
 `web/THIRD-PARTY.json`.

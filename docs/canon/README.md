@@ -14,8 +14,8 @@ current checklist of how a Classic tower matches the original.
 
 The 1994 save format has its own folder, [`../tdt/`](../tdt/). The PC
 harness that runs the original game is `tools/simtower/` in
-[Verticopolis/web](https://github.com/Verticopolis/web/tree/main/tools/simtower).
+[gumlark/verticopolis-web](https://github.com/gumlark/verticopolis-web/tree/main/tools/simtower).
 
-These pages came from Verticopolis/web on 2026-11-20 with their history.
-Issue and pull request numbers (`#N`) in them are Verticopolis/web's unless
+These pages came from gumlark/verticopolis-web on 2026-11-20 with their history.
+Issue and pull request numbers (`#N`) in them are gumlark/verticopolis-web's unless
 they name another repository.

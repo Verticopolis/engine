@@ -9,14 +9,14 @@ import { PortCodes } from "../src/port/portCodes.ts";
 import type { WasmEngine } from "../src/binding/binding.ts";
 
 /**
- * The Rust panel getters on the conformance corpus (facade slice 6b, Verticopolis/web#1214).
+ * The Rust panel getters on the conformance corpus (facade slice 6b, gumlark/verticopolis-web#1214).
  * Every scenario runs through the binding; at every checkpoint the stats
  * screen a frontend decodes from the `statsSheet` record must equal the
  * engine's own `statsReport` answer. The HUD counters must carry the save's
  * cash; the coverage, the onboarding facts and the hotspot must answer their
  * full shape; every listed unit and shaft must have a card, and an id no
  * engine holds must have none. The getters' values are the Rust engine's own
- * tests (`src/panels/` in Verticopolis/engine). Without the built package the suite skips.
+ * tests (`src/panels/` in gumlark/verticopolis-engine). Without the built package the suite skips.
  */
 
 const SCENARIO_DIR = resolve(CONFORMANCE_DIR, "scenarios");

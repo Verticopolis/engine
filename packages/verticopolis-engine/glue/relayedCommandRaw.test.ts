@@ -3,15 +3,15 @@ import { INVALID_COMMAND } from "../src/port/request.ts";
 import { startWasmHandle, wasm, wasmEngine } from "./wasmEngine.ts";
 
 /**
- * The relayed edit commands' malformed-input boundary (Verticopolis/web#996), called raw:
+ * The relayed edit commands' malformed-input boundary (gumlark/verticopolis-web#996), called raw:
  * straight into the wasm-bindgen glue, with no mirror in between, as
- * `chargeBindingRaw.test.ts` does for the charge commands (Verticopolis/web#923).
+ * `chargeBindingRaw.test.ts` does for the charge commands (gumlark/verticopolis-web#923).
  * `sellAt`, `setCars`, `resizeTransport`, `setStop`, `setSchedule` (its id),
  * `adjustRent` and `setNoRate` must each answer a malformed argument with
  * their refusal (`false`, `null`, or `{ ok: false, reason: INVALID_COMMAND }`
  * for the resize), move nothing and emit no gameplay event, instead of
  * coercing a value (`"5"` to 5, `null` to 0, `true` to 1) or truncating it to
- * 32 bits. Until Verticopolis/web#1875 the TypeScript engine answered every case alongside
+ * 32 bits. Until gumlark/verticopolis-web#1875 the TypeScript engine answered every case alongside
  * it, with the same answers.
  *
  * Out of scope: `setSchedule`'s payload stays JSON text read by the glue as a
@@ -212,7 +212,7 @@ function acceptedEdges(lift: number, office: number): Call[] {
 const events = (engine: Engine) => JSON.parse(engine.drainGameplayEvents() as string) as unknown[];
 const command0 = (name: string) => name.slice(0, name.indexOf("("));
 
-describe("relayed commands called raw through the binding (Verticopolis/web#996)", () => {
+describe("relayed commands called raw through the binding (gumlark/verticopolis-web#996)", () => {
   it("refuses every malformed argument, moving nothing", () => {
     const { engine, lift, office } = tower();
     try {
@@ -275,7 +275,7 @@ describe("relayed commands called raw through the binding (Verticopolis/web#996)
   });
 
   it("hand every changed argument to Rust as it is, so the glue cannot convert it", () => {
-    // These methods take `JsValue` (Verticopolis/web#996); a number or boolean parameter is
+    // These methods take `JsValue` (gumlark/verticopolis-web#996); a number or boolean parameter is
     // converted at the wasm call, so the numeric half of the contract is
     // pinned by behavior above (a numeric string floor would sell the
     // office). setSchedule still passes its payload as a string, and shows

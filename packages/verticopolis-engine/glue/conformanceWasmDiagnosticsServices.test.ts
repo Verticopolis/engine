@@ -18,7 +18,7 @@ import type { WasmEngine } from "../src/binding/binding.ts";
 import viewLayout from "../src/fixtures/viewLayout.json" with { type: "json" };
 
 /**
- * The service, venue and transport facts behind the card (Verticopolis/web#1215, facade slice
+ * The service, venue and transport facts behind the card (gumlark/verticopolis-web#1215, facade slice
  * 6c, families 2 to 4) over the whole conformance corpus on the Rust engine,
  * as `conformanceWasmDiagnostics` does for the tenant family. Every scenario
  * runs, and the engine is asked at every checkpoint, before the state is
@@ -228,26 +228,26 @@ const nearCapacity = (card: Card): boolean => card.slots[CARD_NEAR_CAPACITY] ===
  *  engine change that stops reaching one, or starts reaching a new one, fails
  *  the last test, so the run's coverage cannot change unseen. The inert
  *  cinema and shop come from ransom-ignored-modern, whose blast-gutted rooms
- *  only that scenario reaches; it ran past the TypeScript reference (Verticopolis/web#349) and
+ *  only that scenario reaches; it ran past the TypeScript reference (gumlark/verticopolis-web#349) and
  *  rejoined the run when the reference was retired. A standard elevator near
- *  capacity left when venues began counting yesterday's visitors (Verticopolis/web#1500):
+ *  capacity left when venues began counting yesterday's visitors (gumlark/verticopolis-web#1500):
  *  the slower star pace thins the corpus's crowds below the cutoff, and
  *  `the_shaft_card_calls_a_load_near_capacity_only_above_the_cutoff` in
  *  `src/wasm_port_panels_tests.rs` still pins the flag on both sides of it.
- *  When riders began boarding only a car stopped at their floor (Verticopolis/web#2051) the
+ *  When riders began boarding only a car stopped at their floor (gumlark/verticopolis-web#2051) the
  *  corpus moved twice more: an express elevator near capacity left, and an
  *  inert parking floor arrived, with the Classic ransom scenario now running
  *  544 hours to its threat instead of 352. The flag stays pinned on both
  *  sides by that Rust test. Classic's 1994 dispatch rules
- *  (Verticopolis/web#2049) took that parking floor away again: holidays-classic no longer
+ *  (gumlark/verticopolis-web#2049) took that parking floor away again: holidays-classic no longer
  *  lights the fire that gutted it, and its ransom scenario runs 288 hours.
  *  Once no edit could land during a bomb search, ransom-ignored-modern waits
  *  a day for its search to end before it sells Security, and the direct
  *  threat's blast after that guts a cinema, a parking floor and ramp, a
  *  restaurant and a shop. An infested hotel room left out of the counts
  *  comes from `hotel-infested-four-star-modern`, whose four-star hotel loses
- *  its housekeeping (Verticopolis/web#1500 moved the ransom run's threat earlier, and that
- *  run no longer reaches one). Once venue staff came in as people (Verticopolis/web#2238),
+ *  its housekeeping (gumlark/verticopolis-web#1500 moved the ransom run's threat earlier, and that
+ *  run no longer reaches one). Once venue staff came in as people (gumlark/verticopolis-web#2238),
  *  the Modern ransom scenario's one blast landed on floor 42 and gutted no
  *  cinema, parking, restaurant or shop, and no housekeeping room went
  *  inert. Once hotel guests check in and out as people, that blast lands on
@@ -260,7 +260,7 @@ const nearCapacity = (card: Card): boolean => card.slots[CARD_NEAR_CAPACITY] ===
  *  real-world calendar's emergencies rolled a tenth of their canon odds, the
  *  run waits about a hundred days for its threat and the blast lands on
  *  floor 18 and guts no cinema, restaurant or shop. Once Classic venues
- *  bid for demand at the Modern figures (Verticopolis/web#2631), the Classic
+ *  bid for demand at the Modern figures (gumlark/verticopolis-web#2631), the Classic
  *  ransom scenario's threat comes at hour 376 and the corpus reaches an
  *  inert cinema and shop again. Once shoppers walked in from the street at
  *  the 1994 daily counts, the threat comes at hour 544 and the corpus

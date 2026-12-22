@@ -6,7 +6,7 @@ body:
   - type: markdown
     attributes:
       value: |
-        Thanks for reporting a bug! This repository is the simulation: every rule, price, build cap, command, save format and gameplay event. If you saw it while playing, the game's version line (title screen, **Options > Settings…** or **Help > About Verticopolis…**) names the engine build. A problem with how the game looks or what its windows do belongs on [Verticopolis/web](https://github.com/Verticopolis/web/issues/new/choose).
+        Thanks for reporting a bug! This repository is the simulation: every rule, price, build cap, command, save format and gameplay event. If you saw it while playing, the game's version line (title screen, **Options > Settings…** or **Help > About Verticopolis…**) names the engine build. A problem with how the game looks or what its windows do belongs on [gumlark/verticopolis-web](https://github.com/gumlark/verticopolis-web/issues/new/choose).
   - type: input
     id: version
     attributes:

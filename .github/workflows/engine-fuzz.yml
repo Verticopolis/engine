@@ -10,7 +10,7 @@ name: engine-fuzz
 # as a corpus entry with its golden in the fix PR, where the wasm-referee job
 # of engine-rs.yml then holds it. (Until 3.x the scenarios were also replayed
 # on the TypeScript reference engine, which went with src/engine/,
-# Verticopolis/web#1875. Until the repository split the WASM leg ran the
+# gumlark/verticopolis-web#1875. Until the repository split the WASM leg ran the
 # wasm-bindgen package through the game's binding; it runs the engine's own
 # build now, and the game's integration tests cover the binding.)
 on:

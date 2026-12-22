@@ -39,7 +39,7 @@ import {
  * `port-edits.json` holds the lines (`portEditLines.ts` reads, writes,
  * checks and compares them). The Rust engine is checked against it in
  * `portEditsGolden.test.ts`, which also writes it
- * (`VC_PORT_EDITS_UPDATE=1`, `updateGate.ts`). Until Verticopolis/web#1875 a TypeScript
+ * (`VC_PORT_EDITS_UPDATE=1`, `updateGate.ts`). Until gumlark/verticopolis-web#1875 a TypeScript
  * referee ran the same scripts on that engine against the same file.
  *
  * A moved hash tells you the step; the field takes a dump:

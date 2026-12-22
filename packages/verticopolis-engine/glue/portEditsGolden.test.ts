@@ -20,7 +20,7 @@ import { PORT_EDITS_UPDATE as UPDATE, writeAfterPassingRun } from "./goldens/upd
  * The port-edit golden on the Rust engine (`goldens/portEdits.ts`):
  * the player's edits the dual run mirrored, sent as the game's port commands,
  * must answer and move the tower as pinned at every step. It stands
- * in for the edit half of the dual run (Verticopolis/web#945) now that the
+ * in for the edit half of the dual run (gumlark/verticopolis-web#945) now that the
  * TypeScript engine is gone.
  *
  * A moved line is an engine change. Regenerate the golden with intent, in the

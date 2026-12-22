@@ -19,7 +19,7 @@ Evidence means a kept screenshot or saved `.TDT` from the original game. Updated
 
 ## What the harness can and cannot do (learned 2026-10-29)
 
-Works: load a `.TDT` headlessly under Wine in Docker, screenshot it, run it for a while, File > Save from a script (the Windows output path needs a backslash variable, see [`tools/simtower/README.md`](https://github.com/Verticopolis/web/blob/main/tools/simtower/README.md) in Verticopolis/web), read the saved bytes, and drive a live container with `docker exec` and `xdotool`.
+Works: load a `.TDT` headlessly under Wine in Docker, screenshot it, run it for a while, File > Save from a script (the Windows output path needs a backslash variable, see [`tools/simtower/README.md`](https://github.com/gumlark/verticopolis-web/blob/main/tools/simtower/README.md) in gumlark/verticopolis-web), read the saved bytes, and drive a live container with `docker exec` and `xdotool`.
 
 Does not work reliably: placing buildings by scripted clicks (the toolbar and map windows change focus), and starting a new game without a save (the title screen stays up). So a run that needs a tower with a given layout must either build that tower in code and export it, or have a person place it with `./run.sh`.
 
@@ -35,4 +35,4 @@ These need only real saves already in the repository (`conformance/fixtures/tdt-
 
 Build each remaining scenario's tower in code with the Rust engine, export it as `.TDT`, load it in the original, run it for the required game days (use a persistent container and save at the needed moments), and read results from the re-saved files and screenshots. Order: E1 to E4 with PK5, PK1 and PK2, T1 and T2, O1 to O3, R1 and R2, X1, S1, M1 to M3, then L1, C1 to C5, F1, PK3 to PK7 and PK9. Known limits of this route: the exporter does not reproduce the per-stall tail records or the parking connected list, so the PK scenarios that read those need the tower built in the game by a person.
 
-Tracked in issue [Verticopolis/engine#22](https://github.com/Verticopolis/engine/issues/22).
+Tracked in issue [gumlark/verticopolis-engine#22](https://github.com/gumlark/verticopolis-engine/issues/22).

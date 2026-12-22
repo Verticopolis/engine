@@ -14,7 +14,7 @@ import { reloadWasmHandle, startWasmHandle, wasmEngine } from "./wasmEngine.ts";
 import type { WasmEngine } from "../src/binding/binding.ts";
 
 /**
- * The diagnostics facts (Verticopolis/web#1215, facade slice 6c) over the whole conformance
+ * The diagnostics facts (gumlark/verticopolis-web#1215, facade slice 6c) over the whole conformance
  * corpus on the Rust engine: every scenario runs, and at every checkpoint
  * (and each side of a reload) the facts of every room are read before the
  * state is hashed. The run must still reproduce the pinned checkpoints, which

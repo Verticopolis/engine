@@ -24,7 +24,7 @@ they read its config and write to its backlog. Run the review skill on every
 non-trivial change here: `/gds-code-review` for simulation, binding, frame
 and save work, `/bmad-code-review` for CI, packaging and tooling. The
 hot-path checklist (`docs/performance/hot-path-review.md`) stays one page in
-[Verticopolis/web](https://github.com/Verticopolis/web) and governs this
+[gumlark/verticopolis-web](https://github.com/gumlark/verticopolis-web) and governs this
 repository too; the review overrides read it from there. Keeping the install
 in step with the other repositories is in CONTRIBUTING.md, "The BMAD setup".
 

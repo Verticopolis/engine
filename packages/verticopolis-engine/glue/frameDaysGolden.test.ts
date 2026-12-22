@@ -27,7 +27,7 @@ import { FRAME_DAYS_UPDATE as UPDATE, writeAfterPassingRun } from "./goldens/upd
  * The frame-day golden on the Rust engine (`goldens/frameDays.ts`):
  * a day on every fixture at every speed, played through the port's `advance`
  * as the game's frame loop plays it, must reproduce every pinned checkpoint.
- * It stands in for the dual run's day check (Verticopolis/web#945) now that
+ * It stands in for the dual run's day check (gumlark/verticopolis-web#945) now that
  * the TypeScript engine is gone.
  *
  * A moved checkpoint is a simulation change. Regenerate the golden with intent,
