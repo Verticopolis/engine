@@ -1,13 +1,13 @@
 import type { At, Outcome, ScenarioEngine, Spec } from "./scenario.ts";
 
 /**
- * The scenario ops for the engine-owned charges (Verticopolis/web#914): `addCar`,
+ * The scenario ops for the engine-owned charges (gumlark/verticopolis-web#914): `addCar`,
  * `removeCar`, `extendTransport` and `removeFacility`. Each must land, or,
  * when the scenario names a `reason`, be refused with exactly that copy, so
  * the engine's refusal wording is pinned along with their money. Either
  * way the balance must move by exactly the `delta` the command reports.
  * `beginExtend` and `endExtend` open and close the engine-held gesture mark
- * a drag of `extendTransport` bills against (Verticopolis/web#990); `beginExtend` must open.
+ * a drag of `extendTransport` bills against (gumlark/verticopolis-web#990); `beginExtend` must open.
  */
 
 export type ChargeCommand =
@@ -34,7 +34,7 @@ export interface ChargeOutcome extends Outcome {
   delta: number;
 }
 
-/** The engine-owned charges (Verticopolis/web#914) a scenario engine runs; each moves the
+/** The engine-owned charges (gumlark/verticopolis-web#914) a scenario engine runs; each moves the
  *  money itself. */
 export interface ChargeEngine {
   addCar(id: number): ChargeOutcome;

@@ -2,7 +2,7 @@ name: Cut release
 
 # Opens the engine's release PR (CONTRIBUTING.md "Releasing") without anyone
 # raising the version by hand, the way the game's Cut release does in
-# Verticopolis/web. Run it from the Actions tab (Run workflow) on main: it
+# gumlark/verticopolis-web. Run it from the Actions tab (Run workflow) on main: it
 # runs scripts/cut-release.ts, which picks the version from the tiers of the
 # change notes in .changes/ (the highest of major, minor and patch), raises
 # the crate version, the lockfiles and the compatibility record, writes the

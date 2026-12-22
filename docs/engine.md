@@ -10,7 +10,7 @@ WebAssembly for the web game, where it is the only engine that runs. It began
 as a port of the TypeScript simulation in `src/engine/`, which was deleted in
 #1875; its rules are Rust tests now. Comments that name a file under
 `src/engine/` point at that retired reference: read it at commit
-[`a5d0048`](https://github.com/Verticopolis/web/tree/a5d004820ae620e1f70663449286bbf733772962/src/engine),
+[`a5d0048`](https://github.com/gumlark/verticopolis-web/tree/a5d004820ae620e1f70663449286bbf733772962/src/engine),
 the last one before #1956 removed it. Gameplay rules, caps and tuning live
 here, and a change to how the game plays lands in this crate. The crate can also
 run under hosts other than the browser (a native desktop client, a plain Rust
@@ -67,7 +67,7 @@ Every rule in [CONTRIBUTING.md](../CONTRIBUTING.md) applies here, plus:
   repository root, or `bash scripts/build-engine-wasm.sh`, which also installs
   the pinned toolchain on x86_64 Linux. `npm run glue:test` runs the
   TypeScript layer's suites against the built package here, and
-  Verticopolis/web's `npm run test:wasm` runs the game's suites that drive
+  gumlark/verticopolis-web's `npm run test:wasm` runs the game's suites that drive
   the engine through its package.
 - **The guides follow the engine.** A change to the library source or the
   binding updates the crate and JavaScript guides
@@ -179,7 +179,7 @@ surrogate pair is written as U+FFFD where `JSON.stringify` writes the escape
 (the web game repairs such strings on load and on input, so its saves hold
 none). The Rust tests in `load.rs`
 round-trip every web-written fixture in `conformance/fixtures/`, and
-Verticopolis/web's `src/tests/integration/conformanceWasmVctower.integration.test.ts`
+gumlark/verticopolis-web's `src/tests/integration/conformanceWasmVctower.integration.test.ts`
 (part of its `npm run test:wasm`) loads each fixture in the web game, writes it with the
 engine, checks the file against `SaveGame.export`'s and `toTowerFile`'s
 byte for byte, reads it back through `decodeVctower`, `fromTowerFile` and
@@ -343,8 +343,8 @@ facility table.
 
 How a frontend loads the package, steps it each frame and checks it is
 that frontend's own documentation. The web game's is
-[`docs/architecture/engine-host.md`](https://github.com/Verticopolis/web/blob/main/docs/architecture/engine-host.md)
-in Verticopolis/web. The frame-day and port-edit goldens that pin the engine
+[`docs/architecture/engine-host.md`](https://github.com/gumlark/verticopolis-web/blob/main/docs/architecture/engine-host.md)
+in gumlark/verticopolis-web. The frame-day and port-edit goldens that pin the engine
 as a frame loop drives it live in the glue lane (`conformance/README.md`). Gameplay events (`src/gameplay/catalog.json`,
 `src/gameplay.rs`) come from the engine: `Engine.drainGameplayEvents()`
 returns and clears the batch as JSON, and `Engine.gameplayEventsPending()`

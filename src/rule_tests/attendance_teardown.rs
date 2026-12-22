@@ -1,5 +1,5 @@
 //! The attendance tallies against the live crowd through a mixed day and the
-//! teardowns a player can cause mid-visit (Verticopolis/web#302): a bulldozed
+//! teardowns a player can cause mid-visit (gumlark/verticopolis-web#302): a bulldozed
 //! hotel room whose guest is out, a venue bulldozed under counted visitors and
 //! rebuilt, the only elevator cut, and a fire that guts the venue. At every
 //! check each room's `customersIn`, `hotelCustomersIn` and `outForMeal`

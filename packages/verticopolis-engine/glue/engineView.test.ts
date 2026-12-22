@@ -4,10 +4,10 @@ import { wasm } from "./wasmEngine.ts";
 import { unfoldFloorRuns } from "../src/model/floorRuns.ts";
 
 /**
- * The renderer-facing view (facade slice 6a, Verticopolis/web#1213) through the real
+ * The renderer-facing view (facade slice 6a, gumlark/verticopolis-web#1213) through the real
  * binding, read the way a host reads it: every slot by the names
  * `viewLayout()` hands over. The structure and the metadata are checked
- * against the engine's own save of the same tower. Until Verticopolis/web#1875 each read was
+ * against the engine's own save of the same tower. Until gumlark/verticopolis-web#1875 each read was
  * checked against a TypeScript instance moved the same way; the frame and
  * signature halves of that comparison are Rust tests now (`view/frame_tests.rs`,
  * `view/oracle_tests.rs`, `view/meta_tests.rs`, `rule_tests/undo_signature.rs`).
@@ -111,7 +111,7 @@ const layout = (): Layout => {
   }
 };
 
-describe("the engine view through the binding (Verticopolis/web#1213)", () => {
+describe("the engine view through the binding (gumlark/verticopolis-web#1213)", () => {
   it("hands over its layout by name, every slot named once", () => {
     const l = layout();
     expect(l.version).toBe(41);

@@ -45,7 +45,7 @@ impl GameMode {
     /// in person from the street (`crowd::walk_ins`), as many a day as the
     /// 1994 game served. Classic only for now: a Modern tower routes every
     /// rider by the live lines, and its slowest steps ran 3 to 10% slower
-    /// with them (owner, 2026-11-26, Verticopolis/web#2631).
+    /// with them (owner, 2026-11-26, gumlark/verticopolis-web#2631).
     pub fn shoppers_walk_in(self) -> bool {
         self == GameMode::Classic
     }

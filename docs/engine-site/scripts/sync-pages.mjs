@@ -16,7 +16,7 @@ import { fileURLToPath } from "node:url";
 const site = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const repo = resolve(site, "..", "..");
 const ref = process.env.DOCS_REF || "main";
-const GITHUB = "https://github.com/Verticopolis/engine";
+const GITHUB = "https://github.com/gumlark/verticopolis-engine";
 const { pages, aliases } = JSON.parse(readFileSync(join(site, "pages.json"), "utf8"));
 
 /** Repository path (a file, or a folder whose README is a page) to its site page. */
@@ -52,7 +52,7 @@ export function rewriteTarget(target, source) {
   const path = hash === -1 ? target : target.slice(0, hash);
   const anchor = hash === -1 ? "" : target.slice(hash);
   if (path === "") return target;
-  const ours = path.match(/^https:\/\/github\.com\/Verticopolis\/engine\/(?:blob|tree)\/main\/(.+)$/);
+  const ours = path.match(/^https:\/\/github\.com\/gumlark\/verticopolis-engine\/(?:blob|tree)\/main\/(.+)$/);
   if (ours) return siteLink(unalias(ours[1]), anchor) ?? githubLink(unalias(ours[1]), anchor);
   if (/^[a-z][a-z0-9+.-]*:/i.test(path) || path.startsWith("/")) return target;
   const repoPath = unalias(posix.normalize(posix.join(posix.dirname(source), path)));

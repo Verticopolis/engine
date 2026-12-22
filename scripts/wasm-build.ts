@@ -108,7 +108,7 @@ if (which === "engine") {
   if (!rustVersion) throw new Error(`Cargo.toml declares no rust-version`);
   checkToolchain(crate, rustVersion);
 }
-// The engine is built twice (Verticopolis/web#1057). The player build (`wasm`)
+// The engine is built twice (gumlark/verticopolis-web#1057). The player build (`wasm`)
 // is what ships: wasm/pkg-web/ for the browser and wasm/pkg-player/
 // for the npm package's Node tree. The tooling build (`tooling`, which adds the
 // binding's tier 3 ops) is what a frontend's test suites and its screenshot and

@@ -9,7 +9,7 @@ export interface CheckpointDetail {
   log: { seq: number; count: number; digest: string };
   save: Record<string, string>;
   /** The cosmetic fx sequences and the emergency counters, outside the hashed
-   *  views (Verticopolis/web#879), one number per named slot of {@link FX_SLOTS}. The record
+   *  views (gumlark/verticopolis-web#879), one number per named slot of {@link FX_SLOTS}. The record
    *  also holds what the Rust runner wrote to a file, so its keys are checked
    *  when it is compared (`recordProblem`); the writer in this repository (the
    *  WASM adapter) returns `Record<FxSlot, number>`, so the compiler holds it

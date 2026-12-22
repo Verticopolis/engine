@@ -3,16 +3,16 @@ import { INVALID_COMMAND } from "../src/port/request.ts";
 import { startWasmHandle, wasm, wasmEngine } from "./wasmEngine.ts";
 
 /**
- * The charge commands' malformed-input boundary (Verticopolis/web#923), called raw: straight
+ * The charge commands' malformed-input boundary (gumlark/verticopolis-web#923), called raw: straight
  * into the wasm-bindgen glue, with no mirror in between. Every case below is
  * one a second frontend could send. The binding must refuse each with the
  * structured refusal (`extendTransport`'s carries the ends of whatever the
  * id names), move nothing and emit no gameplay event, instead of coercing a
- * value (`"5"` to 5, `null` to 0) or throwing in the glue. Until Verticopolis/web#1875 the
+ * value (`"5"` to 5, `null` to 0) or throwing in the glue. Until gumlark/verticopolis-web#1875 the
  * TypeScript engine answered every case alongside it; its answers are the
  * expectations below.
  *
- * Since Verticopolis/web#990 the extend gesture's high-water mark is engine-held
+ * Since gumlark/verticopolis-web#990 the extend gesture's high-water mark is engine-held
  * (`beginExtend` and `endExtend`), so the engine takes no mark from the
  * caller: `extendTransport` has three arguments, and a fourth is ignored, an
  * inflated one included.
@@ -172,7 +172,7 @@ function acceptedEdges(lift: number): Call[] {
 
 const events = (engine: Engine) => (JSON.parse(engine.drainGameplayEvents()) as { name: string }[]).map((e) => e.name);
 
-describe("charge commands called raw through the binding (Verticopolis/web#923)", () => {
+describe("charge commands called raw through the binding (gumlark/verticopolis-web#923)", () => {
   it("refuses every malformed argument, moving nothing", () => {
     const { engine, lift, office, stairs } = tower();
     try {

@@ -26,7 +26,7 @@
 set -eu
 version="$1"
 out="${2:-dist}"
-repo="Verticopolis/engine"
+repo="gumlark/verticopolis-engine"
 
 if ! printf '%s' "$version" | grep -Eq '^[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.-]+)?$'; then
   echo "::error::Engine version $version is not x.y.z or x.y.z-pre." >&2

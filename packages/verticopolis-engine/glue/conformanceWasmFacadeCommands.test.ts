@@ -8,10 +8,10 @@ import { wasm } from "./wasmEngine.ts";
 import type { WasmEngine } from "../src/binding/binding.ts";
 
 /**
- * The command answers the Rust-backed facade reads (slice 6d, Verticopolis/web#1216), through
+ * The command answers the Rust-backed facade reads (slice 6d, gumlark/verticopolis-web#1216), through
  * the WASM binding: the exterminator booking with its `cost` and `rooms`,
  * `previewRentBatch`, an unknown facility kind refused instead of thrown, and
- * `validateTransport` with `placeTransportDryRun`. Until Verticopolis/web#1875 each answer was
+ * `validateTransport` with `placeTransportDryRun`. Until gumlark/verticopolis-web#1875 each answer was
  * compared with the TypeScript engine's; now each is held to the answer the
  * binding documents (`wasm/pkg/verticopolis_engine.d.ts`) and to the command it previews.
  * The engine's own rules behind them are pinned in Rust by

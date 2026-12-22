@@ -14,10 +14,10 @@ every pinned checkpoint hash is running the real simulation.
 
 | Repository | What it holds |
 | --- | --- |
-| **[Verticopolis/engine](https://github.com/Verticopolis/engine)** (this one) | The Rust engine (the crate at the root), its WebAssembly package, the conformance lock, the engine docs site and the bench |
-| [Verticopolis/components](https://github.com/Verticopolis/components) | The TypeScript pieces a frontend draws and plays with: the renderer and Excalibur scene, the Win95 windows and menus, the procedural sprites and audio. They read a render model the game fills, and know nothing of the engine |
-| [Verticopolis/web](https://github.com/Verticopolis/web) | The web game at [verticopolis.com](https://verticopolis.com) and its player's manual |
-| [Verticopolis/storage](https://github.com/Verticopolis/storage) | Save storage for any game (`@verticopolis/storage`): atomic writes and a backup for IndexedDB, a desktop shell or files. It keeps bytes and never reads a tower |
+| **[gumlark/verticopolis-engine](https://github.com/gumlark/verticopolis-engine)** (this one) | The Rust engine (the crate at the root), its WebAssembly package, the conformance lock, the engine docs site and the bench |
+| [gumlark/verticopolis-components](https://github.com/gumlark/verticopolis-components) | The TypeScript pieces a frontend draws and plays with: the renderer and Excalibur scene, the Win95 windows and menus, the procedural sprites and audio. They read a render model the game fills, and know nothing of the engine |
+| [gumlark/verticopolis-web](https://github.com/gumlark/verticopolis-web) | The web game at [verticopolis.com](https://verticopolis.com) and its player's manual |
+| [gumlark/verticopolis-storage](https://github.com/gumlark/verticopolis-storage) | Save storage for any game (`@verticopolis/storage`): atomic writes and a backup for IndexedDB, a desktop shell or files. It keeps bytes and never reads a tower |
 
 The game depends on the engine and the components, and joins the two
 itself.
@@ -48,7 +48,7 @@ Both are on the registries:
 [`verticopolis-engine`](https://crates.io/crates/verticopolis-engine) on
 crates.io and [`@verticopolis/engine`](https://www.npmjs.com/package/@verticopolis/engine)
 on npm. The first version, 1.57.1, was published by hand; every later
-version comes from this repository's release workflow. Each [`v<version>` release](https://github.com/Verticopolis/engine/releases)
+version comes from this repository's release workflow. Each [`v<version>` release](https://github.com/gumlark/verticopolis-engine/releases)
 (`engine-v<version>` up to 1.57.2)
 also carries the npm tarball with its SHA-256 checksum. The package holds the
 tooling build (`@verticopolis/engine/tooling`) and the conformance suite
@@ -142,16 +142,16 @@ plays. [CONTRIBUTING.md](CONTRIBUTING.md) covers pull requests, releases
 and the registries.
 
 Pull requests and issues for the engine open here. The game takes a change
-when a pull request in Verticopolis/web raises its `@verticopolis/engine`
+when a pull request in gumlark/verticopolis-web raises its `@verticopolis/engine`
 pin.
 
 ## History
 
 This repository was extracted from `maniator/verticopolis`, now
-Verticopolis/web, with every past path of every file kept, so `git log` and
+gumlark/verticopolis-web, with every past path of every file kept, so `git log` and
 `git blame` reach back to each line's first commit with the original authors,
 dates and messages. `#123` in an old commit message was rewritten to
-`Verticopolis/web#123`, the issue or pull request it meant.
+`gumlark/verticopolis-web#123`, the issue or pull request it meant.
 
 ## License
 

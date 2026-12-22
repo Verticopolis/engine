@@ -3,8 +3,8 @@ import tseslint from "typescript-eslint";
 import prettier from "eslint-config-prettier";
 import globals from "globals";
 
-// The same rules as the game's and the components' configs (Verticopolis/web,
-// Verticopolis/components). Prettier owns layout; eslint-config-prettier turns
+// The same rules as the game's and the components' configs (gumlark/verticopolis-web,
+// gumlark/verticopolis-components). Prettier owns layout; eslint-config-prettier turns
 // ESLint's layout rules off. It covers every script in the repository: the
 // packer (src/), the TypeScript layer, the build scripts and the docs site.
 export default [

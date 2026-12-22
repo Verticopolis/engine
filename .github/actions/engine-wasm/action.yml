@@ -3,7 +3,7 @@ description: >-
   Put the Rust engine's WASM packages in the workspace: the player build
   (wasm/pkg-web/ for the browser, wasm/pkg-player/ for Node) and
   the tooling build with the binding's tier 3 ops (wasm/pkg/ for Node,
-  wasm/pkg-web-tooling/ for the browser, Verticopolis/web#1057), and the gameplay event types (wasm/pkg-events/). The package is build output and is not checked in. It is
+  wasm/pkg-web-tooling/ for the browser, gumlark/verticopolis-web#1057), and the gameplay event types (wasm/pkg-events/). The package is build output and is not checked in. It is
   restored from the Actions cache, keyed on the hash of the Rust sources it is
   built from, and built (then cached) on a miss, so an engine change is
   compiled once and every later job and workflow reuses it. With

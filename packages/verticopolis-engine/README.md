@@ -54,8 +54,8 @@ The full guide lives on the engine docs site,
 - [Changelog](./CHANGELOG.md), one section per engine version.
 
 The Rust source is in
-[`src/`](https://github.com/Verticopolis/engine/tree/main/src)
-of the [Verticopolis engine repository](https://github.com/Verticopolis/engine).
+[`src/`](https://github.com/gumlark/verticopolis-engine/tree/main/src)
+of the [Verticopolis engine repository](https://github.com/gumlark/verticopolis-engine).
 
 ## License
 

@@ -45,8 +45,8 @@ does the same for a player's edits: the edit and brush checks sent as port
 commands, and undo and redo, with every answer and the same hashes after each
 step (`glue/portEditsGolden.test.ts`, written under
 `VC_PORT_EDITS_UPDATE=1 npm run glue:test -- portEditsGolden`). Both moved
-here from Verticopolis/web, where the TypeScript reference engine was held to
-the lock and the goldens too until Verticopolis/web#1875.
+here from gumlark/verticopolis-web, where the TypeScript reference engine was held to
+the lock and the goldens too until gumlark/verticopolis-web#1875.
 
 The fuzz corpus's goldens move the same way: when a change moves an entry on
 purpose, pin the new records with `node scripts/fuzz-corpus.mts --update`
@@ -315,7 +315,7 @@ golden pins the native Rust run's own records, refreshed on purpose without a
 crate version move. The file name is the scenario
 `id`. Three entries (`fx-thief-uncaught`, `fx-thief-caught`, `fx-treasure-cap`)
 reach cosmetic fx sites the locked scenarios do not; the game's
-`fxSequences.integration.test.ts` (Verticopolis/web) pins their end values.
+`fxSequences.integration.test.ts` (gumlark/verticopolis-web) pins their end values.
 `pool-caps-tall` is the generator's burst for a tall seed with its two
 cap refusals pinned by reason, so a change that stops either pool from filling fails the
 game's `fuzzCorpusEntries.test.ts`.
@@ -337,7 +337,7 @@ node scripts/fuzz-corpus.mts --update   # pin the goldens on purpose
 
 The game's `npm run test:wasm` holds its wasm-bindgen build, through its
 binding, to the same goldens (`fuzzWasmLeg.integration.test.ts` in
-Verticopolis/web).
+gumlark/verticopolis-web).
 
 When a night diverges, shrink its scenario and add the result in the fix pull
 request:

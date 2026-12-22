@@ -6,7 +6,7 @@ body:
   - type: markdown
     attributes:
       value: |
-        A tower is founded in one of two modes: **Classic** (plays like the 1994 original) or **Modern** (adds things the original couldn't do). New rules that change how the original played belong in **Modern**, so Classic stays true to 1994. If something the engine already has works differently from the original, use the **SimTower parity report** instead. Ideas about how the game looks or its windows belong on [Verticopolis/web](https://github.com/Verticopolis/web/issues/new/choose).
+        A tower is founded in one of two modes: **Classic** (plays like the 1994 original) or **Modern** (adds things the original couldn't do). New rules that change how the original played belong in **Modern**, so Classic stays true to 1994. If something the engine already has works differently from the original, use the **SimTower parity report** instead. Ideas about how the game looks or its windows belong on [gumlark/verticopolis-web](https://github.com/gumlark/verticopolis-web/issues/new/choose).
   - type: textarea
     id: problem
     attributes:

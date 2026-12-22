@@ -37,7 +37,7 @@ describe("htmlText", () => {
   });
 });
 
-// Moved from the game (Verticopolis/web), which kept a copy of this file
+// Moved from the game (gumlark/verticopolis-web), which kept a copy of this file
 // from before the repository split.
 describe("the engine's third-party notices (#955, #974, #1356)", () => {
   it("lists the crates a WASM build compiles in and leaves build-only ones out (#955)", () => {

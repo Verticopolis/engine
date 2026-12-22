@@ -8,7 +8,7 @@ import { wasm } from "./wasmEngine.ts";
 import type { WasmEngine } from "../src/binding/binding.ts";
 
 /**
- * `canBuild(kind, floor, x)` through the WASM binding (Verticopolis/web#922): the dry run a
+ * `canBuild(kind, floor, x)` through the WASM binding (gumlark/verticopolis-web#922): the dry run a
  * frontend's ghost and price label read before `build`. The dry run must say
  * what `build` then does: a refusal is the refusal `build` gives (same reason,
  * no money spent), and an accepted quote is the exact charge `build` makes (the
@@ -17,7 +17,7 @@ import type { WasmEngine } from "../src/binding/binding.ts";
  * floors and positions, on new games and saved towers in both modes (two of
  * them raised to the TOWER rating so the star-gated rules answer), with
  * bridging on and off where the mode allows it, and with money flush, short,
- * and exactly at a price. Until Verticopolis/web#1875 this suite compared each answer with the
+ * and exactly at a price. Until gumlark/verticopolis-web#1875 this suite compared each answer with the
  * TypeScript engine's; the engine's own placement rules are pinned by the Rust
  * tests in `src/tower_scans_tests.rs` and the conformance scenarios.
  */

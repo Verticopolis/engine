@@ -1,7 +1,7 @@
 //! Customers who come in from outside the tower to a shop or restaurant (a
 //! kind that [`Kind::takes_walk_ins`]), as many a day as the 1994 game
 //! served ([`daily_walk_ins`]): about 25 to 30 for a shop and 35 to 50 for
-//! a restaurant or fast food (party, 2026-11-25, Verticopolis/web#2631).
+//! a restaurant or fast food (party, 2026-11-25, gumlark/verticopolis-web#2631).
 //! Classic towers only for now (`GameMode::shoppers_walk_in`).
 //! Full demand in person jammed the elevators of older towers, so it was
 //! switched off on 2026-11-14; the original's counts are the load the 1994
