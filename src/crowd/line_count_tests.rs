@@ -205,3 +205,72 @@ fn classic_makes_no_line_bulletin() {
     sim.on_hour();
     assert!(warnings(&sim).is_empty());
 }
+
+/// The rider at `i` boards: they leave the line.
+fn boards(sim: &mut Simulation, i: usize) {
+    sim.crowd.people[i].state = PState::Riding;
+}
+
+#[test]
+fn a_jam_that_lasts_makes_the_bulletin_once() {
+    let (mut sim, express, _) = tower(GameMode::Modern);
+    let mut first = in_line(&mut sim, express, GIVE_UP + 10.0);
+    sim.on_hour();
+    assert_eq!(warnings(&sim).len(), 1);
+    // Hour after hour, a new rider crosses the hour while the line stays
+    // jammed: still the one line of news.
+    for _ in 0..5 {
+        let next = in_line(&mut sim, express, GIVE_UP + 5.0);
+        boards(&mut sim, first);
+        first = next;
+        sim.on_hour();
+    }
+    assert_eq!(warnings(&sim).len(), 1, "{:?}", warnings(&sim));
+}
+
+#[test]
+fn a_line_that_clears_is_news_again_when_it_jams() {
+    let (mut sim, express, _) = tower(GameMode::Modern);
+    let i = in_line(&mut sim, express, GIVE_UP + 10.0);
+    sim.on_hour();
+    // Someone still waits, but under the hour: the jam has cleared.
+    boards(&mut sim, i);
+    let j = in_line(&mut sim, express, 30.0);
+    sim.on_hour();
+    assert_eq!(warnings(&sim).len(), 1);
+    assert!(sim.long_lines_nudged.is_empty());
+    sim.crowd.people[j].wait = GIVE_UP + 1.0;
+    sim.on_hour();
+    assert_eq!(warnings(&sim).len(), 2, "{:?}", warnings(&sim));
+}
+
+#[test]
+fn each_jammed_line_is_named_once() {
+    let (mut sim, express, local) = tower(GameMode::Modern);
+    in_line(&mut sim, express, GIVE_UP + 10.0);
+    let k = in_line(&mut sim, express, GIVE_UP + 20.0);
+    sim.crowd.people[k].shaft_id = Some(local);
+    sim.crowd.people[k].shafts = vec![local];
+    for _ in 0..4 {
+        sim.on_hour();
+    }
+    let said = warnings(&sim);
+    assert_eq!(said.len(), 2, "{said:?}");
+    // The longer wait comes first, one line an hour.
+    assert!(said[0].contains("Standard"), "{}", said[0]);
+    assert!(said[1].contains("Express"), "{}", said[1]);
+}
+
+#[test]
+fn a_reload_remembers_the_named_lines() {
+    let (mut sim, express, _) = tower(GameMode::Modern);
+    in_line(&mut sim, express, GIVE_UP + 10.0);
+    sim.on_hour();
+    assert!(sim.long_lines_nudged.contains(&(express, 1)));
+    let text = sim.save_text();
+    let mut loaded = crate::load_stream::load_save_text(text.as_bytes()).unwrap();
+    assert_eq!(loaded.long_lines_nudged, sim.long_lines_nudged);
+    let said = warnings(&loaded).len();
+    loaded.on_hour();
+    assert_eq!(warnings(&loaded).len(), said);
+}

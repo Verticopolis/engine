@@ -307,6 +307,9 @@ pub struct Simulation {
     /// The passenger elevators already named as cut off from the lobby.
     #[doc(hidden)]
     pub cut_off_shafts_nudged: std::collections::BTreeSet<i64>,
+    /// The waiting lines, (shaft, floor), already named as past an hour.
+    #[doc(hidden)]
+    pub long_lines_nudged: std::collections::BTreeSet<(i64, i64)>,
     #[doc(hidden)]
     /// `floorReachable` memo keyed by tower revision.
     pub reach_memo: (i64, FastMap<i64, bool>),
@@ -407,6 +410,7 @@ impl Simulation {
             stranded_nudged: false,
             metro_platform_nudged: false,
             cut_off_shafts_nudged: Default::default(),
+            long_lines_nudged: Default::default(),
             extermination_room_ids: None,
             reach_memo: (-1, Default::default()),
             noise_memo: (-1, Default::default()),
