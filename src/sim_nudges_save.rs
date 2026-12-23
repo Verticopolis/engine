@@ -7,7 +7,9 @@
 //! would (engine#183).
 //!
 //! Each passenger elevator already named as cut off from the lobby
-//! (`sim_cut_off_shafts.rs`) rides in the same list as `cutOffShaft:<id>`.
+//! (`sim_cut_off_shafts.rs`) rides in the same list as `cutOffShaft:<id>`,
+//! and each waiting line already named as past an hour
+//! (`sim_long_lines.rs`) as `longLine:<shaft>:<floor>`.
 //!
 //! The save writes the names of the flags that are set, and leaves the key
 //! out when none is, as every save did before. A save without the key, or
@@ -29,6 +31,8 @@ const STRANDED: &str = "stranded";
 const METRO_PLATFORM: &str = "metroPlatform";
 /// A cut-off shaft's name in the save is this and the shaft's id.
 const CUT_OFF_SHAFT: &str = "cutOffShaft:";
+/// A long line's name in the save is this, its shaft's id and its floor.
+const LONG_LINE: &str = "longLine:";
 
 impl Simulation {
     /// The names of the flags that are set, or `None` when none is.
@@ -48,6 +52,11 @@ impl Simulation {
             self.cut_off_shafts_nudged
                 .iter()
                 .map(|id| Value::from(format!("{CUT_OFF_SHAFT}{id}"))),
+        );
+        names.extend(
+            self.long_lines_nudged
+                .iter()
+                .map(|(shaft, floor)| Value::from(format!("{LONG_LINE}{shaft}:{floor}"))),
         );
         (!names.is_empty()).then(|| Value::Array(names))
     }
@@ -70,9 +79,17 @@ impl Simulation {
                         .and_then(|id| id.parse::<i64>().ok())
                     {
                         self.cut_off_shafts_nudged.insert(id);
+                    } else if let Some(line) = name.strip_prefix(LONG_LINE).and_then(long_line) {
+                        self.long_lines_nudged.insert(line);
                     }
                 }
             }
         }
     }
+}
+
+/// A long line's (shaft, floor) from the rest of its saved name.
+fn long_line(rest: &str) -> Option<(i64, i64)> {
+    let (shaft, floor) = rest.split_once(':')?;
+    Some((shaft.parse().ok()?, floor.parse().ok()?))
 }

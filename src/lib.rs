@@ -209,6 +209,7 @@ pub mod services;
 pub mod setup;
 pub mod sim;
 mod sim_cut_off_shafts;
+mod sim_long_lines;
 #[doc(hidden)]
 pub mod sim_loop;
 mod sim_nudges_save;
