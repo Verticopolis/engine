@@ -126,6 +126,11 @@ jobs:
           test -f docs/engine-site/dist/crate/index.html
           test -f docs/engine-site/dist/rust/verticopolis_engine/index.html
           test -s docs/engine-site/dist/rust/vc-menu.js
+          # What search engines read: the robots file and the structured data.
+          grep -q '^Sitemap: https://docs.verticopolis.com/sitemap-index.xml$' docs/engine-site/dist/robots.txt
+          grep -q 'application/ld+json' docs/engine-site/dist/index.html
+          test -s docs/engine-site/dist/share-card.png
+          grep -q 'property="og:image" content="https://docs.verticopolis.com/share-card.png"' docs/engine-site/dist/index.html
           if [ -n "$PR" ]; then node docs/engine-site/scripts/preview-base.mjs docs/engine-site/dist "$DOCS_BASE"; fi
 
       - name: Upload the site

@@ -7,11 +7,12 @@
 // GitHub at DOCS_REF (the release tag on a release build, main otherwise). A
 // mermaid block becomes a <pre class="mermaid"> that the page draws as a
 // diagram in the browser (src/components/Mermaid.astro), as GitHub draws it.
-// The game's logo and favicon are copied in the same way; its palette and the
+// The game's logo, favicon and share picture are copied in the same way; its palette and the
 // title screen's skyline come from @verticopolis/components (astro.config.mjs).
 import { copyFileSync, mkdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
 import { dirname, join, posix, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
+import { ROBOTS } from "../site.mjs";
 
 const site = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const repo = resolve(site, "..", "..");
@@ -119,6 +120,8 @@ function main() {
   mkdirSync(join(site, "public"), { recursive: true });
   copyFileSync(join(site, "brand/icon-1024x1024.png"), join(site, "src/assets/logo.png"));
   copyFileSync(join(site, "brand/favicon.png"), join(site, "public/favicon.png"));
+  copyFileSync(join(site, "brand/share-card.png"), join(site, "public/share-card.png"));
+  writeFileSync(join(site, "public/robots.txt"), ROBOTS);
   console.log(`synced ${pages.length} pages at ${ref}`);
 }
 
