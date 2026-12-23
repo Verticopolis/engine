@@ -1,0 +1,11 @@
+---
+// The engine docs' footer: Starlight's own, then the row of links every
+// Verticopolis site draws at the foot of its pages, from
+// @verticopolis/components, with this site marked as the one open.
+import Default from "@astrojs/starlight/components/Footer.astro";
+import SiteLinks from "@verticopolis/components/astro/SiteLinks.astro";
+import { GAME } from "../../title-bar.mjs";
+---
+
+<Default />
+<SiteLinks current="docs" game={GAME} />

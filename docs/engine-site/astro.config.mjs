@@ -26,6 +26,7 @@ export default defineConfig({
       components: {
         Header: "./src/components/Header.astro",
         Hero: "./src/components/Hero.astro",
+        Footer: "./src/components/Footer.astro",
       },
       // Starlight's CSS sits in the `starlight` layer and the components' in
       // `vc`; this orders them before any stylesheet loads, so the game look
