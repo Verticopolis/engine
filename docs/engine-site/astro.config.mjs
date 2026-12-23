@@ -5,7 +5,7 @@
 // builds it with the crate's Rust API reference under /rust/.
 import { defineConfig } from "astro/config";
 import starlight from "@astrojs/starlight";
-import { DESCRIPTION, GITHUB, SITE_ORIGIN, STRUCTURED_DATA, sidebar, siteTitle } from "./site.mjs";
+import { DESCRIPTION, GITHUB, SHARE_HEAD, SITE_ORIGIN, STRUCTURED_DATA, sidebar, siteTitle } from "./site.mjs";
 import { schemeBootScript } from "./menu.mjs";
 
 // DOCS_REF names the ref the pages link to; the workflow sets it to main.
@@ -31,11 +31,13 @@ export default defineConfig({
       // `vc`; this orders them before any stylesheet loads, so the game look
       // wins (the components README, "Styles").
       // The scheme picked in the game goes on the page before it paints
-      // (menu.mjs). Every page carries the structured data (site.mjs).
+      // (menu.mjs). Every page carries the structured data and the share picture
+      // (site.mjs).
       head: [
         { tag: "style", content: "@layer starlight, vc;" },
         { tag: "script", content: schemeBootScript() },
         { tag: "script", attrs: { type: "application/ld+json" }, content: JSON.stringify(STRUCTURED_DATA) },
+        ...SHARE_HEAD,
       ],
       // The game's look, then its menu bar over the title bar (MenuBar.astro).
       customCss: [

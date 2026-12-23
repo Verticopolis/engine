@@ -18,3 +18,5 @@ export const SITE_ORIGIN: string;
 export const DESCRIPTION: string;
 export const STRUCTURED_DATA: Record<string, unknown>;
 export const ROBOTS: string;
+export const SHARE_CARD: string;
+export const SHARE_HEAD: { tag: string; attrs: Record<string, string> }[];
