@@ -374,7 +374,7 @@ in 1.69.0). A change that
 keeps all of these, such as a speed-up, does not raise the version on its
 own; it ships with the next release.
 
-To pin exactly, depend on an exact version (`"1.76.0"`, not `"^1.76.0"`): see
+To pin exactly, depend on an exact version (`"1.76.1"`, not `"^1.76.1"`): see
 [Stability](#stability).
 
 ## Stability

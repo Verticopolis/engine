@@ -19,6 +19,17 @@ raised the version, so they are documentation only.
 There is no entry for 0.17.0, which only
 existed as a step inside a stacked branch.
 
+## 1.76.1 (2026-12-23)
+
+- **patch**: the crate and npm manifests name the repository at its new address,
+  gumlark/verticopolis-engine.
+- **patch**: A passenger elevator that nothing connects to the lobby now gets one
+  Bulletin line of its own at the day's end ("The elevator on floors 3 to 6
+  doesn't connect to the lobby, so no one can ride it."; Modern adds the fix).
+  Each shaft is named once, and again only after it was connected and cut off
+  again. The shafts already named ride in the save's `nudged` list as
+  `cutOffShaft:<id>`, which older engines skip.
+
 ## 1.76.0 (2026-12-22)
 
 - **minor**: a per-tower switch for buried treasure: `Simulation::set_buried_treasure` and `Simulation::buried_treasure` (the new `buried_treasure` module), and the binding's `setBuriedTreasure(on)` and `buriedTreasure()`. On by default. Off, in either mode and at any time, a room built on fresh basement tiles never turns up treasure and no find is rolled, while the room still costs what it costs and the tiles still count as dug. The save writes `"buriedTreasure": false` while it is off and nothing while it is on, so every older save loads with it on and saves made with it on are unchanged.
