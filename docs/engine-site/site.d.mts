@@ -14,3 +14,7 @@ export const GITHUB: string;
 export const SHORT_TITLE: string;
 export const RUST_REFERENCE: string;
 export const sidebar: (MenuLink | MenuGroup)[];
+export const SITE_ORIGIN: string;
+export const DESCRIPTION: string;
+export const STRUCTURED_DATA: Record<string, unknown>;
+export const ROBOTS: string;
