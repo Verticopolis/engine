@@ -24,8 +24,8 @@
 //! who waits [`WALK_IN_GIVE_UP`] at the door walks back out it
 //! (`motion`). Neither ever vanishes on a car or a floor partway up.
 //!
-//! They are not part of the 140-person sample (`MAX_PEOPLE`); only
-//! `MAX_WALK_INS` bounds them, a ceiling a working tower never reaches.
+//! They are not part of the 140-person sample (`MAX_PEOPLE`); their live
+//! limit is sized to the tower and bounded by `MAX_WALK_INS`.
 //! The bookings are saved with the crowd (`save.rs`), so a reload keeps
 //! the rest of the hour's arrivals. A save without them starts with none,
 //! and the next hour books again.
@@ -40,10 +40,7 @@ use crate::economy::visitors::daily_visitor_cap;
 use crate::facilities::Kind;
 use crate::tower::Tower;
 
-/// The most walk-ins in the tower at once, on their way or inside. A
-/// ceiling for a tower whose transport has seized up, far above what a
-/// working tower holds: the crowd benchmark moves 5,000 people for about
-/// 3 ms a step in the browser.
+/// The absolute maximum walk-ins in the tower at once, on their way or inside.
 pub const MAX_WALK_INS: i64 = 4_000;
 
 /// The crowd seconds a walk-in waits for a car at the door before walking
@@ -56,6 +53,34 @@ pub const WALK_IN_GIVE_UP: f64 = 15.0 * CROWD_SECONDS_PER_MINUTE;
 /// ([`daily_visitor_cap`]). `None` for a kind that takes none.
 pub fn daily_walk_ins(kind: Kind, weekend: bool) -> Option<f64> {
     daily_visitor_cap(kind, weekend).map(|n| n as f64)
+}
+
+/// The unrounded hourly booking limit used by traffic.
+pub(crate) fn hourly_walk_ins(kind: Kind, weekend: bool, lobby_mult: f64) -> Option<f64> {
+    daily_walk_ins(kind, weekend).map(|daily| daily / kind.open_hours_per_day() as f64 * lobby_mult)
+}
+
+/// A venue can round its fractional hourly draw up once. Summing those
+/// maxima and keeping eight hours allows for slow journeys and visits.
+/// Lobby-distance and demand modifiers only lower this upper bound; the
+/// absolute ceiling still bounds a large or congested tower.
+fn live_walk_in_limit(tower: &Tower, weekend: bool) -> i64 {
+    let census = tower.census();
+    let mut hourly = 0_i64;
+    for kind in [Kind::Shop, Kind::FastFood, Kind::Restaurant] {
+        if !kind.takes_walk_ins(tower.mode) {
+            continue;
+        }
+        let Some(share) = hourly_walk_ins(kind, weekend, 1.0) else {
+            continue;
+        };
+        if !share.is_finite() || share <= 0.0 {
+            continue;
+        }
+        let venues = census.kinds[kind as usize];
+        hourly = hourly.saturating_add(venues.saturating_mul(share.ceil() as i64));
+    }
+    hourly.saturating_mul(8).min(MAX_WALK_INS)
 }
 
 /// An arrival booked for `unit_id` at clock minute `at`.
@@ -100,6 +125,15 @@ pub fn start_walk_ins(crowd: &mut Crowd, tower: &Tower, clock: &Clock) {
         return;
     }
     let (hour, minute) = (clock.hour(), clock.minute_of_day());
+    let weekend = clock.is_weekend();
+    let limit = match crowd.walk_in_limit {
+        Some((revision, day, limit)) if revision == tower.revision && day == weekend => limit,
+        _ => {
+            let limit = live_walk_in_limit(tower, weekend);
+            crowd.walk_in_limit = Some((tower.revision, weekend, limit));
+            limit
+        }
+    };
     let doors = entrances(tower);
     crowd.queue_view(tower);
     let mut lines = DoorLines::default();
@@ -108,7 +142,7 @@ pub fn start_walk_ins(crowd: &mut Crowd, tower: &Tower, clock: &Clock) {
             break;
         }
         crowd.walk_ins.pop();
-        if now - w.at > 60.0 || crowd.walk_in_count >= MAX_WALK_INS {
+        if now - w.at > 60.0 || crowd.walk_in_count >= limit {
             continue;
         }
         start_walk_in(crowd, tower, &doors, &mut lines, w.unit_id, (hour, minute));

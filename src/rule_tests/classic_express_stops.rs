@@ -78,6 +78,16 @@ fn a_modern_express_keeps_to_its_lobbies_and_both_ends() {
 }
 
 #[test]
+fn shaft_summary_recognizes_classic_fifteenth_floor_without_a_lobby() {
+    let mut sim = tower(GameMode::Classic);
+    let id = express(&mut sim, 1, 19);
+    assert!(sim.tower.set_stop(id, 15, false));
+    let detail = sim.transport_detail(id).unwrap();
+    assert_eq!(detail["stopPolicy"], "classicExpress");
+    assert_eq!(detail["skippedStops"], 1);
+}
+
+#[test]
 fn a_classic_express_has_to_reach_the_ground_or_a_15th_floor() {
     let mut sim = tower(GameMode::Classic);
     // E4: nothing between the 15th floors can hold one.

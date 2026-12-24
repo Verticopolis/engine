@@ -148,6 +148,8 @@ describe("Cards.shaft", () => {
     capacity: 42,
     utilization: 0.5,
     nearCapacity: 1,
+    stopPolicy: code("stopPolicies", "all"),
+    skippedStops: 1,
   };
   const weekday = Array.from({ length: HOURS }, (_, h) => h / HOURS);
   const weekend = weekday.map((v) => 1 - v);
@@ -186,6 +188,7 @@ describe("Cards.shaft", () => {
       card.nearCapacity,
     ]).toEqual([20, "elevatorStandard", 162, 4, 1, 3, 2, 42, 0.5, true]);
     expect(card.hourly).toEqual({ weekday, weekend });
+    expect([card.stopPolicy, card.skippedStops]).toEqual(["all", 1]);
     expect(card.stops).toEqual([
       { floor: 3, served: true, lobby: false, endpoint: true, toggles: false },
       { floor: 2, served: false, lobby: false, endpoint: false, toggles: true },
@@ -217,17 +220,38 @@ describe("Cards.shaft", () => {
               hourly: 0,
               stops: 0,
               origins: 0,
+              stopPolicy: NaN,
+              skippedStops: NaN,
             })
           : new Float64Array(0),
     });
+
     const cards = new Cards(port, readerAt(1, 0));
     const stairs = cards.shaft(21)!;
+    expect([stairs.stopPolicy, stairs.skippedStops]).toEqual([null, null]);
     expect([stairs.kind, stairs.utilization, stairs.nearCapacity, stairs.hourly, stairs.origins, stairs.stops]).toEqual(
       ["stairs", null, false, null, null, []],
     );
     // An unknown shaft is not kept: each ask goes to the engine.
     expect([cards.shaft(99_999), cards.shaft(99_999)]).toEqual([undefined, undefined]);
     expect(vi.mocked(port.shaftCard).mock.calls).toEqual([[21], [99_999], [99_999]]);
+  });
+
+  it.each(["classicExpress", "modernExpress"] as const)("decodes the %s policy", (policy) => {
+    const port = mockPort(vi, {
+      generation: () => 1,
+      shaftCard: () =>
+        record("shaftCard", {
+          ...head,
+          stopPolicy: code("stopPolicies", policy),
+          skippedStops: 2,
+          hourly: 0,
+          stops: 0,
+          origins: 0,
+        }),
+    });
+    const card = new Cards(port, readerAt(1, 0)).shaft(20)!;
+    expect([card.stopPolicy, card.skippedStops]).toEqual([policy, 2]);
   });
 
   it("keeps a card until a command says it changed, the tower swaps, the revision moves or the hour turns", () => {

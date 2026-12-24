@@ -9,6 +9,7 @@ use super::{
     commercial_daily_income, ledger_cat_for, retail_spend_per_customer, weekend_multiplier,
     COMMERCIAL_LOBBY_FAR_MULT, COMMERCIAL_LOBBY_FLOORS, TRAFFIC_FACTOR_MIN, TRAFFIC_FACTOR_SPAN,
 };
+use crate::crowd::fasthash::FastMap;
 use crate::econ::rent_of;
 use crate::facilities::Kind;
 use crate::jsmath;
@@ -19,10 +20,19 @@ use crate::tower::UnitState;
 
 #[doc(hidden)]
 impl Simulation {
+    pub(crate) fn walk_in_lobby_mult(&self, floor: i64, platform: Option<i64>) -> f64 {
+        if self.shopper_arrival_distance(floor, platform) > COMMERCIAL_LOBBY_FLOORS {
+            COMMERCIAL_LOBBY_FAR_MULT
+        } else {
+            1.0
+        }
+    }
+
     /// `collectTrafficIncome`: hourly venue takings.
     pub fn collect_traffic_income(&mut self) {
         let demand_map = crate::demand::compute_demand_map(self);
         let mut reach_cache: HashMap<(i64, i64), bool> = HashMap::new();
+        let mut lobby_mult_by_floor: FastMap<i64, f64> = FastMap::default();
         let rain = self.weather == Weather::Rain;
         let metro_platform = self.shopper_metro_platform();
         let rain_metro_relief = rain && metro_platform.is_some();
@@ -90,11 +100,14 @@ impl Simulation {
             } else {
                 1.0
             };
-            let lobby_mult = if kind.is_commercial()
-                && kind != Kind::SkyBar
-                && self.shopper_arrival_distance(floor, metro_platform) > COMMERCIAL_LOBBY_FLOORS
-            {
-                COMMERCIAL_LOBBY_FAR_MULT
+            let lobby_mult = if kind.is_commercial() && kind != Kind::SkyBar {
+                if let Some(&mult) = lobby_mult_by_floor.get(&floor) {
+                    mult
+                } else {
+                    let mult = self.walk_in_lobby_mult(floor, metro_platform);
+                    lobby_mult_by_floor.insert(floor, mult);
+                    mult
+                }
             } else {
                 1.0
             };
@@ -130,10 +143,11 @@ impl Simulation {
                 tally.patronage_today = Some(tally.patronage_today.unwrap_or(0.0) + expected);
                 // Some of these customers come in person: the hour's share of
                 // the 1994 game's daily visitors at most (`walk_ins`).
-                if let Some(daily) = crate::crowd::walk_ins::daily_walk_ins(kind, is_weekend)
-                    .filter(|_| kind.takes_walk_ins(mode))
+                if let Some(limit) =
+                    crate::crowd::walk_ins::hourly_walk_ins(kind, is_weekend, lobby_mult)
+                        .filter(|_| kind.takes_walk_ins(mode))
                 {
-                    let in_person = expected.min(daily / open_h * lobby_mult);
+                    let in_person = expected.min(limit);
                     self.crowd
                         .book_walk_ins(id, in_person, walk_in_from, walk_in_until);
                 }

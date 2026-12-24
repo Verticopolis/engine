@@ -326,6 +326,8 @@ pub struct Crowd {
     pub weekend: bool,
     /// The walk-ins booked for this hour, latest first (`walk_ins`). Saved.
     pub walk_ins: Vec<walk_ins::WalkIn>,
+    /// Tower-sized live walk-in limit, keyed by tower revision and weekend.
+    pub(crate) walk_in_limit: Option<(i64, bool, i64)>,
     /// The walk-ins in the crowd, on their way or inside.
     pub walk_in_count: i64,
     /// Each office's workers (inside, on the way in, booked to leave) by office id (`commuters`).
@@ -395,6 +397,7 @@ impl Crowd {
             minute: None,
             weekend: false,
             walk_ins: Vec::new(),
+            walk_in_limit: None,
             walk_in_count: 0,
             desks: Default::default(),
             shifts: Vec::new(),

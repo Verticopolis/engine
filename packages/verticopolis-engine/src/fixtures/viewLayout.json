@@ -1,5 +1,5 @@
 {
-  "version": 41,
+  "version": 42,
   "header": {
     "minutes": 0,
     "towerRevision": 1,
@@ -561,7 +561,9 @@
       "nearCapacity",
       "hourly",
       "stops",
-      "origins"
+      "origins",
+      "stopPolicy",
+      "skippedStops"
     ],
     "stopRow": [
       "floor",
@@ -879,6 +881,11 @@
     "low",
     "average",
     "high"
+  ],
+  "stopPolicies": [
+    "all",
+    "classicExpress",
+    "modernExpress"
   ],
   "personPurposes": [
     "toWork",

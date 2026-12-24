@@ -24,6 +24,7 @@ interface Layout {
   filmPolicies: readonly string[];
   filmTiers: readonly string[];
   ticketPrices: readonly string[];
+  stopPolicies: readonly string[];
   records: { unitCard: readonly string[]; shaftCard: readonly string[]; stopRow: readonly string[] };
 }
 
@@ -186,6 +187,8 @@ export class Cards {
       hourly,
       origins,
       stops,
+      stopPolicy: named<NonNullable<TransportDetail["stopPolicy"]>>(this.layout.stopPolicies, r[at.stopPolicy]),
+      skippedStops: nullable(r[at.skippedStops]),
     };
   }
 }

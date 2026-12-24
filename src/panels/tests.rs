@@ -463,6 +463,8 @@ fn transport_detail_lists_stops_and_the_telemetry_slice() {
     assert_eq!(d["kind"], "elevatorStandard");
     assert_eq!(d["bottom"], 1);
     assert_eq!(d["top"], 4);
+    assert_eq!(d["stopPolicy"], "all");
+    assert_eq!(d["skippedStops"], 1);
     assert_eq!(d["utilization"], Value::Null, "not sampled yet");
     assert_eq!(d["hourly"], Value::Null);
     let stops = d["stops"].as_array().unwrap();
@@ -480,6 +482,8 @@ fn transport_detail_lists_stops_and_the_telemetry_slice() {
     assert_eq!(d["origins"]["weekend"].as_array().unwrap().len(), 24);
     let s = sim.transport_detail(stairs).unwrap();
     assert_eq!(s["stops"], json!([]), "only elevators list stops");
+    assert_eq!(s["stopPolicy"], Value::Null);
+    assert_eq!(s["skippedStops"], Value::Null);
     assert_eq!(s["utilization"], Value::Null);
     assert_eq!(s["capacity"], 8.0);
     let list = sim.elevator_stats();

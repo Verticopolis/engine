@@ -210,6 +210,13 @@ fn the_shaft_card_is_the_transport_detail() {
         for (slot, key) in SHAFT_CARD.iter().enumerate() {
             match *key {
                 "kindCode" => {}
+                "stopPolicy" => {
+                    let policy = json[key].as_str();
+                    assert!(same(
+                        head[slot],
+                        code_of(&crate::panels::elevators::STOP_POLICIES, policy)
+                    ));
+                }
                 "nearCapacity" => assert_eq!(head[slot], flag(json[key] == true)),
                 "hourly" | "origins" => assert_eq!(head[slot], flag(!json[key].is_null())),
                 "stops" => assert_eq!(head[slot], json["stops"].as_array().unwrap().len() as f64),
@@ -247,11 +254,13 @@ fn the_shaft_card_is_the_transport_detail() {
         assert_eq!(at, r.len(), "nothing trails the card");
     };
     check(&e, id);
+    assert_eq!(e.port_shaft_card(id as f64)[head_slot("skippedStops")], 1.0);
     // Stairs carry no stop rows and no utilization reading.
     check(&e, stairs);
     let r = e.port_shaft_card(stairs as f64);
     let at = |name: &str| SHAFT_CARD.iter().position(|k| *k == name).unwrap();
     assert_eq!(r[at("stops")], 0.0);
+    assert!(r[at("skippedStops")].is_nan());
     assert!(r[at("utilization")].is_nan());
     assert_eq!(
         r[at("nearCapacity")],

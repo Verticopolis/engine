@@ -3,6 +3,7 @@
 
 use serde_json::Value;
 
+use super::fasthash::FastMap;
 use crate::sim::Simulation;
 
 impl Simulation {
@@ -16,6 +17,56 @@ impl Simulation {
         let Some(saved) = saved else { return };
         let mode = self.tower.mode;
         self.crowd.restore(saved);
+        if mode.shoppers_walk_in() {
+            let platform = self.shopper_metro_platform();
+            let mut limits = FastMap::default();
+            let mut lobby_mult_by_floor = FastMap::default();
+            for u in self
+                .tower
+                .room_units()
+                .filter(|u| u.kind.takes_walk_ins(mode))
+            {
+                let mult = if let Some(&mult) = lobby_mult_by_floor.get(&u.floor) {
+                    mult
+                } else {
+                    let mult = self.walk_in_lobby_mult(u.floor, platform);
+                    lobby_mult_by_floor.insert(u.floor, mult);
+                    mult
+                };
+                if let Some(share) =
+                    super::walk_ins::hourly_walk_ins(u.kind, self.clock.is_weekend(), mult)
+                {
+                    if !share.is_finite() || share <= 0.0 {
+                        continue;
+                    }
+                    limits.insert(u.id, share.ceil() as usize);
+                }
+            }
+            let now = self.clock.minutes;
+            let hour_end = now + (60.0 - self.clock.minute_of_day() % 60.0);
+            let mut kept = FastMap::<i64, usize>::default();
+            self.crowd.walk_ins.reverse();
+            self.crowd.walk_ins.retain(|w| {
+                if !w.at.is_finite() || w.at >= hour_end || now - w.at > 60.0 {
+                    return false;
+                }
+                let Some(&limit) = limits.get(&w.unit_id) else {
+                    return false;
+                };
+                let count = match kept.get_mut(&w.unit_id) {
+                    Some(count) => {
+                        *count += 1;
+                        *count
+                    }
+                    None => {
+                        kept.insert(w.unit_id, 1);
+                        1
+                    }
+                };
+                count <= limit
+            });
+            self.crowd.walk_ins.reverse();
+        }
         self.crowd.bound_gone_desks(&self.tower);
         let crowd = &mut self.crowd;
         super::line_count::restore_oldest(&mut crowd.shaft_lines, &crowd.people);

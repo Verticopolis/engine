@@ -11,6 +11,10 @@ use serde_json::{json, Value};
 
 use crate::facilities::Kind;
 use crate::sim::Simulation;
+use crate::tower::Transport;
+
+/// Policy names shared by the JSON and numeric shaft cards.
+pub(crate) const STOP_POLICIES: [&str; 3] = ["all", "classicExpress", "modernExpress"];
 
 /// A passenger shaft whose average car load is above this share reads as near
 /// capacity on its card. The cutoff is the engine's; the card only words it.
@@ -45,6 +49,34 @@ fn ring_json(slots: &[IndexMap<i64, f64>]) -> Value {
 
 #[doc(hidden)]
 impl Simulation {
+    pub(crate) fn shaft_stop_summary(
+        &self,
+        t: &Transport,
+        served: &[i64],
+    ) -> Option<(&'static str, usize)> {
+        if !t.kind.is_elevator() {
+            return None;
+        }
+        let express = t.kind == Kind::ElevatorExpress;
+        let classic = self.tower.mode.express_stops_on_15th_floors();
+        let policy = if !express {
+            STOP_POLICIES[0]
+        } else if classic {
+            STOP_POLICIES[1]
+        } else {
+            STOP_POLICIES[2]
+        };
+        let skipped = (t.bottom..=t.top)
+            .filter(|&floor| {
+                let eligible = !express
+                    || self.tower.express_may_stop(floor)
+                    || (!classic && (floor == t.bottom || floor == t.top));
+                eligible && served.binary_search(&floor).is_err()
+            })
+            .count();
+        Some((policy, skipped))
+    }
+
     /// `elevatorStats()` as typed rows: each passenger elevator's served
     /// range, cars, capacity per trip and average fullness, busiest first (a
     /// stable sort, so equal readings keep build order).
@@ -96,6 +128,12 @@ impl Simulation {
     /// lobby, and whether it is an end of the shaft.
     pub fn transport_detail(&self, id: i64) -> Option<Value> {
         let t = self.tower.get_transport(id)?;
+        let served_floors = if t.kind.is_elevator() {
+            self.tower.stops_of(t)
+        } else {
+            Vec::new()
+        };
+        let summary = self.shaft_stop_summary(t, &served_floors);
         let tel = &self.telemetry;
         let utilization = if t.kind.is_elevator() {
             tel.util.get(&id).copied()
@@ -112,15 +150,14 @@ impl Simulation {
             .map(|r| json!({ "weekday": ring_json(&r.weekday), "weekend": ring_json(&r.weekend) }));
         let stops: Vec<Value> = if t.kind.is_elevator() {
             let lobbies = self.tower.lobby_floors();
-            let served = t.stop_floors();
             (t.bottom..=t.top)
                 .rev()
                 .map(|fl| {
-                    let is_served = served.binary_search(&fl).is_ok();
+                    let is_served = served_floors.binary_search(&fl).is_ok();
                     json!({
                         "floor": fl,
                         "served": is_served,
-                        "lobby": lobbies.contains(&fl),
+                        "lobby": lobbies.binary_search(&fl).is_ok(),
                         "endpoint": fl == t.bottom || fl == t.top,
                         "toggles": self.tower.stop_toggles(t, fl, is_served),
                     })
@@ -143,6 +180,8 @@ impl Simulation {
             "hourly": hourly,
             "origins": origins,
             "stops": stops,
+            "stopPolicy": summary.map(|s| s.0),
+            "skippedStops": summary.map(|s| s.1),
         }))
     }
 }

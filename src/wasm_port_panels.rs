@@ -117,7 +117,7 @@ pub(crate) const UNIT_CARD: [&str; 27] = [
 /// [`STOP_ROW`]), and `origins` 1 when the origin rings follow the stops:
 /// for each weekday hour, then each weekend hour, a pair count and then that
 /// many (floor, count) pairs.
-pub(crate) const SHAFT_CARD: [&str; 13] = [
+pub(crate) const SHAFT_CARD: [&str; 15] = [
     "id",
     "kindCode",
     "x",
@@ -131,6 +131,8 @@ pub(crate) const SHAFT_CARD: [&str; 13] = [
     "hourly",
     "stops",
     "origins",
+    "stopPolicy",
+    "skippedStops",
 ];
 
 /// One stop row of `shaftCard`.
@@ -155,6 +157,7 @@ pub(crate) fn add_panel_records(layout: &mut serde_json::Value) {
     layout["vacateReasons"] = serde_json::json!(VACATE_REASONS);
     layout["evalTiers"] = serde_json::json!(EvalTier::ALL.map(EvalTier::name));
     layout["rentTiers"] = serde_json::json!(RentTier::ALL.map(RentTier::name));
+    layout["stopPolicies"] = serde_json::json!(crate::panels::elevators::STOP_POLICIES);
     super::port_person::add_person_records(layout);
     super::port_reports::add_report_records(layout);
     super::port_render::add_render_records(layout);
@@ -196,6 +199,12 @@ fn shaft_card(sim: &Simulation, id: i64) -> Option<Vec<f64>> {
         .unwrap_or(f64::NAN);
     let hourly = tel.hourly.get(&id);
     let origins = tel.origins.get(&id);
+    let served_floors = if t.kind.is_elevator() {
+        sim.tower.stops_of(t)
+    } else {
+        Vec::new()
+    };
+    let summary = sim.shaft_stop_summary(t, &served_floors);
     let stops = if t.kind.is_elevator() {
         (t.top - t.bottom + 1) as usize
     } else {
@@ -215,6 +224,11 @@ fn shaft_card(sim: &Simulation, id: i64) -> Option<Vec<f64>> {
         flag(hourly.is_some()),
         stops as f64,
         flag(origins.is_some()),
+        code_of(
+            &crate::panels::elevators::STOP_POLICIES,
+            summary.map(|s| s.0),
+        ),
+        summary.map_or(f64::NAN, |s| s.1 as f64),
     ];
     if let Some(h) = hourly {
         r.extend_from_slice(&h.weekday);
@@ -222,9 +236,8 @@ fn shaft_card(sim: &Simulation, id: i64) -> Option<Vec<f64>> {
     }
     if stops > 0 {
         let lobbies = sim.tower.lobby_floors();
-        let served = t.stop_floors();
         for fl in (t.bottom..=t.top).rev() {
-            let is_served = served.binary_search(&fl).is_ok();
+            let is_served = served_floors.binary_search(&fl).is_ok();
             r.extend_from_slice(&[
                 fl as f64,
                 flag(is_served),
