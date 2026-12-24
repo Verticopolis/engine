@@ -298,6 +298,55 @@ fn a_shop_up_a_flight_of_stairs_forms_no_line_at_the_door() {
 }
 
 #[test]
+fn excessive_arrivals_respect_the_tower_sized_live_limit() {
+    let mut sim = strip_tower(5, GameMode::Classic, 40, 2);
+    sim.star = 3;
+    shaft(&mut sim, Kind::Stairs, 30, 1, 2);
+    let shop = place_seated(&mut sim, Kind::Shop, 2, 0, UnitState::Occupied, 0);
+    at_time(&mut sim, 0, 12);
+    // A weekday shop gets ceil(25 / 11) arrivals per hour, with eight
+    // hours of headroom for journeys and visits.
+    assert_eq!(start_now(&mut sim, shop, 100), 24);
+    assert!(sim.crowd.walk_ins.is_empty());
+    assert_eq!(start_now(&mut sim, shop, 1), 0);
+    let other = place_seated(&mut sim, Kind::Shop, 2, 15, UnitState::Occupied, 0);
+    assert_eq!(
+        start_now(&mut sim, other, 100),
+        24,
+        "a new venue raises the cached limit"
+    );
+}
+
+#[test]
+fn live_walk_in_limit_cache_invalidates_when_the_day_becomes_weekend() {
+    let mut sim = strip_tower(5, GameMode::Classic, 40, 2);
+    let _restaurant = place_seated(&mut sim, Kind::Restaurant, 2, 0, UnitState::Occupied, 0);
+
+    at_time(&mut sim, 0, 12);
+    sim.crowd.walk_ins.push(WalkIn {
+        at: sim.clock.minutes,
+        unit_id: -1,
+    });
+    start_walk_ins(&mut sim.crowd, &sim.tower, &sim.clock);
+    let weekday = sim.crowd.walk_in_limit.unwrap();
+    assert!(!weekday.1);
+
+    at_time(&mut sim, 5, 12);
+    sim.crowd.walk_ins.push(WalkIn {
+        at: sim.clock.minutes,
+        unit_id: -1,
+    });
+    start_walk_ins(&mut sim.crowd, &sim.tower, &sim.clock);
+    let weekend = sim.crowd.walk_in_limit.unwrap();
+    assert!(weekend.1);
+    assert_eq!(weekday.0, weekend.0, "the tower revision stayed the same");
+    assert!(
+        weekend.2 > weekday.2,
+        "the weekend daily visitor allowance raises the limit"
+    );
+}
+
+#[test]
 fn a_modern_save_with_walk_ins_in_flight_keeps_a_tenants_patience() {
     // A Modern save from before walk-ins went off may still carry some.
     let (mut sim, shop) = shop_tower(4);

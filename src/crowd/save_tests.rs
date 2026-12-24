@@ -405,18 +405,106 @@ fn a_malformed_crowd_loads_as_none() {
 
 #[test]
 fn walk_ins_come_back_due_next_last() {
-    let sim = load_with_crowd(json!({ "walkIns": [
-        { "at": 600.0, "unitId": 4 },
-        { "at": 640.0, "unitId": 2 },
-        { "at": 610.0, "unitId": 9 },
-    ] }));
+    use crate::facilities::Kind;
+    let mut sim = Simulation::new_game(5, GameMode::Classic);
+    for x in 150..166 {
+        assert!(sim.tower.place(Kind::Lobby, 1, x).ok);
+        for floor in 2..=4 {
+            assert!(sim.tower.place(Kind::Floor, floor, x).ok);
+        }
+    }
+    let shops: Vec<i64> = (2..=4)
+        .map(|floor| {
+            assert!(sim.tower.place(Kind::Shop, floor, 151).ok);
+            sim.tower
+                .room_units()
+                .find(|u| u.kind == Kind::Shop && u.floor == floor)
+                .unwrap()
+                .id
+        })
+        .collect();
+    let now = sim.clock.minutes;
+    let hour_end = now + (60.0 - sim.clock.minute_of_day() % 60.0);
+    let mut save = sim.serialize();
+    save["crowd"] = json!({ "walkIns": [
+        { "at": now, "unitId": shops[0] },
+        { "at": hour_end, "unitId": shops[0] },
+        { "at": now + 40.0, "unitId": shops[1] },
+        { "at": now + 10.0, "unitId": shops[2] },
+    ] });
+    let sim = load_save_text(save.to_string().as_bytes()).unwrap();
     let order: Vec<(f64, i64)> = sim
         .crowd
         .walk_ins
         .iter()
         .map(|w| (w.at, w.unit_id))
         .collect();
-    assert_eq!(order, vec![(640.0, 2), (610.0, 9), (600.0, 4)]);
+    assert_eq!(
+        order,
+        vec![
+            (now + 40.0, shops[1]),
+            (now + 10.0, shops[2]),
+            (now, shops[0])
+        ]
+    );
+}
+
+#[test]
+fn live_walk_in_limit_is_not_restored_from_a_save() {
+    let mut sim = Simulation::new_game(5, GameMode::Classic);
+    sim.crowd.walk_in_limit = Some((sim.tower.revision, true, 123));
+    let save = sim.serialize();
+    let loaded = load_save_text(save.to_string().as_bytes()).unwrap();
+    assert_eq!(loaded.crowd.walk_in_limit, None);
+}
+
+#[test]
+fn classic_saved_bookings_keep_each_venues_earliest_hourly_share() {
+    use crate::facilities::Kind;
+    let mut sim = Simulation::new_game(5, GameMode::Classic);
+    sim.clock.minutes = 600.0;
+    for x in 150..210 {
+        assert!(sim.tower.place(Kind::Lobby, 1, x).ok);
+        for floor in 2..=4 {
+            assert!(sim.tower.place(Kind::Floor, floor, x).ok);
+        }
+    }
+    assert!(sim.tower.place(Kind::Shop, 2, 160).ok);
+    assert!(sim.tower.place(Kind::Shop, 2, 180).ok);
+    assert!(sim.tower.place(Kind::Shop, 4, 160).ok);
+    let shops: Vec<i64> = sim
+        .tower
+        .room_units()
+        .filter(|u| u.kind == Kind::Shop)
+        .map(|u| u.id)
+        .collect();
+    let mut bookings = Vec::new();
+    for minute in [5, 0, 9, 3, 2, 1, 7, 4, 8, 6] {
+        for &id in &shops {
+            bookings.push(json!({"at": 600.0 + minute as f64, "unitId": id}));
+        }
+    }
+    bookings.push(json!({"at": 300.0, "unitId": shops[0]}));
+    bookings.push(json!({"at": 600.0, "unitId": 99_999}));
+    bookings.push(json!({"at": "bad", "unitId": shops[0]}));
+    let mut save = sim.serialize();
+    save["crowd"] = json!({"walkIns": bookings});
+    let loaded = load_save_text(save.to_string().as_bytes()).unwrap();
+    for (i, id) in shops.into_iter().enumerate() {
+        let times: Vec<f64> = loaded
+            .crowd
+            .walk_ins
+            .iter()
+            .filter(|w| w.unit_id == id)
+            .map(|w| w.at)
+            .collect();
+        let expected = if i == 2 {
+            vec![601.0, 600.0]
+        } else {
+            vec![602.0, 601.0, 600.0]
+        };
+        assert_eq!(times, expected);
+    }
 }
 
 #[test]

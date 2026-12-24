@@ -221,6 +221,10 @@ export interface TransportDetail {
   readonly nearCapacity: boolean;
   readonly hourly: HourlyView | null;
   readonly origins: OriginsView | null;
+  /** The engine's eligible stop policy, or null for non-elevators. */
+  readonly stopPolicy: "all" | "classicExpress" | "modernExpress" | null;
+  /** Eligible stop-policy floors not currently served, or null for non-elevators. */
+  readonly skippedStops: number | null;
   /** Elevators only; empty for stairs and escalators. */
   readonly stops: ReadonlyArray<StopRow>;
 }

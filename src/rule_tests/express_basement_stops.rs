@@ -77,6 +77,23 @@ fn a_basement_stop_turns_off_and_on_but_a_plain_floor_above_stays_off() {
 }
 
 #[test]
+fn shaft_summary_counts_only_eligible_skipped_stops_in_each_mode() {
+    for mode in MODES {
+        let mut sim = tower(mode);
+        let id = shaft(&mut sim, Kind::ElevatorExpress, DEEPEST, SKY);
+        assert!(sim.tower.set_stop(id, -1, false));
+        let detail = sim.transport_detail(id).unwrap();
+        let policy = if mode == GameMode::Classic {
+            "classicExpress"
+        } else {
+            "modernExpress"
+        };
+        assert_eq!(detail["stopPolicy"], policy);
+        assert_eq!(detail["skippedStops"], 1, "{mode:?}");
+    }
+}
+
+#[test]
 fn an_express_extended_down_stops_at_the_basements_it_now_passes() {
     for mode in MODES {
         let mut sim = tower(mode);

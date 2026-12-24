@@ -46,6 +46,7 @@ export interface Layout {
   filmPolicies: string[];
   filmTiers: string[];
   ticketPrices: string[];
+  stopPolicies: string[];
   vacateReasons: string[];
   logKinds: string[];
   heatModes: string[];
@@ -102,6 +103,7 @@ export function code(
     | "filmPolicies"
     | "filmTiers"
     | "ticketPrices"
+    | "stopPolicies"
     | "vacateReasons"
     | "heatModes"
     | "heatTints"
