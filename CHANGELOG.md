@@ -19,6 +19,15 @@ raised the version, so they are documentation only.
 There is no entry for 0.17.0, which only
 existed as a step inside a stacked branch.
 
+## 1.76.2 (2026-12-25)
+
+- **patch**: the Modern Bulletin names a waiting line jammed past an hour once, when
+  the jam starts, and again only after the line has cleared. It used to
+  repeat the same line every game hour while new riders kept crossing the
+  hour. The lines already named ride in the save's `nudged` list as
+  `longLine:<shaft>:<floor>`; older saves load with none named. Only the
+  news changes: riders, cars and every number the game keeps are as before.
+
 ## 1.76.1 (2026-12-23)
 
 - **patch**: the crate and npm manifests name the repository at its new address,
