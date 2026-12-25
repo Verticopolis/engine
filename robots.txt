@@ -1,0 +1,7 @@
+# The Verticopolis engine docs (https://docs.verticopolis.com/). Every page is public.
+# A pull request's preview under /pr-preview/ stays crawlable so search
+# engines read its noindex and leave it out.
+User-agent: *
+Allow: /
+
+Sitemap: https://docs.verticopolis.com/sitemap-index.xml
